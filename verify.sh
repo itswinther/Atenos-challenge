@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# One command that says whether the whole project works.
+# Add this project's real checks as `step` lines below. Keep it fast.
+set -u
+cd "$(dirname "$0")"
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+fail=0
+steps=0
+step() {
+  local name="$1"; shift
+  steps=$((steps + 1))
+  if "$@" >"$log" 2>&1; then
+    echo "ok    $name"
+  else
+    echo "FAIL  $name"
+    tail -n 15 "$log" | sed 's/^/      /'
+    fail=1
+  fi
+}
+
+# step "tests"            <test command>
+# step "build"            <build command>
+# step "main flow"        <scripted end-to-end run>
+# step "baseline is zero" <do-nothing run scores 0>
+
+# Python from the project venv (uv). Install: uv venv .venv  (standard library only so far)
+if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then PY=.venv/bin/python
+else echo "FAIL  no .venv: run 'uv venv .venv'"; echo FAIL; exit 1; fi
+export PYTHONIOENCODING=utf-8
+
+step "case data present (31 CSVs)" bash -c '[ "$(ls data/vireon/csv/*.csv | wc -l)" -eq 31 ]'
+step "ledger reproduces the tariff brief" "$PY" -I sim/ledger.py --check
+step "ledger baseline state builds"       "$PY" -I sim/ledger.py
+step "answer key is valid JSON, 9 items"  "$PY" -I -c "import json; k=json.load(open('eval/answer_key.json',encoding='utf-8')); assert len(k['items'])==9, len(k['items'])"
+
+if [ "$steps" -eq 0 ]; then
+  echo "FAIL  no checks configured yet: add at least one step line to verify.sh"
+  fail=1
+fi
+if [ "$fail" -eq 0 ]; then echo PASS; else echo FAIL; fi
+exit "$fail"
