@@ -20,7 +20,7 @@ SPEND = ROOT / "runs" / "spend.jsonl"
 URL = "https://openrouter.ai/api/v1/chat/completions"
 CHEAP = "anthropic/claude-haiku-5.5"
 STRONG = "anthropic/claude-sonnet-5.5"
-BUDGET_USD = 10.0  # owner's cap for the Atenos entry, live demo excluded (shared $30 key; raised from 8, Sat 19:20)
+BUDGET_USD = 20.0  # owner's cap for the Atenos entry, live demo excluded (shared $30 key; 8 -> 10 Sat 19:20 -> 20 Sun 01:35, other project done)
 _RUN = os.environ.get("COUNTERPLAY_RUN", "")  # run id written to the spend log only (never part of the cache key)
 
 
