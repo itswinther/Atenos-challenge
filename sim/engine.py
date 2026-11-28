@@ -16,7 +16,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sim import llm, rag  # noqa: E402
+from sim import llm, rag, world  # noqa: E402
+from sim.contract import HORIZON_MONTHS, LEVERS  # noqa: E402
 from sim.data import set_as_of, today  # noqa: E402
 from sim.actors import ACTORS  # noqa: E402
 from sim.ledger import baseline_state  # noqa: E402
@@ -62,6 +63,14 @@ MOVE_LEVERS = {
                     "cites": ["spearhead_budget.csv#Total"]}],
     "us-all-in": [{"lever": "us_spend_eur_m", "change": 6.0, "start_month": 0, "confidence": "high",
                    "cites": ["spearhead_budget.csv#Total"]}],
+    # the split and staged moves on main (sim/moves.py, another lane): their budget lines as stated in the move text
+    "split": [{"lever": "sea_spend_eur_m", "change": 3.5, "start_month": 0, "confidence": "high",
+               "cites": ["spearhead_budget.csv#Total"]},
+              {"lever": "us_spend_eur_m", "change": 2.5, "start_month": 0, "confidence": "high",
+               "cites": ["spearhead_budget.csv#Total"]}],
+    # staged: EUR 2.5M to SEA now; the EUR 3.5M held to the Feb 2027 checkpoint (month 3) is a later company choice
+    "staged": [{"lever": "sea_spend_eur_m", "change": 2.5, "start_month": 0, "confidence": "high",
+                "cites": ["spearhead_budget.csv#Total"]}],
 }
 LEVER_SCHEMA = ('"lever_effects": [{"lever": lever id from LEVERS, "change": signed number in the lever\'s unit, '
                 '"start_month": int, "confidence": "low|medium|high", "cites": [fact ids]}]')
@@ -71,14 +80,16 @@ def _fmt(x: float) -> str:
     return f"{x:g}" if abs(x) < 1e6 else f"{x:.3g}"
 
 
-def levers_block(levers: dict[str, list[float]], only: set[str] | None = None) -> str:
-    """The lever menu shown to a player: id, unit, who moves it, value now (and at the horizon end if it changes)."""
+def levers_block(levers: dict[str, list[float]], only: set[str] | None = None, month: int = 0) -> str:
+    """The lever menu shown to a player: id, unit, who moves it, value at `month` (the round's start) and at the
+    horizon end if it changes after that."""
     out = []
+    month = max(0, min(HORIZON_MONTHS - 1, month))
     for k, (unit, who, meaning) in LEVERS.items():
         if only is not None and k not in only:
             continue
         v = levers[k]
-        now = _fmt(v[0]) + (f" -> {_fmt(v[-1])} by month {len(v) - 1}" if abs(v[-1] - v[0]) > 1e-9 else "")
+        now = _fmt(v[month]) + (f" -> {_fmt(v[-1])} by month {len(v) - 1}" if abs(v[-1] - v[month]) > 1e-9 else "")
         out.append(f"- {k} ({unit}; moved by {who}): {meaning}. Now: {now}")
     return "\n".join(out)
 
@@ -160,7 +171,7 @@ def actor_turn(actor: dict, move: dict, rounds: list[dict], rnd: int, model: str
     lever_part = (f"\n\nLEVERS (the typed variables of Vireon's world; give a lever effect for each one your reaction "
                   f"really moves, relative to its value now; this round starts at month {ROUND_MONTHS * (rnd - 1)}, "
                   f"month 0 = December 2026, months 0 to {HORIZON_MONTHS - 1}; use [] if your reaction moves none):\n"
-                  + levers_block(levers)) if typed else ""
+                  + levers_block(levers, month=ROUND_MONTHS * (rnd - 1))) if typed else ""
     msgs = [
         {"role": "system", "content": f"You play {actor['name']} ({actor['side']}) in a strategic response simulation of "
                                       f"Vireon, an industrial pump and separator maker. {actor['persona']} You control: "
@@ -244,7 +255,7 @@ def company_turn(move: dict, rounds: list[dict], rnd: int, model: str, seed: int
     company_levers = {k for k, v in LEVERS.items() if v[1] == "company"}
     lever_part = (f"{_world_block(world)}\n\nOUR LEVERS (give the lever effects of each option, relative to the value "
                   f"now; from month {ROUND_MONTHS * rnd} on at the earliest; [] for none):\n"
-                  + levers_block(levers, company_levers)) if typed else ""
+                  + levers_block(levers, company_levers, month=ROUND_MONTHS * rnd)) if typed else ""
     schema = ('JSON: {"options": [{"response": str, "pros": str, "cons": str, ' + LEVER_SCHEMA + '}], '
               '"chosen": {"option": 1|2|3, "response": str, "why": str, "change_course_if": str}, "cites": [ids]}'
               ) if typed else ('JSON: {"options": [{"response": str, "pros": str, "cons": str}], '
@@ -425,6 +436,46 @@ def run(move_id: str | dict, rounds_n: int, seed: int, model_key: str = "haiku",
     return out
 
 
+def check_transcript(t: dict, min_valid_pct: float = 80.0) -> list[str]:
+    """Checks of a typed run's euros: a world state per round with the contract keys, the waterfall sums to the total
+    change vs no move within EUR 1, the drivers of each round sum to its delta, the world model recomputes the final
+    margin from the recorded levers, and at least `min_valid_pct` of the emitted lever effects are valid."""
+    bad = []
+    if not t.get("typed"):
+        return ["not a typed run (run with typed=True / --typed)"]
+    no_move = world.simulate(world.baseline_levers(t.get("as_of")), t.get("as_of"))["gross_margin_2y_eur"]
+    ws = t["world_summary"]
+    if abs(ws["no_move_gross_margin_2y_eur"] - no_move) > 1:
+        bad.append(f"no-move margin {ws['no_move_gross_margin_2y_eur']:,.0f} != world model {no_move:,.0f}")
+    wsum = sum(w["eur"] for w in t["waterfall"])
+    if abs(wsum - ws["total_change_eur"]) > 1:
+        bad.append(f"waterfall sums to {wsum:,.2f}, total change is {ws['total_change_eur']:,.2f}")
+    prev = t["world_start"]["gross_margin_2y_eur"]
+    for r in t["rounds"]:
+        w = r.get("world") or {}
+        miss = [k for k in ("levers", "gross_margin_2y_eur", "delta_vs_previous_round_eur", "drivers") if k not in w]
+        if miss:
+            bad.append(f"round {r['round']}: world lacks {miss}")
+            continue
+        if set(w["levers"]) != set(LEVERS) or any(len(v) != HORIZON_MONTHS for v in w["levers"].values()):
+            bad.append(f"round {r['round']}: levers are not {len(LEVERS)} x {HORIZON_MONTHS} months")
+        if abs(w["gross_margin_2y_eur"] - prev - w["delta_vs_previous_round_eur"]) > 1:
+            bad.append(f"round {r['round']}: delta does not match the margins")
+        if abs(sum(d["eur"] for d in w["drivers"]) - w["delta_vs_previous_round_eur"]) > 1:
+            bad.append(f"round {r['round']}: drivers do not sum to the round's delta")
+        if any(d["actor_id"] not in {a["id"] for a in ACTORS} | {COMPANY_ID} for d in w["drivers"]):
+            bad.append(f"round {r['round']}: a driver is not an actor or the company")
+        prev = w["gross_margin_2y_eur"]
+    if t["rounds"]:
+        last = t["rounds"][-1]["world"]["levers"]
+        g = world.simulate(last, t.get("as_of"))["gross_margin_2y_eur"]
+        if abs(g - ws["final_gross_margin_2y_eur"]) > 1:  # levers are stored rounded to 4 decimals
+            bad.append(f"final levers recompute to {g:,.0f}, transcript says {ws['final_gross_margin_2y_eur']:,.0f}")
+    if ws["lever_effects_valid_pct"] is None or ws["lever_effects_valid_pct"] < min_valid_pct:
+        bad.append(f"lever effects valid {ws['lever_effects_valid_pct']}% < {min_valid_pct}%")
+    return bad
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--move", default="sea-all-in", choices=list(MOVES))
@@ -432,6 +483,18 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--model", default="haiku", choices=list(MODELS))
     ap.add_argument("--control", default=None, choices=list(MODELS))
+    ap.add_argument("--typed", action="store_true",
+                    help="v2.1 prompts with typed lever effects (the default replays the recorded v1 prompts)")
+    ap.add_argument("--run-id", default=None)
+    ap.add_argument("--check", default=None, metavar="TRANSCRIPT", help="check a typed run's euros and exit")
     a = ap.parse_args()
-    r = run(a.move, a.rounds, a.seed, a.model, a.control)
-    print(f"runs/{r['run_id']}/report.md  findings: {len(r['debrief'].get('findings', []))}  spent so far: ${llm.spent_usd():.3f}")
+    if a.check:
+        problems = check_transcript(json.loads(Path(a.check).read_text(encoding="utf-8")))
+        for p in problems:
+            print("FAIL " + p)
+        print("ok" if not problems else "FAIL")
+        sys.exit(1 if problems else 0)
+    r = run(a.move, a.rounds, a.seed, a.model, a.control, run_id=a.run_id, typed=a.typed)
+    ws = r["world_summary"]
+    print(f"runs/{r['run_id']}/report.md  findings: {len(r['debrief'].get('findings', []))}  2y margin vs no move: "
+          f"EUR {ws['total_change_eur'] / 1e6:+.2f}M  spent so far: ${llm.spent_usd():.3f}")
