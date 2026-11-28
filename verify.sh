@@ -49,6 +49,8 @@ step "backtest leak probe: 0 leaks"        "$PY" -I eval/backtest.py --probe
 step "backtest judge sanity (offline)"     env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --check
 step "backtest runs saw no later facts"    "$PY" -I eval/backtest.py --audit
 step "backtest scores replay offline"      env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score
+step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
+step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
 
 if [ "$steps" -eq 0 ]; then
   echo "FAIL  no checks configured yet: add at least one step line to verify.sh"
