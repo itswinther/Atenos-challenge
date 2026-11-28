@@ -412,6 +412,9 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         if p == "/":
             return self.send(200, raw=(HERE / "index.html").read_bytes(), ctype="text/html")
+        if p == "/brief":  # the leadership one-pager (static, built offline by sim/brief.py)
+            f = HERE.parent / "runs" / "brief" / "index.html"
+            return self.send(200, raw=f.read_bytes(), ctype="text/html") if f.exists() else self.send(404, {"error": "no brief"})
         if p == "/api/config":
             return self.send(200, config())
         m = re.fullmatch(r"/api/game/([0-9a-f]{12})", p)
