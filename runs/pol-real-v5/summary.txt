@@ -1,0 +1,39 @@
+run_id: pol-real-v5 | world: sim.world | world_is_stub: False | rules_fixture: False
+episodes (Q-learning): 10000 | worlds per backward stage: 600 | eval worlds: 1000 | seeds: {'train': '0..9999', 'validation': '500000..', 'eval': '1000000..'}
+tariff-end probability as of 2026-11-23: 27.0% -> monthly hazard 0.02588
+selection on validation: chosen contingent:qlearn
+best fixed plan (grid 960, screen 20, validation 500): split/protect > to_sea/hold > keep/keep
+backward stats: {"t6": {"worlds": 600, "states": 150, "states_switching_from_keep": 15}, "t3": {"worlds": 600, "states": 134, "states_switching_from_keep": 13}}
+readable policy:
+  Month 0: split, US separator price hold.
+  Month 3 (budget in split, price hold): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price protect (Q +387.04M, 2779 training visits, reached in 108 of the plan's worlds).
+  Month 3 (budget in split, price hold): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours >= 400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price protect (Q +387.93M, 1354 training visits, reached in 75 of the plan's worlds).
+  Month 6 (budget in sea, price protect): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget split, price surcharge (Q +385.89M, 823 training visits, reached in 43 of the plan's worlds).
+verdict: {"policy": {"beats_proposal": true, "beats_best_fixed": true, "vs_best_fixed_mean_eur": 268429, "vs_best_fixed_ci90_eur": [197208, 339650]}, "q_plan_qlearn": {"beats_proposal": true, "beats_best_fixed": true, "vs_best_fixed_mean_eur": 268429, "vs_best_fixed_ci90_eur": [197208, 339650]}, "q_plan_backward": {"beats_proposal": true, "beats_best_fixed": false, "vs_best_fixed_mean_eur": 15269, "vs_best_fixed_ci90_eur": [-30360, 60899]}}
+learned qlearn: month 0 ['split', 'hold'], 76 states; most-visited checkpoint rules:
+    t3|split|hold|p0|d0|b1|r2|l0 -> ['to_sea', 'protect'] (Q 387.037M, 2779 visits)
+    t3|split|hold|p0|d0|b0|r2|l0 -> ['to_sea', 'protect'] (Q 387.925M, 1354 visits)
+    t3|split|hold|p0|d0|b1|r1|l0 -> ['keep', 'protect'] (Q 385.971M, 1034 visits)
+    t6|sea|protect|p0|d0|b1|r2|l0 -> ['split', 'surcharge'] (Q 385.895M, 823 visits)
+    t6|split|protect|p0|d0|b1|r2|l0 -> ['keep', 'protect'] (Q 385.007M, 684 visits)
+learned backward: month 0 ['split', 'surcharge'], 29 states; most-visited checkpoint rules:
+    t3|staged|protect|p0|d0|b1|r1|l0 -> ['keep', 'hold'] (Q 0.5M, 28 visits)
+    t6|split|surcharge|p0|d0|b1|r2|l0 -> ['to_sea', 'hold'] (Q 0.811M, 26 visits)
+    t6|sea|surcharge|p0|d0|b1|r2|l0 -> ['keep', 'hold'] (Q 0.405M, 23 visits)
+    t6|sea|surcharge|p0|d0|b0|r2|l0 -> ['keep', 'hold'] (Q 0.33M, 23 visits)
+    t6|us|protect|p0|d0|b1|r2|l0 -> ['split', 'hold'] (Q 1.362M, 20 visits)
+| plan | E[value] EUR M | P10 | P90 | vs hold (90% CI) | vs proposal (90% CI) | vs best fixed (90% CI) |
+|---|---|---|---|---|---|---|
+| policy | 388.249 | 382.097 | 399.211 | +6.131 [+6.027, +6.235] | +5.020 [+4.887, +5.152] | +0.268 [+0.197, +0.340] |
+| greedy_m0_plus_revisit | 387.077 | 381.593 | 398.143 | +4.958 [+4.849, +5.068] | +3.847 [+3.717, +3.978] | -0.904 [-1.028, -0.780] |
+| q_plan_qlearn | 388.249 | 382.097 | 399.211 | +6.131 [+6.027, +6.235] | +5.020 [+4.887, +5.152] | +0.268 [+0.197, +0.340] |
+| q_plan_backward | 387.996 | 381.514 | 399.132 | +5.878 [+5.760, +5.996] | +4.766 [+4.628, +4.905] | +0.015 [-0.030, +0.061] |
+| best_fixed | 387.981 | 381.723 | 398.429 | +5.862 [+5.755, +5.970] | +4.751 [+4.618, +4.884] | - |
+| proposal | 383.230 | 377.631 | 392.693 | +1.111 [+1.013, +1.209] | - | -4.751 [-4.884, -4.618] |
+| proposal_with_revisit | 383.266 | 377.631 | 392.880 | +1.148 [+1.045, +1.250] | +0.036 [-0.049, +0.121] | -4.715 [-4.850, -4.579] |
+| hold | 382.118 | 377.880 | 391.027 | - | -1.111 [-1.209, -1.013] | -5.862 [-5.970, -5.755] |
+| staged | 385.006 | 378.392 | 395.624 | +2.888 [+2.760, +3.015] | +1.776 [+1.624, +1.929] | -2.975 [-3.128, -2.821] |
+| us_all_in | 381.622 | 373.575 | 394.131 | -0.496 [-0.686, -0.306] | -1.607 [-1.806, -1.409] | -6.359 [-6.556, -6.161] |
+| split | 387.468 | 381.593 | 399.564 | +5.350 [+5.241, +5.459] | +4.239 [+4.115, +4.362] | -0.513 [-0.622, -0.403] |
+| sea_all_in_surcharge | 382.603 | 377.112 | 391.474 | +0.485 [+0.385, +0.584] | -0.626 [-0.650, -0.603] | -5.378 [-5.519, -5.236] |
+| sea_all_in_protect | 382.813 | 377.382 | 391.748 | +0.694 [+0.595, +0.794] | -0.417 [-0.440, -0.394] | -5.168 [-5.309, -5.027] |

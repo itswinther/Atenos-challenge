@@ -69,7 +69,8 @@ step "framing probe run: euros check (sea-all-in-defend s2)" "$PY" -I sim/engine
 step "lane 5 tests (stub + engine levers)" "$PY" -I tests/test_policy.py
 step "policy reproducibility (stub, do nothing=0)" "$PY" -I tests/repro_check.py
 step "reward red-team on world v2.2"       "$PY" -I tests/test_redteam.py --world sim.world
-step "held-out v2 replays"                 "$PY" -I eval/heldout.py --replay
+step "held-out v4 (freeze 6) replays"      "$PY" -I eval/heldout.py --replay
+step "rule model rebuilds every typed play exactly" "$PY" -I tests/rule_check.py --rules runs/pol-rules-n8d/rules.json
 step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
 step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
 

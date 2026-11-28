@@ -1,0 +1,58 @@
+q_plan_qlearn: checkpoint states 75, visits per state [2779, 1354, 1034, 823, 684, 648, 415, 367, 356, 330] ...
+q_plan_backward: checkpoint states 28, visits per state [28, 26, 23, 23, 20, 20, 20, 20, 17, 17] ...
+{
+ "run_id": "pol-real-v5",
+ "world": "sim.world",
+ "world_is_stub": false,
+ "rules_fixture": false,
+ "policy_is_contingent": true,
+ "verdict": {
+  "policy": {
+   "beats_proposal": true,
+   "beats_best_fixed": true,
+   "vs_best_fixed_mean_eur": 268429,
+   "vs_best_fixed_ci90_eur": [
+    197208,
+    339650
+   ]
+  },
+  "q_plan_qlearn": {
+   "beats_proposal": true,
+   "beats_best_fixed": true,
+   "vs_best_fixed_mean_eur": 268429,
+   "vs_best_fixed_ci90_eur": [
+    197208,
+    339650
+   ]
+  },
+  "q_plan_backward": {
+   "beats_proposal": true,
+   "beats_best_fixed": false,
+   "vs_best_fixed_mean_eur": 15269,
+   "vs_best_fixed_ci90_eur": [
+    -30360,
+    60899
+   ]
+  }
+ },
+ "readable": [
+  "Month 0: split, US separator price hold.",
+  "Month 3 (budget in split, price hold): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price protect (Q +387.04M, 2779 training visits, reached in 108 of the plan's worlds).",
+  "Month 3 (budget in split, price hold): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours >= 400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price protect (Q +387.93M, 1354 training visits, reached in 75 of the plan's worlds).",
+  "Month 6 (budget in sea, price protect): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget split, price surcharge (Q +385.89M, 823 training visits, reached in 43 of the plan's worlds)."
+ ]
+}
+selection: contingent:qlearn | best fixed: split/protect > to_sea/hold > keep/keep
+policy                   E= 388.249M  P10= 382.097M  P90= 399.211M  vs hold +6.131M [+6.027,+6.235]  vs proposal +5.020M [+4.887,+5.152]  vs best_fixed +0.268M [+0.197,+0.340]
+greedy_m0_plus_revisit   E= 387.077M  P10= 381.593M  P90= 398.143M  vs hold +4.958M [+4.849,+5.068]  vs proposal +3.847M [+3.717,+3.978]  vs best_fixed -0.904M [-1.028,-0.780]
+q_plan_qlearn            E= 388.249M  P10= 382.097M  P90= 399.211M  vs hold +6.131M [+6.027,+6.235]  vs proposal +5.020M [+4.887,+5.152]  vs best_fixed +0.268M [+0.197,+0.340]
+q_plan_backward          E= 387.996M  P10= 381.514M  P90= 399.132M  vs hold +5.878M [+5.760,+5.996]  vs proposal +4.766M [+4.628,+4.905]  vs best_fixed +0.015M [-0.030,+0.061]
+best_fixed               E= 387.981M  P10= 381.723M  P90= 398.429M  vs hold +5.862M [+5.755,+5.970]  vs proposal +4.751M [+4.618,+4.884]
+proposal                 E= 383.230M  P10= 377.631M  P90= 392.693M  vs hold +1.111M [+1.013,+1.209]  vs best_fixed -4.751M [-4.884,-4.618]
+proposal_with_revisit    E= 383.266M  P10= 377.631M  P90= 392.880M  vs hold +1.148M [+1.045,+1.250]  vs proposal +0.036M [-0.049,+0.121]  vs best_fixed -4.715M [-4.850,-4.579]
+hold                     E= 382.118M  P10= 377.880M  P90= 391.027M  vs proposal -1.111M [-1.209,-1.013]  vs best_fixed -5.862M [-5.970,-5.755]
+staged                   E= 385.006M  P10= 378.392M  P90= 395.624M  vs hold +2.888M [+2.760,+3.015]  vs proposal +1.776M [+1.624,+1.929]  vs best_fixed -2.975M [-3.128,-2.821]
+us_all_in                E= 381.622M  P10= 373.575M  P90= 394.131M  vs hold -0.496M [-0.686,-0.306]  vs proposal -1.607M [-1.806,-1.409]  vs best_fixed -6.359M [-6.556,-6.161]
+split                    E= 387.468M  P10= 381.593M  P90= 399.564M  vs hold +5.350M [+5.241,+5.459]  vs proposal +4.239M [+4.115,+4.362]  vs best_fixed -0.513M [-0.622,-0.403]
+sea_all_in_surcharge     E= 382.603M  P10= 377.112M  P90= 391.474M  vs hold +0.485M [+0.385,+0.584]  vs proposal -0.626M [-0.650,-0.603]  vs best_fixed -5.378M [-5.519,-5.236]
+sea_all_in_protect       E= 382.813M  P10= 377.382M  P90= 391.748M  vs hold +0.694M [+0.595,+0.794]  vs proposal -0.417M [-0.440,-0.394]  vs best_fixed -5.168M [-5.309,-5.027]

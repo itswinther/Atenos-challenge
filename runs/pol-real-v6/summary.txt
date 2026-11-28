@@ -1,0 +1,40 @@
+run_id: pol-real-v6 | world: sim.world | world_is_stub: False | rules_fixture: False
+episodes (Q-learning): 10000 | worlds per backward stage: 600 | eval worlds: 1000 | seeds: {'train': '0..9999', 'validation': '500000..', 'eval': '1000000..'}
+tariff-end probability as of 2026-11-23: 27.0% -> monthly hazard 0.02588
+selection on validation: chosen contingent:backward
+best fixed plan (grid 1152, screen 20, validation 500): split/protect > keep/keep > keep/keep
+backward stats: {"t6": {"worlds": 600, "states": 155, "states_switching_from_keep": 21}, "t3": {"worlds": 600, "states": 141, "states_switching_from_keep": 14}}
+readable policy:
+  Month 0: split, US separator price protect.
+  Month 6 (budget in split, price protect): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price hold (Q +0.50M vs keep, 17 training visits, reached in 96 of the plan's worlds).
+  Month 6 (budget in split, price protect): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours >= 400 h/wk, US renewal rate < 80%, lost-on-price share < 40%, then budget to_sea, price hold (Q +0.53M vs keep, 13 training visits, reached in 82 of the plan's worlds).
+  Month 6 (budget in split, price protect): if tariff-end probability < 40%, US pump duty >= 12%, Brno US hours 300-400 h/wk, US renewal rate 80-90%, lost-on-price share < 40%, then budget to_sea, price hold (Q +0.44M vs keep, 11 training visits, reached in 25 of the plan's worlds).
+verdict: {"policy": {"beats_proposal": true, "beats_split": true, "vs_split_mean_eur": 425358, "vs_split_ci90_eur": [406966, 443750], "beats_best_fixed": true, "vs_best_fixed_mean_eur": 38727, "vs_best_fixed_ci90_eur": [14747, 62707]}, "q_plan_qlearn": {"beats_proposal": true, "beats_split": true, "vs_split_mean_eur": 207674, "vs_split_ci90_eur": [181815, 233532], "beats_best_fixed": false, "vs_best_fixed_mean_eur": -178957, "vs_best_fixed_ci90_eur": [-192668, -165247]}, "q_plan_backward": {"beats_proposal": true, "beats_split": true, "vs_split_mean_eur": 425358, "vs_split_ci90_eur": [406966, 443750], "beats_best_fixed": true, "vs_best_fixed_mean_eur": 38727, "vs_best_fixed_ci90_eur": [14747, 62707]}}
+learned qlearn: month 0 ['split', 'protect'], 73 states; most-visited checkpoint rules:
+    t3|split|protect|p0|d0|b1|r2|l0 -> ['keep', 'protect'] (Q 386.528M, 2842 visits)
+    t6|split|protect|p0|d0|b1|r2|l0 -> ['keep', 'surcharge'] (Q 385.417M, 1677 visits)
+    t3|split|protect|p0|d0|b0|r2|l0 -> ['split', 'protect'] (Q 386.607M, 1381 visits)
+    t6|split|protect|p0|d0|b0|r2|l0 -> ['keep', 'surcharge'] (Q 385.042M, 1255 visits)
+    t3|split|protect|p0|d0|b1|r1|l0 -> ['keep', 'protect'] (Q 386.468M, 974 visits)
+learned backward: month 0 ['split', 'protect'], 36 states; most-visited checkpoint rules:
+    t6|sea|surcharge|p0|d0|b1|r2|l0 -> ['keep', 'hold'] (Q 0.461M, 35 visits)
+    t6|split|surcharge|p0|d0|b1|r2|l0 -> ['to_sea', 'hold'] (Q 0.509M, 29 visits)
+    t6|us|surcharge|p0|d0|b1|r2|l0 -> ['to_sea', 'hold'] (Q 0.763M, 27 visits)
+    t3|sea_d|surcharge|p0|d0|b1|r2|l0 -> ['to_sea', 'keep'] (Q 0.237M, 24 visits)
+    t6|us|protect|p0|d0|b1|r2|l0 -> ['to_sea', 'hold'] (Q 0.489M, 22 visits)
+| plan | E[value] EUR M | P10 | P90 | vs hold (90% CI) | vs proposal (90% CI) | vs best fixed (90% CI) |
+|---|---|---|---|---|---|---|
+| policy | 387.916 | 382.103 | 399.967 | +5.780 [+5.677, +5.884] | +4.566 [+4.451, +4.682] | +0.039 [+0.015, +0.063] |
+| greedy_m0_plus_revisit | 387.897 | 382.342 | 399.455 | +5.761 [+5.654, +5.868] | +4.547 [+4.428, +4.666] | +0.019 [+0.013, +0.026] |
+| q_plan_qlearn | 387.698 | 382.187 | 399.467 | +5.563 [+5.457, +5.668] | +4.349 [+4.230, +4.467] | -0.179 [-0.193, -0.165] |
+| q_plan_backward | 387.916 | 382.103 | 399.967 | +5.780 [+5.677, +5.884] | +4.566 [+4.451, +4.682] | +0.039 [+0.015, +0.063] |
+| best_fixed | 387.877 | 382.342 | 399.508 | +5.742 [+5.638, +5.846] | +4.528 [+4.411, +4.645] | - |
+| proposal | 383.350 | 377.631 | 392.740 | +1.214 [+1.116, +1.313] | - | -4.528 [-4.645, -4.411] |
+| proposal_with_revisit | 383.313 | 377.631 | 392.566 | +1.177 [+1.077, +1.277] | -0.037 [-0.044, -0.029] | -4.564 [-4.685, -4.444] |
+| hold | 382.136 | 377.880 | 391.027 | - | -1.214 [-1.313, -1.116] | -5.742 [-5.846, -5.638] |
+| staged | 385.035 | 378.392 | 395.465 | +2.899 [+2.773, +3.026] | +1.685 [+1.535, +1.836] | -2.842 [-2.985, -2.699] |
+| us_all_in | 381.763 | 373.575 | 394.920 | -0.373 [-0.569, -0.177] | -1.587 [-1.797, -1.377] | -6.115 [-6.293, -5.936] |
+| split | 387.491 | 381.593 | 399.792 | +5.355 [+5.244, +5.466] | +4.141 [+4.020, +4.262] | -0.387 [-0.414, -0.360] |
+| sea_all_in_surcharge | 382.724 | 377.112 | 391.492 | +0.589 [+0.489, +0.688] | -0.625 [-0.648, -0.603] | -5.153 [-5.286, -5.020] |
+| sea_all_in_protect | 382.940 | 377.382 | 391.755 | +0.805 [+0.705, +0.904] | -0.409 [-0.432, -0.387] | -4.937 [-5.071, -4.804] |
+| sea_all_in_defend | 385.144 | 379.779 | 395.284 | +3.008 [+2.913, +3.103] | +1.794 [+1.675, +1.913] | -2.734 [-2.837, -2.631] |

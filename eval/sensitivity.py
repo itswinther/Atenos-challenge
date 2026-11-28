@@ -8,6 +8,8 @@ Re-runs sim.policy.evaluate() for the frozen policy (runs/pol-frozen.json, or --
   win_lo, win_hi  : the CRM win model's price coefficient at its 90% bootstrap interval end (one fixed draw, no bootstrap)
   lapse_lo/hi     : the CRM lapse model's discount_requested coefficient at its 90% bootstrap interval end
   rev_per_eur_1..5: sim/world.py's spearhead return ASSUMPTION (SEA_REV_PER_EUR = US_REV_PER_EUR), when the world has it
+  lib_fixed_at_opening: (play-library rules only) the engine play is picked from the opening's allocation, so a
+                  checkpoint move cannot re-draw the reactions (tests whether contingency wins by escaping bad draws)
 Every row also reports policy - hold and proposal - hold (hold = commit nothing, facing the hold move's reactions).
 Reports per setting whether "policy beats proposal" and "policy beats best fixed" survive (90% CI of the paired
 difference above zero). Same evaluation seeds in every setting (common random numbers). The policy is not re-trained.
@@ -74,14 +76,29 @@ def main(argv: list[str]) -> int:
     runs = [(name, r, c, None) for name, (r, c) in settings(rules, cal).items()]
     if hasattr(world, "ASSUMPTIONS") and "SEA_REV_PER_EUR" in world.ASSUMPTIONS:
         runs += [(f"rev_per_eur_{v:g}", rules, cal, {"SEA_REV_PER_EUR": v, "US_REV_PER_EUR": v}) for v in REV_SWEEP]
+    if rules.get("library"):
+        runs.append(("lib_fixed_at_opening", rules, cal, None))
+    orig_play = P.library_play
+
+    def play_fixed_at_opening(ctx, sc, pt, exclude=None):
+        """Red-team variant: the play is chosen from the allocation the OPENING implies (later checkpoint moves cannot
+        re-draw the reactions), so a contingent plan cannot win by escaping a bad draw."""
+        pt0 = P.plan_timeline([(0, pt["opening"], "hold")], ctx.pace)
+        return orig_play(ctx, sc, dict(pt, sea=pt0["sea"], us=pt0["us"]), exclude)
     for name, r, c, params in runs:
+        P.library_play = play_fixed_at_opening if name == "lib_fixed_at_opening" else orig_play
         ctx = P.Context(world, r, c, params=params)
         ev = P.evaluate(ctx, {"policy": P.plan_chooser(pol["plan"]), "best_fixed": P.plan_chooser(pol["best_fixed"]),
-                              "proposal": P.fixed(("sea_all_in", "hold")), "hold": P.fixed(("wait", "hold"))},
+                              "proposal": P.fixed(("sea_all_in", "hold")), "hold": P.fixed(("wait", "hold")),
+                              "split": P.fixed(("split", "hold"))},
                         n, P.EVAL_SEED0)
+        dsp = [a - b for a, b in zip(ev["policy"]["values_eur"], ev["split"]["values_eur"])] if "values_eur" in             ev["split"] else None
         e = ev["policy"]
         rows[name] = {"params": params, "policy_mean_eur": e["mean_eur"], "proposal_mean_eur": ev["proposal"]["mean_eur"],
-                      "hold_mean_eur": ev["hold"]["mean_eur"], "policy_minus_hold_eur": e["vs_hold_mean_eur"],
+                      "hold_mean_eur": ev["hold"]["mean_eur"],
+                      "policy_minus_split_eur": round(e["mean_eur"] - ev["split"]["mean_eur"]),
+                      "split_minus_hold_eur": ev["split"]["vs_hold_mean_eur"],
+                      "policy_beats_split_share_of_worlds": round(sum(x > 0 for x in dsp) / len(dsp), 3) if dsp else None, "policy_minus_hold_eur": e["vs_hold_mean_eur"],
                       "proposal_minus_hold_eur": ev["proposal"]["vs_hold_mean_eur"],
                       "best_fixed_mean_eur": ev["best_fixed"]["mean_eur"],
                       "vs_proposal_mean_eur": e["vs_proposal_mean_eur"], "vs_proposal_ci90_eur": e["vs_proposal_ci90_eur"],
@@ -90,7 +107,8 @@ def main(argv: list[str]) -> int:
                       "vs_best_fixed_ci90_eur": e["vs_best_fixed_ci90_eur"],
                       "beats_best_fixed": e["vs_best_fixed_ci90_eur"][0] > 0}
         print(f"{name:15s} policy-hold {e['vs_hold_mean_eur']/1e6:+.3f}M proposal-hold "
-              f"{ev['proposal']['vs_hold_mean_eur']/1e6:+.3f}M | policy {e['mean_eur']/1e6:8.3f}M  vs proposal {e['vs_proposal_mean_eur']/1e6:+.3f}M "
+              f"{ev['proposal']['vs_hold_mean_eur']/1e6:+.3f}M split-hold {ev['split']['vs_hold_mean_eur']/1e6:+.3f}M "
+              f"policy-split {(e['mean_eur'] - ev['split']['mean_eur'])/1e6:+.3f}M | policy {e['mean_eur']/1e6:8.3f}M  vs proposal {e['vs_proposal_mean_eur']/1e6:+.3f}M "
               f"[{e['vs_proposal_ci90_eur'][0]/1e6:+.3f},{e['vs_proposal_ci90_eur'][1]/1e6:+.3f}] "
               f"{'BEATS' if rows[name]['beats_proposal'] else 'no'}  vs best fixed {e['vs_best_fixed_mean_eur']/1e6:+.3f}M "
               f"[{e['vs_best_fixed_ci90_eur'][0]/1e6:+.3f},{e['vs_best_fixed_ci90_eur'][1]/1e6:+.3f}] "

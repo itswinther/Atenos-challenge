@@ -157,7 +157,49 @@ def calibrated_rules(cal: dict) -> list[dict]:
     ]
 
 
-def distil(transcripts: list[dict], cal: dict | None) -> dict:
+def company_effects(t: dict) -> list[dict]:
+    """The play's own Vireon decisions: the move's lever effects plus the company turns (additive, contract)."""
+    out = [dict(e) for e in (t.get("world_start") or {}).get("move_lever_effects", [])]
+    for rnd in t.get("rounds", []):
+        comp = rnd.get("company") or {}
+        if isinstance(comp, dict):
+            out += [dict(e) for e in comp.get("lever_effects") or []]
+    return out
+
+
+def committed_path(t: dict) -> dict[str, list[float]]:
+    """Committed spearhead totals per month (EUR M) as the play's own decisions set them (move + company turns)."""
+    path = {"sea": [0.0] * HORIZON_MONTHS, "us": [0.0] * HORIZON_MONTHS}
+    for e in company_effects(t):
+        k = {"sea_spend_eur_m": "sea", "us_spend_eur_m": "us"}.get(e.get("lever"))
+        if k:
+            for m in range(max(0, int(e.get("start_month", 0))), HORIZON_MONTHS):
+                path[k][m] += float(e["change"])
+    return path
+
+
+def play_library(transcripts: list[dict]) -> dict:
+    """Per announced move, every play's summed actor contributions (24-month profile per lever, latest-wins levels as
+    applied by the engine) with the allocation that play actually ran (its committed SEA/US totals by month, from the
+    move and the company turns). The policy samples ONE whole play per rollout, so the correlations between actors in a
+    play are kept, and picks among the plays of the announced move whose allocation in force is closest to the plan's."""
+    lib: dict[str, list[dict]] = {}
+    for t in transcripts:
+        contrib: dict[str, list[float]] = {}
+        for (actor, lv), c in contributions(t).items():
+            cur = contrib.setdefault(lv, [0.0] * HORIZON_MONTHS)
+            contrib[lv] = [a + b for a, b in zip(cur, c["profile"])]
+        path = committed_path(t)
+        lib.setdefault(t.get("move_id") or "?", []).append({
+            "run_id": t.get("run_id"), "seed": t.get("seed"), "contrib": {k: [round(x, 6) for x in v] for k, v in contrib.items()},
+            "committed_sea": [round(x, 4) for x in path["sea"]], "committed_us": [round(x, 4) for x in path["us"]],
+            "company_effects": company_effects(t)})
+    for v in lib.values():
+        v.sort(key=lambda r: (r["seed"] or 0, r["run_id"] or ""))
+    return lib
+
+
+def distil(transcripts: list[dict], cal: dict | None, library: bool = False) -> dict:
     # Elicited rules on the CRM-measured levers are kept: they are triggered by the move (attention, competitor push),
     # while the calibrated rules carry the price-triggered part (surcharge -> win rate, surcharge -> lapses). Different
     # triggers, so no double count. (Until 16:05 they were replaced, which dropped move-triggered win-rate effects.)
@@ -168,9 +210,12 @@ def distil(transcripts: list[dict], cal: dict | None) -> dict:
     for r in rules:
         if fixture and r["source"] == "elicited":
             r["fixture"] = True
-    return {"rules": rules, "n_transcripts": len(transcripts), "fixture": fixture,
-            "moves": sorted({t.get("move_id") for t in transcripts}), "replaced_by_calibration": replaced,
-            "runs": sorted(t.get("run_id") for t in transcripts)}
+    out = {"rules": rules, "n_transcripts": len(transcripts), "fixture": fixture,
+           "moves": sorted({t.get("move_id") for t in transcripts}), "replaced_by_calibration": replaced,
+           "runs": sorted(t.get("run_id") for t in transcripts)}
+    if library:
+        out["library"] = play_library(transcripts)
+    return out
 
 
 def load_transcripts(paths: list[str]) -> list[dict]:
@@ -190,7 +235,13 @@ def load_transcripts(paths: list[str]) -> list[dict]:
 
 def main(argv: list[str]) -> int:
     opts = {"--calibration": str(ROOT / "runs/pol-calibration/calibration.json"), "--out": None}
+    lib = "--library" in argv
+    argv = [a for a in argv if a != "--library"]
     paths = []
+    for a in list(argv):  # a glob pattern expands here (Windows shells do not)
+        if "*" in a:
+            argv.remove(a)
+            paths += sorted(str(x) for x in ROOT.glob(a))
     it = iter(argv)
     for a in it:
         if a in opts:
@@ -199,7 +250,7 @@ def main(argv: list[str]) -> int:
             paths.append(a)
     cal_path = Path(opts["--calibration"])
     cal = json.loads(cal_path.read_text(encoding="utf-8")) if cal_path.exists() else None
-    out = distil(load_transcripts(paths), cal)
+    out = distil(load_transcripts(paths), cal, library=lib)
     text = json.dumps(out, indent=1)
     if opts["--out"]:
         Path(opts["--out"]).parent.mkdir(parents=True, exist_ok=True)

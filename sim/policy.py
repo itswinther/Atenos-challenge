@@ -39,15 +39,20 @@ PROTECT_ACCOUNTS = 4  # us_separator_orders_open.csv: 4 of 11 asked for price pr
 CHECKPOINTS = (3, 6)
 # share of the budget committed at month 0 (SEA, US). staged = the case's staged move: EUR 2.5M to SEA now, EUR 3.5M
 # held to the month-3 checkpoint (sim/engine.py MOVE_LEVERS); wait = nothing committed until a checkpoint says so.
-ALLOC = {"sea_all_in": (1.0, 0.0), "us_all_in": (0.0, 1.0), "split": (0.5, 0.5), "staged": (2.5 / 6.0, 0.0),
-         "wait": (0.0, 0.0)}
-ALLOC_LABEL = {"sea_all_in": "sea", "us_all_in": "us", "split": "split", "staged": "staged", "wait": "none"}
+# split = the case's split move as the engine plays it: EUR 3.5M SEA + EUR 2.5M US (sim/engine.py MOVE_LEVERS)
+# sea_all_in_defend = Lane 4's 6th move: the sea-all-in budget (EUR 6M SEA) plus a no-budget defence of the US base
+# through Harbor Ridge (sim/moves.py); searched only when the play library has its plays.
+ALLOC = {"sea_all_in": (1.0, 0.0), "us_all_in": (0.0, 1.0), "split": (3.5 / 6.0, 2.5 / 6.0), "staged": (2.5 / 6.0, 0.0),
+         "wait": (0.0, 0.0), "sea_all_in_defend": (1.0, 0.0)}
+ALLOC_LABEL = {"sea_all_in": "sea", "us_all_in": "us", "split": "split", "staged": "staged", "wait": "none",
+               "sea_all_in_defend": "sea_d"}
 PRICE = {"hold": (0.0, 0), "surcharge": (SURCHARGE_PCT, 0), "protect": (SURCHARGE_PCT, PROTECT_ACCOUNTS)}
 # "wait" (nothing committed) is searched only when the rules include reactions to the hold move (engine move "hold":
 # the EUR 6M not spent). Without them a waiting plan faces no reactions at all and wins on that gap (red-team finding
 # on sim/world.py, Sat 16:05), not on euros the data supports. Context.openings holds the list a search may use.
-ALL_OPENINGS = [(a, p) for a in ALLOC for p in PRICE]
-INITIAL_ACTIONS = [(a, p) for a in ALLOC if a != "wait" for p in PRICE]
+LIBRARY_ONLY = ("sea_all_in_defend",)  # openings that exist only as engine plays (no elicited-rule trigger)
+ALL_OPENINGS = [(a, p) for a in ALLOC if a not in LIBRARY_ONLY for p in PRICE]
+INITIAL_ACTIONS = [(a, p) for a in ALLOC if a != "wait" and a not in LIBRARY_ONLY for p in PRICE]
 BUDGET_ACTIONS = ("keep", "to_us", "to_sea", "split")
 PRICE_ACTIONS = ("keep", "hold", "surcharge", "protect")
 CHECK_ACTIONS = [(b, p) for b in BUDGET_ACTIONS for p in PRICE_ACTIONS]
@@ -132,8 +137,13 @@ class Context:
         # sim/world.py moves the win rate with the surcharge itself (its own OLS slope on the pipeline); applying the
         # calibrated win rule on top would count the price response twice, so it runs only on worlds without one
         self.world_prices_win_rate = not self.is_stub
-        self.has_hold_rules = any(r.get("trigger", {}).get("move") == "hold" for r in self.rules)
+        # play library (sim/distil.py --library): whole engine plays per announced move; replaces the elicited rules
+        self.library = rules.get("library") or None
+        self.has_hold_rules = any(r.get("trigger", {}).get("move") == "hold" for r in self.rules) or             bool(self.library and self.library.get("hold"))
         self.openings = ALL_OPENINGS if self.has_hold_rules else INITIAL_ACTIONS
+        if self.library:  # every opening whose announced move has plays (incl. library-only moves), nothing else
+            self.openings = [(a, p) for a in ALLOC if OPENING_MOVE[a] in self.library for p in PRICE]
+        self._opening_path: dict[str, dict] = {}
 
 
 # ---------- one sampled world (common random numbers: depends on the seed only, never on the plan) ----------
@@ -164,6 +174,8 @@ def sample_scenario(ctx: Context, seed: int, exogenous: dict | None = None) -> d
           "lapse_u": [rng.random() for _ in range(8)],
           "noise": {k: [rng.gauss(0, s) for _ in range(HORIZON_MONTHS)] for k, s in
                     (("brno", 15.0), ("renewal", 2.0), ("lost", 6.0))}}
+    if ctx.library:  # drawn last, so every earlier draw (and every result without a library) is unchanged
+        sc["play_u"] = {mv: rng.random() for mv in sorted(ctx.library)}
     if exogenous:  # held-out test only: a fixed exogenous path replaces the sampled one
         sc.update(exogenous)
     return sc
@@ -202,7 +214,31 @@ def plan_timeline(decisions: list[tuple[int, str, str]], pace_months: float = 12
         sea[m], us[m] = c["sea"], c["us"]
         sur[m], prot[m] = cur_price[0], float(cur_price[1])
     return {"sea": sea, "us": us, "surcharge": sur, "protect": prot, "spend_eur_m": done["sea"] + done["us"],
-            "alloc": alloc_label, "price": next((k for k, v in PRICE.items() if v == cur_price), "hold")}
+            "alloc": alloc_label, "price": next((k for k, v in PRICE.items() if v == cur_price), "hold"),
+            "opening": dec[0][0] if 0 in dec else "wait"}
+
+
+OPENING_MOVE = {"sea_all_in": "sea-all-in", "us_all_in": "us-all-in", "split": "split", "staged": "staged",
+                "wait": "hold", "sea_all_in_defend": "sea-all-in-defend"}
+LIB_K = 3  # nearest plays (by allocation path) among which a rollout samples one
+
+
+def library_play(ctx: Context, sc: dict, pt: dict, exclude: str | None = None) -> dict:
+    """The engine play whose reactions this rollout uses. Conditioning: actors react to the ANNOUNCED move, so the play
+    comes from that move's plays; among them, the LIB_K whose allocation actually in force (committed SEA and US totals
+    by month, incl. the company's own reallocations during play) is closest to the allocation the OPENING commits
+    (L1 distance over the 24 months); one of those is drawn with the scenario's own uniform (common random numbers).
+    The draw is fixed at the opening: a later checkpoint move cannot re-draw the reactions. (Freeze 5 matched the
+    plan's whole path instead; the sensitivity red-team showed a switching plan then won by escaping a bad draw.)"""
+    mv = OPENING_MOVE[pt["opening"]]
+    if pt["opening"] not in ctx._opening_path:
+        ctx._opening_path[pt["opening"]] = plan_timeline([(0, pt["opening"], "hold")], ctx.pace)
+    p0 = ctx._opening_path[pt["opening"]]
+    plays = [p for p in ctx.library.get(mv, []) if p["run_id"] != exclude]
+    near = sorted(plays, key=lambda p: (sum(abs(a - b) for a, b in zip(p["committed_sea"], p0["sea"])) +
+                                        sum(abs(a - b) for a, b in zip(p["committed_us"], p0["us"])), p["seed"] or 0))
+    near = near[:LIB_K]
+    return near[min(len(near) - 1, int(sc["play_u"][mv] * len(near)))]
 
 
 def levers_for(ctx: Context, sc: dict, pt: dict) -> tuple[dict, dict]:
@@ -217,7 +253,12 @@ def levers_for(ctx: Context, sc: dict, pt: dict) -> tuple[dict, dict]:
             lv["us_duty_pumps_pct"][m] = ctx.duty_normal["pumps"]
             lv["us_duty_process_pct"][m] = ctx.duty_normal["process"]
     drivers = {}
+    if ctx.library:
+        for lever, prof in library_play(ctx, sc, pt)["contrib"].items():
+            lv[lever] = [a + b for a, b in zip(lv[lever], prof)]
     for r in ctx.rules:
+        if ctx.library and r["source"] == "elicited":
+            continue  # the sampled play carries the reactions
         if not sc["fired"][r["id"]]:
             continue
         if r["source"] == "elicited":
@@ -558,7 +599,7 @@ def evaluate(ctx: Context, plans: dict, n: int, seed0: int = EVAL_SEED0, exogeno
     for k, v in vals.items():
         row = {"mean_eur": round(sum(v) / n), "p10_eur": round(_pct(v, 0.1)), "p90_eur": round(_pct(v, 0.9)), "n": n,
                "top_paths": sorted(first_actions[k].items(), key=lambda kv: -kv[1])[:5]}
-        for refname in ("proposal", "best_fixed", "hold"):
+        for refname in ("proposal", "best_fixed", "hold", "split"):
             ref = vals.get(refname)
             if ref is None or k == refname:
                 continue
@@ -568,7 +609,7 @@ def evaluate(ctx: Context, plans: dict, n: int, seed0: int = EVAL_SEED0, exogeno
             row[f"vs_{refname}_mean_eur"] = round(md)
             row[f"vs_{refname}_ci90_eur"] = [round(md - 1.645 * sd / math.sqrt(n)), round(md + 1.645 * sd / math.sqrt(n))]
             row[f"p_beats_{refname}"] = round(sum(x > 0 for x in d) / n, 3)
-        if k in ("policy", "proposal", "hold", "best_fixed"):
+        if k in ("policy", "proposal", "hold", "best_fixed", "split"):
             row["values_eur"] = [round(x) for x in v]  # per-world values (held-out disclosure, sensitivity)
         out[k] = row
     return out
@@ -593,7 +634,8 @@ def comparison_plans(plan: dict | None, extra: dict | None = None) -> dict:
                   "us_all_in": fixed(("us_all_in", "hold")),
                   "split": fixed(("split", "hold")),
                   "sea_all_in_surcharge": fixed(("sea_all_in", "surcharge")),
-                  "sea_all_in_protect": fixed(("sea_all_in", "protect"))})
+                  "sea_all_in_protect": fixed(("sea_all_in", "protect")),
+                  "sea_all_in_defend": fixed(("sea_all_in_defend", "hold"))})
     return plans
 
 
@@ -645,7 +687,9 @@ def main(argv: list[str]) -> int:
     plan, selection = select(ctx, learned, int(o["--val"]), best_fixed=best_fixed)
     extra = {f"q_plan_{k}": v for k, v in learned.items()}
     extra["best_fixed"] = best_fixed
-    ev = evaluate(ctx, comparison_plans(plan, extra), int(o["--eval"]), EVAL_SEED0)
+    rows = {k: v for k, v in comparison_plans(plan, extra).items()
+            if k != "sea_all_in_defend" or ("sea_all_in_defend", "hold") in ctx.openings}
+    ev = evaluate(ctx, rows, int(o["--eval"]), EVAL_SEED0)
     for k, v in learned.items():
         print(f"q_plan_{k}: checkpoint states {sum(1 for s_ in v if s_ != 't0')}, visits per state "
               f"{sorted((x['visits'] for s_, x in v.items() if s_ != 't0'), reverse=True)[:10]} ...")
@@ -691,6 +735,8 @@ def verdict(ev: dict) -> dict:
     for k in [x for x in ev if x == "policy" or x.startswith("q_plan_")]:
         r = ev[k]
         out[k] = {"beats_proposal": r.get("vs_proposal_ci90_eur", [0])[0] > 0,
+                  "beats_split": r.get("vs_split_ci90_eur", [0])[0] > 0,
+                  "vs_split_mean_eur": r.get("vs_split_mean_eur"), "vs_split_ci90_eur": r.get("vs_split_ci90_eur"),
                   "beats_best_fixed": r.get("vs_best_fixed_ci90_eur", [0])[0] > 0,
                   "vs_best_fixed_mean_eur": r.get("vs_best_fixed_mean_eur"),
                   "vs_best_fixed_ci90_eur": r.get("vs_best_fixed_ci90_eur")}
@@ -700,7 +746,7 @@ def verdict(ev: dict) -> dict:
 def print_table(ev: dict) -> None:
     for k, v in ev.items():
         line = f"{k:24s} E={v['mean_eur']/1e6:8.3f}M  P10={v['p10_eur']/1e6:8.3f}M  P90={v['p90_eur']/1e6:8.3f}M"
-        for ref in ("hold", "proposal", "best_fixed"):
+        for ref in ("hold", "proposal", "best_fixed", "split"):
             if f"vs_{ref}_mean_eur" in v:
                 ci = v[f"vs_{ref}_ci90_eur"]
                 line += f"  vs {ref} {v[f'vs_{ref}_mean_eur']/1e6:+.3f}M [{ci[0]/1e6:+.3f},{ci[1]/1e6:+.3f}]"
