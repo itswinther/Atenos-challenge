@@ -21,6 +21,13 @@ URL = "https://openrouter.ai/api/v1/chat/completions"
 CHEAP = "anthropic/claude-haiku-5.5"
 STRONG = "anthropic/claude-sonnet-5.5"
 BUDGET_USD = 8.0  # owner's cap for the Atenos entry (shared $30 key)
+_RUN = os.environ.get("COUNTERPLAY_RUN", "")  # run id written to the spend log only (never part of the cache key)
+
+
+def set_run(run_id: str | None) -> None:
+    """Label later paid calls in runs/spend.jsonl with this run id, so spend can be split per run and per lane."""
+    global _RUN
+    _RUN = run_id or ""
 
 
 def _key() -> str:
@@ -71,22 +78,71 @@ def chat(messages: list[dict], model: str = CHEAP, seed: int = 0, temperature: f
     path.write_text(json.dumps({"model": model, "tag": tag, "content": content, "usage": usage}, ensure_ascii=False, indent=1),
                     encoding="utf-8")
     with SPEND.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": model, "tag": tag, "cache": h,
+        f.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": model, "tag": tag, "run": _RUN, "cache": h,
                             "tokens_in": usage.get("prompt_tokens"), "tokens_out": usage.get("completion_tokens"),
                             "cost_usd": usage.get("cost", 0.0)}) + "\n")
     return content
 
 
+def _repair(text: str):
+    """Last-resort parse of a malformed reply: drop fences and trailing commas, then cut back to the longest prefix
+    that closes as a JSON object. Only used after every ordinary try failed, so recorded runs replay unchanged."""
+    t = re.sub(r"```(?:json)?", "", text)
+    start = t.find("{")
+    if start < 0:
+        return None
+    t = re.sub(r",\s*([}\]])", r"\1", t[start:])
+    depth, in_str, esc, ends = 0, False, False, []
+    for i, ch in enumerate(t):
+        if in_str:
+            esc = (ch == "\\") and not esc
+            if ch == '"' and not esc:
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch in "{[":
+            depth += 1
+        elif ch in "}]":
+            depth -= 1
+            if depth == 0:
+                ends.append(i + 1)
+    for end in reversed(ends):
+        try:
+            obj = json.loads(t[:end])
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError:
+            pass
+    return None
+
+
 def chat_json(messages: list[dict], **kw) -> dict:
     """chat() that must return one JSON object; tolerates a ```json fence. On unparsable output, retries with
-    seed+1000 (a different cache key), up to twice."""
+    seed+1000 (a different cache key), up to twice. If all three fail: repair the replies, then two more tries
+    (seed+3000, seed+4000). The first three tries are unchanged, so every recorded run replays byte for byte."""
     seed = kw.pop("seed", 0)
-    err = None
+    err, texts = None, []
     for k in range(3):
+        text = chat(messages, seed=seed + 1000 * k, **kw)
+        texts.append(text)
+        m = re.search(r"\{.*\}", text, re.S)
+        try:
+            return json.loads(m.group(0)) if m else json.loads(text)
+        except json.JSONDecodeError as e:
+            err = e
+    for text in texts:
+        obj = _repair(text)
+        if obj is not None:
+            return obj
+    for k in (3, 4):
         text = chat(messages, seed=seed + 1000 * k, **kw)
         m = re.search(r"\{.*\}", text, re.S)
         try:
             return json.loads(m.group(0)) if m else json.loads(text)
         except json.JSONDecodeError as e:
             err = e
-    raise ValueError(f"no parsable JSON object after 3 tries ({kw.get('tag', '')}): {err}")
+        obj = _repair(text)
+        if obj is not None:
+            return obj
+    raise ValueError(f"no parsable JSON object after 5 tries and repair ({kw.get('tag', '')}): {err}")
