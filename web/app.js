@@ -77,8 +77,8 @@ function axisOf(moves) {
   const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.04 || 1;
   return {min: lo - pad, max: hi + pad};
 }
-function dotStrip(m, ax, w, label) {
-  const H = 22, top = label ? 16 : 0, pad = 8, x = v => pad + (v - ax.min) / (ax.max - ax.min) * (w - 2 * pad);
+function dotStrip(m, ax, w, label, H0) {
+  const H = H0 || 22, top = label ? 16 : 0, pad = 8, x = v => pad + (v - ax.min) / (ax.max - ax.min) * (w - 2 * pad);
   const s = sv("svg", {width: w, height: H + top, viewBox: `0 0 ${w} ${H + top}`, role: "img", class: "strip", style: "max-width:100%;height:auto"});
   sv("title", {}, s).textContent = m.short_title + ": " + m.per_play_eur.map(fm).join(", ");
   sv("line", {x1: x(0), x2: x(0), y1: top, y2: top + H, stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "3 3"}, s);
@@ -86,7 +86,7 @@ function dotStrip(m, ax, w, label) {
     const t = sv("text", {x: Math.min(Math.max(x(0), 44), w - 44), y: 12, "text-anchor": "middle", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s);
     t.textContent = "doing nothing";
   }
-  m.per_play_eur.forEach(v => sv("circle", {cx: x(v), cy: top + 11, r: 4, fill: v > 0 ? "var(--gain)" : "var(--loss)", stroke: "#fff", "stroke-width": 0.75}, s));
+  m.per_play_eur.forEach(v => sv("circle", {cx: x(v), cy: top + H / 2, r: 4, fill: v > 0 ? "var(--gain)" : "var(--loss)", stroke: "#fff", "stroke-width": 0.75}, s));
   sv("line", {x1: x(m.mean_eur), x2: x(m.mean_eur), y1: top + 2, y2: top + H - 2, stroke: "var(--ink)", "stroke-width": 2}, s);
   return s;
 }
@@ -112,7 +112,6 @@ function renderDecide() {
   const p2 = el("p", "head2");
   add(p2, "The proposal (" + lowerFirst(String(h.proposal_title).replace(/\s*\(the proposal\)\s*/i, "")) + "): ", srcAttr(eur(h.proposal_mean_eur), "headline.proposal_mean_eur"), ", " + h.proposal_n_positive + " of " + n + ".");
   add(box, p2);
-  add(box, el("p", "rec", n + " plays per move, recorded " + d.recorded_date));
   const moves = d.moves.slice().sort((a, b) => b.mean_eur - a.mean_eur), ax = axisOf(moves);
   const nm = moves.length;
   add(box, el("h2", null, (WORDS[nm] || nm) + " moves, " + (WORDS[n] || n).toLowerCase() + " plays each"));
@@ -120,21 +119,21 @@ function renderDecide() {
     const can = !S.game && canPick(m.id), on = !S.game && S.pickMove === m.id;
     const r = el("div", "mrow" + (on ? " on" : "") + (can ? "" : " off"));
     const t = el("div", "t"); add(t, el("b", null, m.short_title), srcAttr(eur(m.mean_eur), "moves." + m.id + ".mean_eur")); add(r, t);
-    add(r, dotStrip(m, ax, 260, i === 0));
-    add(r, el("div", "cap", m.n_positive + " of " + m.n + " beat doing nothing"));
+    const st = el("div", "st"); add(st, dotStrip(m, ax, 200, i === 0, 16));
+    const c = el("span", "cap", m.n_positive + " of " + m.n); c.title = m.n_positive + " of " + m.n + " plays beat doing nothing"; add(st, c); add(r, st);
     if (can) r.onclick = () => { S.pickMove = m.id; render(); };
     add(box, r);
   });
+  add(box, el("p", "rec", n + " plays per move, recorded " + d.recorded_date));
   add(box, el("h2", null, "The plan"), el("p", "plan", d.plan_sentence));
-  add(box, el("h2", null, "Trigger"));
-  const tg = el("div", "trig"); add(tg, el("span", "tag sig", "Trigger"), " ", d.trigger); add(box, tg);
+  const tg = el("div", "trig"); tg.style.marginTop = "14px"; add(tg, el("span", "tag sig", "Trigger"), " ", d.trigger); add(box, tg);
   add(box, el("h2", null, "Signals to watch"));
-  const sg = el("div", "sig");
+  const sg = el("div", "sigs");
   d.signals.forEach(x => { const r = el("div"); add(r, x.name, el("br"), el("span", "chip", x.file)); add(sg, r); });
   add(box, sg);
   const a = el("a", null, "The full playbook "); a.href = "/playbook";
   const ar = sv("svg", {width: 14, height: 10, viewBox: "0 0 14 10", "aria-hidden": "true"}); sv("path", {d: "M0 5H12M8 1L12 5L8 9", fill: "none", stroke: "currentColor", "stroke-width": 1.6}, ar);
-  a.appendChild(ar); add(box, el("p", null), a); box.lastChild.previousSibling; box.removeChild(box.lastChild); box.lastChild.appendChild(a);
+  a.appendChild(ar); const lp = el("p", "plan"); lp.appendChild(a); add(box, lp);
 }
 function canPick(id) { return !!moveCfg(id) && (!isReplayOnly() || id === S.cfg.replay.move); }
 
@@ -169,7 +168,7 @@ function renderPicker(area) {
   const box = el("div", "picker");
   add(box, el("h2", null, "Which move do you want to test?"));
   const moves = (S.cfg && S.cfg.moves) || [], ax = S.decide ? axisOf(S.decide.moves) : null;
-  const list = el("div");
+  const list = el("div"); const firstStrip = moves.findIndex(m => moveDecide(m.id));
   moves.forEach(m => {
     const can = canPick(m.id), on = S.pickMove === m.id;
     const r = el("div", "pick" + (on ? " on" : "") + (can ? "" : " off"));
@@ -182,13 +181,14 @@ function renderPicker(area) {
     else if (isReplayOnly() && can) add(nm, el("div", "sub", "The recorded game"));
     add(r, inp, nm);
     const st = el("div", "strip");
-    if (dm && ax) st.appendChild(dotStrip(dm, ax, 260, false));
+    if (dm && ax) st.appendChild(dotStrip(dm, ax, 360, moves.indexOf(m) === firstStrip));
     add(r, st);
     const me = el("div", "mean"); if (dm) add(me, eur(dm.mean_eur)); add(r, me);
     if (can) r.onclick = () => { S.pickMove = m.id; render(); };
     add(list, r);
   });
   add(box, list);
+  add(box, el("p", "how", "What happens: 8 actors outside and inside Vireon react to the move, you choose Vireon’s response, three rounds, about a minute each when live."));
   area.appendChild(box);
 }
 
@@ -207,7 +207,8 @@ function cellNode(c, actor, idx, r) {
   const sum = sumRows(rowsFor(round, actor));
   const gi = gist(x);
   const l1 = el("div", "gist", gi.text); if (gi.more > 0) add(l1, el("span", "more", "+" + gi.more + " more"));
-  add(d, l1, eur(sum, "ce"));
+  const so = setsOff(round, actor), l2 = el("div", "l2"); add(l2, eur(sum, "ce")); if (so > 0) add(l2, setsOffTag(so));
+  add(d, l1, l2);
   if (S.sel && S.sel.k === "cell" && S.sel.round === c && S.sel.actor === actor) d.className += " sel";
   d.onclick = () => select({k: "cell", round: c, actor});
   return d;
@@ -231,7 +232,7 @@ function surpriseCell(c, round) {
   if (!shown(c, 9)) { d.className += " wait"; d.textContent = "Game master is deciding…"; return d; }
   const ev = (round.surprise_detail && round.surprise_detail.event) || round.surprise;
   if (!ev) { d.className += " empty"; add(d, el("span", "muted txt", "None this round")); return d; }
-  const l = el("div", "gist"); add(l, el("span", "tag sig", "Surprise"), " ", el("span", "txt", cut(ev, 60))); d.appendChild(l);
+  const l = el("div", "gist sp"); add(l, el("span", "tag sig", "Surprise"), el("span", "txt", cut(ev, 60))); d.appendChild(l);
   if (S.sel && S.sel.k === "surprise" && S.sel.round === c) d.className += " sel";
   d.onclick = () => select({k: "surprise", round: c});
   return d;
@@ -246,7 +247,7 @@ function totalSums() {
 function totalCell(actor, sums, mx) {
   const d = el("div", "tcell"); const v = sums[actor];
   if (v == null || !rounds().length) { return d; }
-  const H = rowH(), W = 120, z = 60, len = Math.min(54, Math.abs(v) / mx * 54);
+  const H = rowH(), W = 120, z = 60, len = Math.min(46, Math.abs(v) / mx * 46);
   const s = sv("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, d);
   sv("title", {}, s).textContent = (SHORT[actor] || "Vireon") + " over the rounds played: " + fm(v);
   if (!near0(v)) {
@@ -256,7 +257,7 @@ function totalCell(actor, sums, mx) {
   }
   sv("line", {x1: z, x2: z, y1: 4, y2: 26, stroke: "var(--line)", "stroke-width": 1}, s);
   const tip = near0(v) ? z : v >= 0 ? z + len : z - len;
-  const lab = sv("text", {x: Math.min(Math.max(tip, 24), W - 24), y: H - 10, "text-anchor": "middle", class: "lbl", fill: near0(v) ? "var(--ink3)" : ink(v)}, s);
+  const lab = sv("text", {x: Math.min(Math.max(tip, 30), W - 30), y: H - 10, "text-anchor": "middle", class: "lbl", fill: near0(v) ? "var(--ink3)" : ink(v)}, s);
   lab.textContent = fm(v);
   if (S.sel && S.sel.k === "total" && S.sel.actor === actor) d.className += " sel";
   d.onclick = () => select({k: "total", actor});
@@ -345,35 +346,37 @@ function renderMobileBoard(area) {
 }
 
 /* chain connectors (brief 6.1): SVG paths in each round column's left gutter */
+function validSteps(ch) { return ch.steps.filter((a, k) => LANE_IDS.has(a) && ch.steps.indexOf(a) === k); }
+function setsOff(round, actor) {
+  const down = new Set();
+  (round.chains || []).forEach(ch => { const st = validSteps(ch); if (st.length > 1 && st[0] === actor) st.slice(1).forEach(a => down.add(a)); });
+  return down.size;
+}
+function setsOffTag(n) {
+  const t = el("span", "tag so"); const ar = sv("svg", {width: 10, height: 10, viewBox: "0 0 10 10", "aria-hidden": "true"});
+  sv("path", {d: "M1 1V6H8M5 3L8 6L5 9", fill: "none", stroke: "currentColor", "stroke-width": 1.4}, ar);
+  add(t, ar, " sets off " + n); t.title = "This reaction sets off " + n + " other " + (n === 1 ? "reaction" : "reactions") + " in this round"; return t;
+}
 function chainsFor(round, actor) { return (round.chains || []).filter(ch => ch.steps.includes(actor)); }
 function drawChains() {
   const board = $("board"); if (!board || S.mobile) return;
   const old = board.querySelector("svg.chains"); if (old) old.remove();
+  const sel = S.sel; if (!sel || (sel.k !== "cell" && sel.k !== "vireon")) return;
+  const c = sel.round, r = rounds()[c - 1]; if (!r || revealing(c)) return;
+  const me = sel.k === "vireon" ? "vireon" : sel.actor;
   const br = board.getBoundingClientRect();
   const s = sv("svg", {class: "chains", width: board.scrollWidth, height: board.scrollHeight});
   const defs = sv("defs", {}, s);
-  [["ar0", "var(--ink3)"], ["ar1", "var(--accent)"]].forEach(([id, col]) => {
-    const m = sv("marker", {id, markerWidth: 7, markerHeight: 7, refX: 6, refY: 3.5, orient: "auto", markerUnits: "userSpaceOnUse"}, defs);
-    sv("path", {d: "M0 0L7 3.5L0 7z", fill: col}, m);
-  });
-  const sel = S.sel;
-  const items = [];
-  rounds().forEach((r, ri) => {
-    const c = ri + 1; if (revealing(c)) return;
-    (r.chains || []).forEach((ch, i) => {
-      const steps = ch.steps.filter((a, k) => LANE_IDS.has(a) && ch.steps.indexOf(a) === k);
-      if (steps.length < 2) return;
-      const pts = steps.map(a => { const n = board.querySelector(`.cell[data-c="${c}"][data-a="${a}"]`); if (!n) return null; const b = n.getBoundingClientRect(); return {x: b.left - br.left, y: b.top - br.top + b.height / 2}; });
-      if (pts.some(p => !p)) return;
-      const on = !!sel && ((sel.k === "cell" && sel.round === c && steps.includes(sel.actor)) || (sel.k === "vireon" && sel.round === c && steps.includes("vireon")));
-      items.push({pts, i, on});
-    });
-  });
-  items.sort((a, b) => a.on - b.on).forEach(({pts, i, on}) => {
-    const x = pts[0].x + 3 + i * 3, xl = pts[0].x + 19;
-    let d = `M${xl} ${pts[0].y}H${x}V${pts[pts.length - 1].y}H${xl}`;
-    for (let k = 1; k < pts.length - 1; k++) d += `M${x} ${pts[k].y}H${xl}`;
-    sv("path", {d, fill: "none", stroke: on ? "var(--accent)" : "var(--ink3)", "stroke-width": on ? 2 : 1.5, "marker-end": `url(#${on ? "ar1" : "ar0"})`}, s);
+  const mk = sv("marker", {id: "ar1", markerWidth: 7, markerHeight: 7, refX: 6, refY: 3.5, orient: "auto", markerUnits: "userSpaceOnUse"}, defs);
+  sv("path", {d: "M0 0L7 3.5L0 7z", fill: "var(--accent)"}, mk);
+  const at = a => { const n = board.querySelector(`.cell[data-c="${c}"][data-a="${a}"]`); if (!n) return null; const b = n.getBoundingClientRect(); return {x: b.left - br.left, y: b.top - br.top + b.height / 2}; };
+  (r.chains || []).forEach(ch => {
+    const st = validSteps(ch); if (st.length < 2 || !st.includes(me)) return;
+    for (let k = 0; k < st.length - 1; k++) {
+      const a = at(st[k]), b = at(st[k + 1]); if (!a || !b) continue;
+      const xl = a.x + 19, dy = Math.abs(b.y - a.y), bow = Math.min(16, 5 + dy / 25), cx = xl - bow * 1.4;
+      sv("path", {d: `M${xl} ${a.y}C${cx} ${a.y} ${cx} ${b.y} ${xl} ${b.y}`, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "marker-end": "url(#ar1)"}, s);
+    }
   });
   board.appendChild(s);
 }
@@ -438,7 +441,7 @@ function renderDrawer() {
     if (x && x.cites && x.cites.length) { sec(d, "Rests on:"); chipsOf(d, x.cites); }
     if (x && x.early_signal) { sec(d, "Signal to watch:"); add(d, el("div", "sigbox", x.early_signal)); }
     const ch = chainsFor(r, s.actor);
-    if (ch.length) { sec(d, "Triggers:"); ch.forEach(c => add(d, el("p", null, c.description))); }
+    if (ch.length) { sec(d, "Sets off:"); ch.forEach(c => add(d, el("p", null, c.description))); }
   } else if (s.k === "vireon") {
     add(d, el("h3", null, "Vireon (you) · Round " + s.round));
     const rep = S.game.mode === "replay" && s.round > 1;
@@ -446,7 +449,7 @@ function renderDrawer() {
     add(d, el("p", null, vireonText(s.round)));
     if (s.round === 1) { const m = moveCfg(S.game.move); if (m && m.text) add(d, el("p", null, m.text)); }
     const r = R[s.round - 1]; if (r) { sec(d, "Euros (computed by the ledger):"); euroLines(d, rowsFor(r, "vireon")); }
-    const ch = r ? chainsFor(r, "vireon") : []; if (ch.length) { sec(d, "Triggers:"); ch.forEach(c => add(d, el("p", null, c.description))); }
+    const ch = r ? chainsFor(r, "vireon") : []; if (ch.length) { sec(d, "Sets off:"); ch.forEach(c => add(d, el("p", null, c.description))); }
   } else if (s.k === "surprise") {
     const r = R[s.round - 1]; if (!r) return; const sd = r.surprise_detail || {}; if (!(sd.event || r.surprise)) return;
     add(d, el("h3", null, "Surprise (game master) · Round " + s.round), el("span", "tag sig", "Surprise"));
