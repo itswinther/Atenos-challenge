@@ -53,6 +53,19 @@ function respText(i) { // the response given before round i+1 (i is 1-based)
   return g.responses[i - 1] || "";
 }
 function vireonText(c) { return c === 1 ? ((moveCfg(S.game.move) || {}).title || S.game.move) : respText(c - 1); }
+function splitOption(t) {
+  t = String(t || "").trim();
+  let idx = -1, dl = 0;
+  for (const [d, len] of [[":", 1], [",", 1], [" with ", 6], [" keeping ", 9]]) { const i = t.indexOf(d); if (i > 0 && (idx < 0 || i < idx)) { idx = i; dl = len; } }
+  let label = idx > 0 ? t.slice(0, idx) : t, rest = idx > 0 ? t.slice(idx + dl).trim() : "";
+  label = label.replace(/[\s.;]+$/, "");
+  if (label.length > 70) {
+    let c = label.slice(0, 70); const i = c.lastIndexOf(" "); if (i > 35) c = c.slice(0, i);
+    rest = (label.slice(c.length).trim() + (rest ? " " + rest : "")).trim();
+    label = c.replace(/[\s,;:.\-]+$/, "") + "\u2026";
+  }
+  return {label, rest};
+}
 function gist(x) {
   const le = (x && x.lever_effects) || [];
   if (!le.length) return {text: "No priced effect", more: 0};
@@ -72,25 +85,70 @@ async function api(path, body) {
 }
 
 /* ---------- chart pieces ---------- */
-function axisOf(moves) {
-  const v = [0]; moves.forEach(m => v.push(...m.per_play_eur));
-  const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.04 || 1;
-  return {min: lo - pad, max: hi + pad};
+/* shared dot-strip component: one axis per list, ticks above the first row, beeswarm dots, hatched band to the average */
+const GRID = "#E3E5EA", ROWH = 32;
+function niceAxis(moves, w) {
+  const vals = [0]; moves.forEach(m => vals.push(...m.per_play_eur));
+  const lo = Math.min(...vals), hi = Math.max(...vals), pad = (hi - lo) * 0.05 || 1, min = lo - pad, max = hi + pad;
+  const maxT = Math.max(3, Math.floor(w / 72));
+  let step = 1e6;
+  outer: for (let e = 5; e <= 8; e++) for (const m of [1, 2, 2.5, 5]) { const st = m * Math.pow(10, e); if (Math.floor(max / st) - Math.ceil(min / st) + 1 <= maxT) { step = st; break outer; } }
+  const ticks = []; for (let t = Math.ceil(min / step) * step; t <= max + 1e-6; t += step) ticks.push(Math.round(t / step) * step);
+  return {min, max, ticks};
 }
-function dotStrip(m, ax, w, label, H0) {
-  const H = H0 || 22, top = label ? 16 : 0, pad = 8, x = v => pad + (v - ax.min) / (ax.max - ax.min) * (w - 2 * pad);
-  const s = sv("svg", {width: w, height: H + top, viewBox: `0 0 ${w} ${H + top}`, role: "img", class: "strip", style: "max-width:100%;height:auto"});
-  sv("title", {}, s).textContent = m.short_title + ": " + m.per_play_eur.map(fm).join(", ");
-  sv("line", {x1: x(0), x2: x(0), y1: top, y2: top + H, stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "3 3"}, s);
-  if (label) {
-    const t = sv("text", {x: Math.min(Math.max(x(0), 44), w - 44), y: 12, "text-anchor": "middle", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s);
-    t.textContent = "doing nothing";
-  }
-  m.per_play_eur.forEach(v => sv("circle", {cx: x(v), cy: top + H / 2, r: 4, fill: v > 0 ? "var(--gain)" : "var(--loss)", stroke: "#fff", "stroke-width": 0.75}, s));
-  sv("line", {x1: x(m.mean_eur), x2: x(m.mean_eur), y1: top + 2, y2: top + H - 2, stroke: "var(--ink)", "stroke-width": 2}, s);
+const axX = (ax, w) => v => 10 + (v - ax.min) / (ax.max - ax.min) * (w - 20);
+function tickLabel(v) {
+  if (v === 0) return "doing nothing";
+  const a = Math.abs(v) / 1e6, t = Number.isInteger(+a.toFixed(2)) ? String(Math.round(a)) : a.toFixed(1);
+  return (v < 0 ? MINUS : "+") + "€" + t + "m";
+}
+function axisHeader(ax, w) {
+  const X = axX(ax, w), s = sv("svg", {width: w, height: 18, viewBox: `0 0 ${w} 18`, class: "strip", style: "max-width:100%;height:auto", "aria-hidden": "true"});
+  ax.ticks.forEach(v => {
+    const z = v === 0, half = z ? 36 : 17;
+    const t = sv("text", {x: Math.min(Math.max(X(v), half), w - half), y: 13, "text-anchor": "middle", "font-size": 12, fill: "var(--ink3)", "font-family": "var(--sans)", "font-weight": z ? 600 : 400}, s);
+    t.textContent = tickLabel(v);
+  });
   return s;
 }
-function mean(m) { return m.mean_eur; }
+const DOT = {r: 5, step: 7, lv: 3}, DOT_C = {r: 4, step: 6, lv: 2};
+function swarm(vals, X, o) {
+  o = o || DOT; const r = o.r, step = o.step, placed = [], off = new Array(vals.length).fill(0);
+  vals.map((v, i) => i).sort((a, b) => vals[a] - vals[b]).forEach(i => {
+    const x = X(vals[i]);
+    for (const dy of [0, -step, step, -2 * step, 2 * step, -3 * step, 3 * step].slice(0, 2 * o.lv + 1)) {
+      if (placed.every(p => Math.hypot(p.x - x, p.y - dy) >= 2 * r + 0.5)) { placed.push({x, y: dy}); off[i] = dy; return; }
+    }
+    placed.push({x, y: 0});
+  });
+  return off;
+}
+function listRowH(moves, ax, w, o) { o = o || DOT; const X = axX(ax, w); let mo = 0; moves.forEach(m => swarm(m.per_play_eur, X, o).forEach(d => { mo = Math.max(mo, Math.abs(d)); })); return Math.max(24, 2 * (mo + o.r) + 6); }
+function stripRow(m, ax, w, rh, o) {
+  o = o || DOT;
+  const ROWH = rh || 32, X = axX(ax, w), cy = ROWH / 2;
+  const s = sv("svg", {width: w, height: ROWH, viewBox: `0 0 ${w} ${ROWH}`, role: "img", class: "strip", style: "max-width:100%;height:auto;overflow:visible"});
+  sv("title", {}, s).textContent = m.short_title + ": " + m.per_play_eur.map(fm).join(", ") + "; average " + fm(m.mean_eur);
+  ax.ticks.forEach(v => { if (v !== 0) sv("line", {x1: X(v), x2: X(v), y1: 0, y2: ROWH, stroke: GRID, "stroke-width": 1}, s); });
+  sv("line", {x1: X(0), x2: X(0), y1: 0, y2: ROWH, stroke: "var(--line)", "stroke-width": 1}, s);
+  const mx = X(m.mean_eur), z = X(0), col = m.mean_eur >= 0 ? "var(--gain)" : "var(--loss)";
+  sv("rect", {x: Math.min(mx, z), y: cy - 4, width: Math.max(Math.abs(mx - z), 1), height: 8, fill: col, opacity: 0.35}, s);
+  sv("rect", {x: Math.min(mx, z), y: cy - 4, width: Math.max(Math.abs(mx - z), 1), height: 8, fill: "url(#hatch)"}, s);
+  sv("line", {x1: mx, x2: mx, y1: cy - 10, y2: cy + 10, stroke: "var(--ink)", "stroke-width": 2}, s);
+  const off = swarm(m.per_play_eur, X, o);
+  m.per_play_eur.forEach((v, i) => sv("circle", {cx: X(v), cy: cy + off[i], r: o.r, fill: v > 0 ? "var(--gain)" : "var(--loss)", stroke: "#fff", "stroke-width": 1.5}, s));
+  return s;
+}
+function legendNode(n) {
+  const d = el("div", "legend"), sep = " · ";
+  const sw = (w, draw) => { const s = sv("svg", {width: w, height: 12, viewBox: `0 0 ${w} 12`, "aria-hidden": "true"}); draw(s); return s; };
+  add(d,
+    sw(12, s => sv("circle", {cx: 6, cy: 6, r: 4.5, fill: "var(--gain)", stroke: "#fff", "stroke-width": 1}, s)), " one play (" + n + " per move)", sep,
+    sw(6, s => sv("line", {x1: 3, x2: 3, y1: 0, y2: 12, stroke: "var(--ink)", "stroke-width": 2}, s)), " average", sep,
+    sw(14, s => { sv("rect", {x: 0, y: 2, width: 14, height: 8, fill: "var(--gain)", opacity: 0.35}, s); sv("rect", {x: 0, y: 2, width: 14, height: 8, fill: "url(#hatch)"}, s); }), " hatched = simulated", sep,
+    sw(8, s => sv("line", {x1: 4, x2: 4, y1: 0, y2: 12, stroke: "var(--line)", "stroke-width": 1}, s)), " line = doing nothing");
+  return d;
+}
 function srcAttr(node, path) { const s = S.decide && S.decide.sources && S.decide.sources[path]; if (s) node.setAttribute("data-src", s); return node; }
 
 /* ---------- decide panel (6.2) ---------- */
@@ -110,30 +168,28 @@ function renderDecide() {
   add(h1, srcAttr(eur(h.best_mean_eur), "headline.best_mean_eur"), " vs doing nothing, ahead in " + h.best_n_positive + " of " + n + " plays.");
   add(box, h1);
   const p2 = el("p", "head2");
-  add(p2, "The proposal (" + lowerFirst(String(h.proposal_title).replace(/\s*\(the proposal\)\s*/i, "")) + "): ", srcAttr(eur(h.proposal_mean_eur), "headline.proposal_mean_eur"), ", " + h.proposal_n_positive + " of " + n + ".");
+  add(p2, "The proposal: ", srcAttr(eur(h.proposal_mean_eur), "headline.proposal_mean_eur"), ", " + h.proposal_n_positive + " of " + n + ".");
   add(box, p2);
-  const moves = d.moves.slice().sort((a, b) => b.mean_eur - a.mean_eur), ax = axisOf(moves);
+  const moves = d.moves.slice().sort((a, b) => b.mean_eur - a.mean_eur), W = 200, ax = niceAxis(moves, W), rh = listRowH(moves, ax, W, DOT_C);
   const nm = moves.length;
-  add(box, el("h2", null, (WORDS[nm] || nm) + " moves, " + (WORDS[n] || n).toLowerCase() + " plays each"));
+  add(box, el("h2", null, (WORDS[nm] || nm) + " moves, " + (WORDS[n] || n).toLowerCase() + " plays each, recorded " + d.recorded_date));
+  const axh = el("div", "axh"); axh.appendChild(axisHeader(ax, W)); add(box, axh);
   moves.forEach((m, i) => {
     const can = !S.game && canPick(m.id), on = !S.game && S.pickMove === m.id;
     const r = el("div", "mrow" + (on ? " on" : "") + (can ? "" : " off"));
     const t = el("div", "t"); add(t, el("b", null, m.short_title), srcAttr(eur(m.mean_eur), "moves." + m.id + ".mean_eur")); add(r, t);
-    const st = el("div", "st"); add(st, dotStrip(m, ax, 200, i === 0, 16));
+    const st = el("div", "st"); add(st, stripRow(m, ax, W, rh, DOT_C));
     const c = el("span", "cap", m.n_positive + " of " + m.n); c.title = m.n_positive + " of " + m.n + " plays beat doing nothing"; add(st, c); add(r, st);
     if (can) r.onclick = () => { S.pickMove = m.id; render(); };
     add(box, r);
   });
-  add(box, el("p", "rec", n + " plays per move, recorded " + d.recorded_date));
+  add(box, legendNode(n));
   add(box, el("h2", null, "The plan"), el("p", "plan", d.plan_sentence));
   const tg = el("div", "trig"); tg.style.marginTop = "14px"; add(tg, el("span", "tag sig", "Trigger"), " ", d.trigger); add(box, tg);
   add(box, el("h2", null, "Signals to watch"));
   const sg = el("div", "sigs");
   d.signals.forEach(x => { const r = el("div"); add(r, x.name, el("br"), el("span", "chip", x.file)); add(sg, r); });
   add(box, sg);
-  const a = el("a", null, "The full playbook "); a.href = "/playbook";
-  const ar = sv("svg", {width: 14, height: 10, viewBox: "0 0 14 10", "aria-hidden": "true"}); sv("path", {d: "M0 5H12M8 1L12 5L8 9", fill: "none", stroke: "currentColor", "stroke-width": 1.6}, ar);
-  a.appendChild(ar); const lp = el("p", "plan"); lp.appendChild(a); add(box, lp);
 }
 function canPick(id) { return !!moveCfg(id) && (!isReplayOnly() || id === S.cfg.replay.move); }
 
@@ -167,27 +223,30 @@ function phase() {
 function renderPicker(area) {
   const box = el("div", "picker");
   add(box, el("h2", null, "Which move do you want to test?"));
-  const moves = (S.cfg && S.cfg.moves) || [], ax = S.decide ? axisOf(S.decide.moves) : null;
-  const list = el("div"); const firstStrip = moves.findIndex(m => moveDecide(m.id));
+  const moves = (S.cfg && S.cfg.moves) || [], dm = S.decide ? S.decide.moves : [], W = 360, ax = dm.length ? niceAxis(dm, W) : null, rh = ax ? listRowH(dm, ax, W) : 32;
+  const list = el("div", "plist");
+  if (ax) { const hd = el("div", "pick pickhead"); add(hd, el("div"), el("div"), (() => { const c = el("div", "strip"); c.appendChild(axisHeader(ax, W)); return c; })(), el("div"), el("div")); add(list, hd); }
   moves.forEach(m => {
     const can = canPick(m.id), on = S.pickMove === m.id;
     const r = el("div", "pick" + (on ? " on" : "") + (can ? "" : " off"));
     const inp = el("input"); inp.type = "radio"; inp.name = "mv"; inp.checked = on; inp.disabled = !can; inp.setAttribute("aria-label", m.title);
     const nm = el("div", "nm", m.title);
-    const dm = moveDecide(m.id);
+    const d1 = moveDecide(m.id);
     const proposal = S.decide && S.decide.headline.proposal_move === m.id;
     if (!can) add(nm, el("div", "sub", "Live play only"));
     else if (proposal && !isReplayOnly()) add(nm, el("div", "sub", "The proposal on the table"));
     else if (isReplayOnly() && can) add(nm, el("div", "sub", "The recorded game"));
     add(r, inp, nm);
-    const st = el("div", "strip");
-    if (dm && ax) st.appendChild(dotStrip(dm, ax, 360, moves.indexOf(m) === firstStrip));
-    add(r, st);
-    const me = el("div", "mean"); if (dm) add(me, eur(dm.mean_eur)); add(r, me);
+    if (d1 && ax) {
+      const st = el("div", "strip"); st.appendChild(stripRow(d1, ax, W, rh)); add(r, st);
+      const me = el("div", "mean"); add(me, eur(d1.mean_eur)); add(r, me);
+      add(r, el("div", "cnt", d1.n_positive + " of " + d1.n));
+    } else add(r, el("div", "ref", "Reference: the other moves are measured against this"));
     if (can) r.onclick = () => { S.pickMove = m.id; render(); };
     add(list, r);
   });
   add(box, list);
+  if (ax) { const lg = legendNode((dm[0] || {}).n || 8); lg.className += " pl"; add(box, lg); }
   add(box, el("p", "how", "What happens: 8 actors outside and inside Vireon react to the move, you choose Vireon’s response, three rounds, about a minute each when live."));
   area.appendChild(box);
 }
@@ -218,24 +277,22 @@ function vireonCell(c, round) {
   const known = c === 1 || g.responses.length >= c - 1;
   if (!known) { d.className += " empty"; return d; }
   if (!round && !inProgress(c)) { d.className += " empty"; return d; }
-  const t = vireonText(c);
-  const l = el("div", "gist"); l.appendChild(el("span", "txt", cut(t, 50)));
-  d.appendChild(l);
+  const label = c === 1 ? moveShort(g.move) : splitOption(vireonText(c)).label;
+  d.appendChild(el("div", "gist vl", label));
   if (round) { const rows = rowsFor(round, "vireon"); if (rows.length && shown(c, 8)) add(d, eur(sumRows(rows), "ce")); }
   if (S.sel && S.sel.k === "vireon" && S.sel.round === c) d.className += " sel";
   d.onclick = () => select({k: "vireon", round: c});
   return d;
 }
-function surpriseCell(c, round) {
-  const d = el("div", "cell slim"); d.dataset.c = c; d.dataset.a = "surprise";
-  if (!round) { if (inProgress(c)) { d.className += " wait"; d.textContent = "Game master is deciding…"; } else d.className += " empty"; return d; }
-  if (!shown(c, 9)) { d.className += " wait"; d.textContent = "Game master is deciding…"; return d; }
-  const ev = (round.surprise_detail && round.surprise_detail.event) || round.surprise;
-  if (!ev) { d.className += " empty"; add(d, el("span", "muted txt", "None this round")); return d; }
-  const l = el("div", "gist sp"); add(l, el("span", "tag sig", "Surprise"), el("span", "txt", cut(ev, 60))); d.appendChild(l);
-  if (S.sel && S.sel.k === "surprise" && S.sel.round === c) d.className += " sel";
-  d.onclick = () => select({k: "surprise", round: c});
-  return d;
+function surpriseOf(r) { return r ? ((r.surprise_detail && r.surprise_detail.event) || r.surprise || "") : ""; }
+function bannerText(ev) { const seg = String(ev).split(",")[0].trim(); return seg.length > 90 ? cut(seg, 90) : seg; }
+function biggestMover(r) {
+  let best = null;
+  ACTORS.forEach(a => { const rows = rowsFor(r, a); if (!rows.length) return; const sm = sumRows(rows); if (!best || Math.abs(sm) > Math.abs(best.sum)) best = {a, sum: sm}; });
+  if (!best || near0(best.sum)) return null;
+  const nm = SHORT[best.a]; let t = gist(reactionOf(r, best.a)).text;
+  if (t.toLowerCase().startsWith(nm.toLowerCase() + " ")) t = t.slice(nm.length + 1);
+  return {text: nm + ": " + t + " ", sum: best.sum};
 }
 function totalSums() {
   const t = {};
@@ -272,19 +329,35 @@ function renderBoard(area) {
     const r = R[c - 1], h = el("div", "bh"); h.dataset.c = c;
     if (inProgress(c)) {
       const q = g.status === "queued" && g.queue_position > 0;
-      h.textContent = "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000));
+      add(h, el("div", "h1", "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000))));
     } else if (r && !revealing(c)) {
-      h.textContent = "Round " + c;
+      add(h, el("div", "h1", "Round " + c));
+      const mv = biggestMover(r); if (mv) { const l2 = el("div", "h2"); add(l2, mv.text, eur(mv.sum)); add(h, l2); }
       const n = ordActors(r).filter(a => near0(sumRows(rowsFor(r, a)))).length + (ACTORS.length - ordActors(r).length);
-      if (n > 0) add(h, el("span", "sub", n + " of " + ACTORS.length + " with no priced effect"));
+      if (n > 0) add(h, el("div", "sub", n + " of " + ACTORS.length + " with no priced effect"));
       if (S.sel && S.sel.k === "round" && S.sel.round === c) h.className += " sel";
       h.onclick = () => select({k: "round", round: c});
-    } else { h.textContent = "Round " + c; add(h, el("span", "sub", r ? "" : "to play")); h.style.cursor = "default"; }
+    } else { add(h, el("div", "h1", "Round " + c)); if (!r) add(h, el("div", "sub", "to play")); h.style.cursor = "default"; }
     add(board, h);
   }
-  add(board, (() => { const h = el("div", "bh tot", "Total"); add(h, el("span", "sub", "all rounds")); return h; })());
+  add(board, (() => { const h = el("div", "bh tot"); add(h, el("div", "h1", "Total"), el("div", "sub", "all rounds")); return h; })());
+  // surprise banners: a draw in round N sits at the top of round N+1
+  const evs = [0, 1, 2].map(i => (i === 0 || revealing(i)) ? "" : surpriseOf(R[i - 1]));
+  if (evs.some(Boolean)) {
+    add(board, el("div", "sbc"));
+    for (let c = 1; c <= TOTAL; c++) {
+      const cell = el("div", "sbc"), ev = evs[c - 1];
+      if (ev) {
+        const b = el("div", "sbanner" + (S.sel && S.sel.k === "surprise" && S.sel.round === c - 1 ? " sel" : ""));
+        { const bt = el("span", "bt"); add(bt, el("b", null, "Surprise "), bannerText(ev)); b.appendChild(bt); } b.tabIndex = 0; b.title = ev;
+        b.onclick = () => select({k: "surprise", round: c - 1}); b.onkeydown = e => { if (e.key === "Enter") { e.stopPropagation(); select({k: "surprise", round: c - 1}); } };
+        cell.appendChild(b);
+      }
+      add(board, cell);
+    }
+    add(board, el("div", "sbc"));
+  }
   const sums = totalSums(), mx = Math.max(1e6, ...Object.values(sums).map(Math.abs));
-  let idx = 0;
   const lane = (name, side, slim) => { const l = el("div", "lane" + (slim ? " slim" : "")); add(l, el("b", null, name)); if (side) add(l, el("span", "side", side)); return l; };
   LANES.forEach(([gname, acts]) => {
     add(board, el("div", "grp", gname));
@@ -298,9 +371,6 @@ function renderBoard(area) {
   add(board, lane("Vireon (you)", "your move and responses", true));
   for (let c = 1; c <= TOTAL; c++) add(board, vireonCell(c, R[c - 1]));
   add(board, totalCell("vireon", sums, mx));
-  add(board, lane("Surprise (game master)", "", true));
-  for (let c = 1; c <= TOTAL; c++) add(board, surpriseCell(c, R[c - 1]));
-  add(board, el("div", "tcell"));
   add(board, el("div", "trow lab", "Euros vs doing nothing, after the round"));
   for (let c = 1; c <= TOTAL; c++) {
     const r = R[c - 1], t = el("div", "trow v");
@@ -324,6 +394,8 @@ function renderMobileBoard(area) {
       h.textContent = "Round " + c; if (r && !revealing(c)) { add(h, "  "); add(h, eur(r.euro_vs_hold || 0)); h.onclick = () => select({k: "round", round: c}); }
     }
     add(card, h);
+    const pe = c > 1 && !revealing(c - 1) ? surpriseOf(R[c - 2]) : "";
+    if (pe) { const sb = el("div", "sbanner m"); { const bt = el("span", "bt"); add(bt, el("b", null, "Surprise "), bannerText(pe)); sb.appendChild(bt); } sb.onclick = () => select({k: "surprise", round: c - 1}); add(card, sb); }
     if (r || inProgress(c)) {
       ACTORS.forEach((a, i) => {
         const nm = SHORT[a];
@@ -332,9 +404,8 @@ function renderMobileBoard(area) {
         const body = el("div", "g"); add(body, gi.text, gi.more > 0 ? " +" + gi.more + " more" : "", el("br"), eur(sum, "ce"));
         add(card, row(nm, c, body, () => select({k: "cell", round: c, actor: a}), S.sel && S.sel.k === "cell" && S.sel.round === c && S.sel.actor === a));
       });
-      const vt = (c === 1 || g.responses.length >= c - 1) ? vireonText(c) : "";
-      if (vt) { const b = el("div", "g"); b.textContent = cut(vt, 50); if (r) { const vr = rowsFor(r, "vireon"); if (vr.length) add(b, el("br"), eur(sumRows(vr), "ce")); } add(card, row("Vireon (you)", c, b, () => select({k: "vireon", round: c}), S.sel && S.sel.k === "vireon" && S.sel.round === c)); }
-      if (r && ((r.surprise_detail && r.surprise_detail.event) || r.surprise) && shown(c, 9)) { const b = el("div", "g"); add(b, el("span", "tag sig", "Surprise"), " ", cut(r.surprise, 60)); add(card, row("Surprise (game master)", c, b, () => select({k: "surprise", round: c}), S.sel && S.sel.k === "surprise" && S.sel.round === c)); }
+      const known = (c === 1 || g.responses.length >= c - 1);
+      if (known) { const b = el("div", "g"); b.textContent = c === 1 ? moveShort(g.move) : splitOption(vireonText(c)).label; if (r) { const vr = rowsFor(r, "vireon"); if (vr.length) add(b, el("br"), eur(sumRows(vr), "ce")); } add(card, row("Vireon (you)", c, b, () => select({k: "vireon", round: c}), S.sel && S.sel.k === "vireon" && S.sel.round === c)); }
     } else add(card, row("", c, el("div", "g muted", "to play")));
     add(wrap, card);
   }
@@ -410,6 +481,54 @@ function renderRail() {
   }
   ["R0", "R1", "R2", "R3"].forEach((t, i) => { const e = sv("text", {x: x(i), y: 86, "text-anchor": "middle", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s); e.textContent = t; });
   $("legend").textContent = "Hatched bars: simulated, not actual (computed by the ledger from AI-played reactions)";
+  renderEval(vals);
+}
+/* evaluation bar: fixed scale of plus or minus 6m so games are comparable */
+const EV = {max: 6e6, W: 100};
+const evY = (v, c, half) => c - Math.max(-1, Math.min(1, v / EV.max)) * half;
+function renderEval(vals) {
+  const bar = $("evalbar"); if (S.mobile) { renderEvalH(vals); return; }
+  const h = bar.clientHeight || 300, W = EV.W, has = vals.length > 0, last = has ? vals[vals.length - 1] : 0;
+  let st = bar._ev;
+  if (!st) {
+    bar.textContent = "";
+    const s = sv("svg", {width: W, height: h, viewBox: `0 0 ${W} ${h}`, role: "img"}, bar); st = bar._ev = {s};
+    const t1 = sv("text", {x: 8, y: 16, "font-size": 12, "font-weight": 600, fill: "var(--ink)", "font-family": "var(--sans)"}, s); t1.textContent = "Score vs";
+    const t2 = sv("text", {x: 8, y: 30, "font-size": 12, "font-weight": 600, fill: "var(--ink)", "font-family": "var(--sans)"}, s); t2.textContent = "doing nothing";
+    st.track = sv("rect", {x: 50, width: 28, fill: "var(--bg)", stroke: "var(--line)", "stroke-width": 1}, s);
+    st.zero = sv("line", {x1: 46, x2: 82, stroke: "var(--ink2)", "stroke-width": 1}, s);
+    st.fill = sv("rect", {x: 50, width: 28, fill: "var(--gain)", class: "ef"}, s);
+    st.hat = sv("rect", {x: 50, width: 28, fill: "url(#hatch)", class: "ef"}, s);
+    const lab = (txt, anchor) => { const t = sv("text", {x: 44, "text-anchor": "end", "font-size": 12, fill: anchor, "font-family": "var(--sans)"}, s); t.textContent = txt; return t; };
+    st.better = lab("Better", "var(--ink2)"); st.worse = lab("Worse", "var(--ink2)");
+    st.dn1 = lab("doing", "var(--ink3)"); st.dn2 = lab("nothing", "var(--ink3)");
+    st.ticks = [1, 2, 3].map(i => ({l: sv("line", {x1: 78, x2: 84, stroke: "var(--ink)", "stroke-width": 1.5}, s), t: (() => { const t = sv("text", {x: 86, "font-size": 11, fill: "var(--ink3)", "font-family": "var(--sans)"}, s); t.textContent = "R" + i; return t; })()}));
+    st.bub = sv("g", {class: "ebub"}, s); st.bubr = sv("rect", {x: -29, y: -10, width: 58, height: 20, rx: 4, fill: "var(--bg)", stroke: "var(--line)"}, st.bub);
+    st.bubt = sv("text", {x: 0, y: 5, "text-anchor": "middle", "font-size": 14, "font-weight": 600, "font-family": "var(--sans)"}, st.bub);
+  }
+  const T = 46, B = h - 8, c = (T + B) / 2, half = (B - T) / 2 - 4;
+  st.s.setAttribute("height", h); st.s.setAttribute("viewBox", `0 0 ${W} ${h}`);
+  st.track.setAttribute("y", T); st.track.setAttribute("height", B - T);
+  st.zero.setAttribute("y1", c); st.zero.setAttribute("y2", c);
+  const len = has ? Math.abs(Math.max(-1, Math.min(1, last / EV.max))) * half : 0;
+  const y0 = last >= 0 ? c - len : c;
+  st.fill.style.y = y0 + "px"; st.fill.style.height = len + "px"; st.hat.style.y = y0 + "px"; st.hat.style.height = len + "px";
+  st.fill.setAttribute("fill", last >= 0 ? "var(--gain)" : "var(--loss)");
+  st.better.setAttribute("y", T + 12); st.worse.setAttribute("y", B - 4); st.dn1.setAttribute("y", c - 3); st.dn2.setAttribute("y", c + 10);
+  st.ticks.forEach((tk, i) => { const v = vals[i], vis = v != null; const y = vis ? evY(v, c, half) : c; tk.l.setAttribute("y1", y); tk.l.setAttribute("y2", y); tk.t.setAttribute("y", y + 4); tk.l.style.display = tk.t.style.display = vis ? "" : "none"; });
+  if (has) {
+    const tipY = last >= 0 ? c - len : c + len, by = last >= 0 ? tipY - 14 : tipY + 14;
+    st.bub.style.display = ""; st.bub.style.transform = `translate(64px, ${Math.max(T + 12, Math.min(B - 12, by))}px)`;
+    st.bubt.textContent = fm(last); st.bubt.setAttribute("fill", near0(last) ? "var(--ink3)" : ink(last));
+  } else st.bub.style.display = "none";
+}
+function renderEvalH(vals) {
+  const box = $("evalh"); box.textContent = ""; const w = Math.max(200, box.clientWidth || 340), has = vals.length > 0, last = has ? vals[vals.length - 1] : 0;
+  const s = sv("svg", {width: w, height: 26, viewBox: `0 0 ${w} 26`, role: "img"}, box), c = w / 2, half = w / 2 - 2;
+  sv("rect", {x: 1, y: 3, width: w - 2, height: 10, fill: "var(--bg)", stroke: "var(--line)"}, s);
+  if (has) { const len = Math.abs(Math.max(-1, Math.min(1, last / EV.max))) * half; const x0 = last >= 0 ? c : c - len, f = last >= 0 ? "var(--gain)" : "var(--loss)"; sv("rect", {x: x0, y: 3, width: len, height: 10, fill: f}, s); sv("rect", {x: x0, y: 3, width: len, height: 10, fill: "url(#hatch)"}, s); }
+  sv("line", {x1: c, x2: c, y1: 0, y2: 16, stroke: "var(--ink2)", "stroke-width": 1}, s);
+  [["Worse", 1, "start"], ["doing nothing", c, "middle"], ["Better", w - 1, "end"]].forEach(([t, x, a]) => { const e = sv("text", {x, y: 25, "text-anchor": a, "font-size": 11, fill: "var(--ink3)", "font-family": "var(--sans)"}, s); e.textContent = t; });
 }
 
 /* ---------- drawer ---------- */
@@ -446,13 +565,13 @@ function renderDrawer() {
     add(d, el("h3", null, "Vireon (you) · Round " + s.round));
     const rep = S.game.mode === "replay" && s.round > 1;
     add(d, el("span", "tag", s.round === 1 ? "Your move" : rep ? "Recorded response" : "Your response"));
-    add(d, el("p", null, vireonText(s.round)));
+    add(d, el("p", null, s.round === 1 ? ((moveCfg(S.game.move) || {}).title || S.game.move) : vireonText(s.round)));
     if (s.round === 1) { const m = moveCfg(S.game.move); if (m && m.text) add(d, el("p", null, m.text)); }
     const r = R[s.round - 1]; if (r) { sec(d, "Euros (computed by the ledger):"); euroLines(d, rowsFor(r, "vireon")); }
     const ch = r ? chainsFor(r, "vireon") : []; if (ch.length) { sec(d, "Sets off:"); ch.forEach(c => add(d, el("p", null, c.description))); }
   } else if (s.k === "surprise") {
     const r = R[s.round - 1]; if (!r) return; const sd = r.surprise_detail || {}; if (!(sd.event || r.surprise)) return;
-    add(d, el("h3", null, "Surprise (game master) · Round " + s.round), el("span", "tag sig", "Surprise"));
+    add(d, el("h3", null, "Surprise drawn in round " + s.round + (s.round < TOTAL ? ", shapes round " + (s.round + 1) : "")), el("span", "tag sig", "Surprise"));
     add(d, el("p", null, sd.event || r.surprise));
     if (sd.plausible_because) { const p = el("p"); add(p, el("b", null, "Why it is plausible: "), sd.plausible_because); add(d, p); }
     if (sd.cites && sd.cites.length) { sec(d, "Rests on:"); chipsOf(d, sd.cites); }
@@ -462,6 +581,8 @@ function renderDrawer() {
     add(d, el("h3", null, "Round " + s.round + " · the world after the reactions"), el("span", "tag", "AI-generated reaction"));
     add(d, el("p", null, r.world_update));
     if (r.euro_vs_hold != null) { const p = el("p"); add(p, "After the round: ", eur(r.euro_vs_hold), " vs doing nothing (computed by the ledger)."); add(d, p); }
+    const ev = surpriseOf(r);
+    if (ev) { sec(d, "Surprise drawn after this round:"); add(d, el("p", null, ev)); const sd = r.surprise_detail || {}; if (sd.plausible_because) { const p = el("p"); add(p, el("b", null, "Why it is plausible: "), sd.plausible_because); add(d, p); } add(d, el("p", "muted", "A draw by the game master from the data, not a forecast.")); }
   } else if (s.k === "total") {
     const nm = s.actor === "vireon" ? "Vireon (you)" : SHORT[s.actor];
     add(d, el("h3", null, nm + " · all rounds played"));
@@ -506,43 +627,48 @@ function renderActionBar() {
     const go = btn(S.err.kind === "net" ? "Try again" : "Try the round again", "primary", retry); go.id = "primary"; add(side, go, btn("Watch the recorded game", "", () => startGame(true)));
     add(grid, left, side); bar.appendChild(grid);
   } else if (p === "busy") {
-    const row = el("div", "busy"), msg = el("div", "msg"), n = Math.min(g.rounds_done + 1, TOTAL);
-    const closing = g.rounds_done >= TOTAL;
-    if (g.status === "queued" && g.queue_position > 0) msg.textContent = ordinal(g.queue_position) + " in line · about 1 minute per round";
-    else if (g.mode === "replay") msg.textContent = closing ? "Finishing the game from stored model outputs." : "Replaying round " + n + " from stored model outputs.";
-    else msg.textContent = closing ? "Finishing the game and pricing the outcome." : "The world is answering round " + n + ". A round takes about a minute.";
-    const go = btn(closing ? "Finishing…" : "Round " + n + " is playing…", "primary"); go.disabled = true; go.id = "primary";
-    add(row, msg, go); bar.appendChild(row);
+    const row = el("div", "busy"), msg = el("div", "msg"), closing = g.rounds_done >= TOTAL;
+    const el_s = mmss((Date.now() - S.t0) / 1000);
+    if (g.status === "queued" && g.queue_position > 0) msg.textContent = "Their move: " + ordinal(g.queue_position) + " in line · about 1 minute per round";
+    else if (closing) msg.textContent = "Finishing the game and pricing the outcome… " + el_s;
+    else msg.textContent = "Their move: 8 actors are deciding… " + el_s + (g.mode === "replay" ? " (replaying stored model outputs)" : "");
+    add(row, msg); bar.appendChild(row);
   } else if (p === "choose") renderChooser(bar);
   else if (p === "outcome") renderOutcomeBar(bar);
 }
 function renderChooser(bar) {
-  const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = g.options || [], rep = g.mode === "replay", rp = recordedPick();
+  const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = (g.options || []).slice(0, 3), rep = g.mode === "replay", rp = recordedPick();
   if (S.choiceFor !== N + ":" + g.id) { S.choiceFor = N + ":" + g.id; S.choice = rep ? rp : 0; S.own = ""; }
-  const grid = el("div", "ab-grid"), left = el("div"), side = el("div", "ab-side");
-  add(left, el("h3", null, last ? "Your closing response, after round " + TOTAL : "Your response before round " + (N + 1)));
-  const rows = [];
-  opts.forEach((o, i) => {
-    const row = el("label", "opt"), inp = el("input"); inp.type = "radio"; inp.name = "resp"; inp.value = i + 1;
-    inp.onchange = () => { S.choice = i + 1; sync(); };
-    add(row, inp, el("span", "k", String(i + 1)), el("span", null, o.response));
-    if (rep && rp === i + 1) add(row, el("span", "tag recd", "Recorded response"));
-    row.dataset.v = i + 1; rows.push(row); add(left, row);
-  });
-  const own = el("div", "own"), oi = el("input"); oi.type = "radio"; oi.name = "resp"; oi.value = "own"; own.dataset.v = "own";
-  oi.onchange = () => { S.choice = "own"; sync(); };
-  const ti = el("input"); ti.type = "text"; ti.maxLength = (S.cfg && S.cfg.max_text) || 300; ti.placeholder = "Write your own"; ti.setAttribute("aria-label", "Write your own response"); ti.value = S.own;
-  const cnt = el("span", "cnt", ti.value.length + " / " + ti.maxLength);
-  ti.onfocus = () => { S.choice = "own"; sync(); };
-  ti.oninput = () => { S.own = ti.value; cnt.textContent = ti.value.length + " / " + ti.maxLength; sync(); };
-  add(own, oi, ti, cnt); add(left, own);
-  if (rep) add(left, el("div", "small muted", "Replay plays the recorded responses; live play uses yours."));
+  const wrap = el("div", "chooser"), head = el("div", "chead"), hl = el("div", "hl");
   const go = btn(last ? "Finish the game" : "Play round " + (N + 1), "primary", () => submitResponse()); go.id = "primary";
-  add(side, go);
-  add(grid, left, side); bar.appendChild(grid);
+  add(hl, el("span", "t", "Your move: choose how Vireon responds, then press " + (last ? "Finish the game" : "Play round " + (N + 1))), el("span", "hint", "press 1–4" + (rep ? " · Replay plays the recorded responses; live play uses yours." : "")));
+  add(head, hl, go); add(wrap, head);
+  const cards = el("div", "cards"), els = [];
+  const mkCard = (key, val) => {
+    const c = el("label", "card"), inp = el("input"); inp.type = "radio"; inp.name = "resp"; inp.value = val; inp.className = "sr";
+    const chk = sv("svg", {width: 16, height: 16, viewBox: "0 0 16 16", class: "chk", "aria-hidden": "true"}); sv("path", {d: "M3 8.5L6.5 12L13 4.5", fill: "none", stroke: "var(--accent)", "stroke-width": 2.2}, chk);
+    add(c, inp, el("span", "key", key), chk); c.dataset.v = val; return {c, inp};
+  };
+  opts.forEach((o, i) => {
+    const {c, inp} = mkCard(String(i + 1), String(i + 1)), sp = splitOption(o.response);
+    add(c, el("div", "cl", sp.label)); if (sp.rest) add(c, el("div", "cr", sp.rest)); c.title = o.response;
+    if (rep && rp === i + 1) add(c, el("span", "tag recd", "Recorded"));
+    if (rep && rp !== i + 1) { c.className += " dis"; inp.disabled = true; }
+    inp.onchange = () => { S.choice = i + 1; sync(); };
+    els.push(c); add(cards, c);
+  });
+  const own = mkCard("4", "own"), ta = el("textarea"); ta.rows = 2; ta.maxLength = (S.cfg && S.cfg.max_text) || 300; ta.value = S.own; ta.setAttribute("aria-label", "Write your own response"); ta.placeholder = "Write your own";
+  const cnt = el("div", "cnt", ta.value.length + " / " + ta.maxLength);
+  add(own.c, el("div", "cl", "Write your own"), ta, cnt);
+  if (rep) { own.c.className += " dis"; own.inp.disabled = true; ta.disabled = true; }
+  own.inp.onchange = () => { S.choice = "own"; sync(); };
+  ta.onfocus = () => { S.choice = "own"; sync(); };
+  ta.oninput = () => { S.own = ta.value; cnt.textContent = ta.value.length + " / " + ta.maxLength; sync(); };
+  els.push(own.c); add(cards, own.c); add(wrap, cards);
+  bar.appendChild(wrap);
+  S.focusOwn = () => { if (!ta.disabled) { own.inp.checked = true; S.choice = "own"; sync(); ta.focus(); } };
   function sync() {
-    rows.forEach(r => { const on = String(S.choice) === r.dataset.v; r.classList.toggle("on", on); r.querySelector("input").checked = on; });
-    own.classList.toggle("on", S.choice === "own"); oi.checked = S.choice === "own";
+    els.forEach(c => { const on = String(S.choice) === c.dataset.v; c.classList.toggle("on", on); c.querySelector("input").checked = on; });
     go.disabled = !(S.choice === "own" ? S.own.trim() : S.choice >= 1);
   }
   sync();
@@ -600,7 +726,7 @@ async function playRound(body) {
   if (!r.ok) { S.busy = false; clearInterval(S.tickT); S.err = {kind: "round", msg: r.j.error || "The server did not answer."}; render(); return; }
   ingest(r.j); startPoll(); render();
 }
-function startTick() { clearInterval(S.tickT); S.tickT = setInterval(() => { if (phase() === "busy" && !S.reveal) { renderBoardArea(); drawChains(); } }, 1000); }
+function startTick() { clearInterval(S.tickT); S.tickT = setInterval(() => { if (phase() === "busy" && !S.reveal) { renderBoardArea(); renderActionBar(); drawChains(); } }, 1000); }
 function startPoll() {
   clearInterval(S.pollT);
   S.pollT = setInterval(async () => {
@@ -621,7 +747,7 @@ function startReveal(c) {
   clearInterval(S.revT); S.reveal = {round: c, k: 0};
   S.revT = setInterval(() => {
     S.reveal.k++;
-    if (S.reveal.k >= 10) { clearInterval(S.revT); S.revT = null; S.reveal = null; render(); return; }
+    if (S.reveal.k >= 9) { clearInterval(S.revT); S.revT = null; S.reveal = null; render(); return; }
     renderBoardArea(); drawChains();
   }, 120);
 }
@@ -651,16 +777,17 @@ function markDecide() { renderDecide(); }
 document.addEventListener("keydown", e => {
   const t = e.target, typing = t && (t.tagName === "INPUT" && t.type === "text" || t.tagName === "TEXTAREA");
   if (e.key === "Escape") {
-    if (document.body.classList.contains("dopen")) { setDecide(false); return; }
+    if (!mqDock.matches && document.body.classList.contains("dopen")) { setDecide(false); return; }
     if (typing) { t.blur(); return; }
     if (phase() === "choose" && S.choice) { S.choice = 0; S.abSig = ""; renderActionBar(); return; }
     if (S.sel) { S.sel = null; render(); }
     return;
   }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
-  if ((e.key === "1" || e.key === "2" || e.key === "3") && phase() === "choose") {
+  if ((e.key === "1" || e.key === "2" || e.key === "3" || e.key === "4") && phase() === "choose") {
+    if (e.key === "4") { if (S.focusOwn) { e.preventDefault(); S.focusOwn(); } return; }
     const inp = document.querySelector(`#actionbar input[type=radio][value="${e.key}"]`);
-    if (inp) { inp.checked = true; inp.dispatchEvent(new Event("change")); }
+    if (inp && !inp.disabled) { inp.checked = true; inp.dispatchEvent(new Event("change")); }
     return;
   }
   if (e.key === "Enter" && t.tagName !== "BUTTON" && t.tagName !== "A") {
@@ -668,27 +795,22 @@ document.addEventListener("keydown", e => {
   }
 });
 
-/* ---------- decide overlay / phone views ---------- */
-function setDecide(open) { document.body.classList.toggle("dopen", !!open); }
-function applyHash() {
-  const h = location.hash;
-  if (S.mobile) document.body.dataset.view = h === "#decide" ? "decide" : "play";
-  else document.body.dataset.view = "play";
-  if (!S.mobile && getComputedStyle($("dtab")).display !== "none") setDecide(h === "#decide");
-  else setDecide(false);
-}
+/* ---------- decide pull-tab / phone ---------- */
+const mqDock = matchMedia("(min-width:1501px)");
+function setDecide(open) { document.body.classList.toggle("dopen", !!open); $("dtab").setAttribute("aria-expanded", String(!!open)); setTimeout(drawChains, 220); }
+function applyHash() { if (location.hash === "#decide") setDecide(true); }
 $("dtab").onclick = () => setDecide(!document.body.classList.contains("dopen"));
-$("decidelink").onclick = e => { if (!S.mobile) { e.preventDefault(); setDecide(!document.body.classList.contains("dopen")); } };
 addEventListener("hashchange", applyHash);
-document.addEventListener("click", e => { if (document.body.classList.contains("dopen") && !e.target.closest("#decide,#dtab,#decidelink")) setDecide(false); });
+document.addEventListener("click", e => { if (!mqDock.matches && document.body.classList.contains("dopen") && !e.target.closest("#dwrap")) setDecide(false); });
+mqDock.addEventListener("change", () => setDecide(mqDock.matches));
 const mq = matchMedia("(max-width:800px)");
-function onMq() { S.mobile = mq.matches; applyHash(); S.abSig = ""; if (S.cfg) render(); }
+function onMq() { S.mobile = mq.matches; S.abSig = ""; $("evalbar")._ev = null; if (S.cfg) render(); }
 mq.addEventListener("change", onMq);
-addEventListener("resize", () => requestAnimationFrame(drawChains));
+addEventListener("resize", () => { requestAnimationFrame(() => { drawChains(); renderRail(); }); });
 
 /* ---------- init ---------- */
 async function init() {
-  S.mobile = mq.matches; applyHash();
+  S.mobile = mq.matches; setDecide(mqDock.matches); applyHash();
   S.cfg = {moves: [], live: true, replay: {move: "split", picks: [2, 1, 1]}, max_text: 300};
   render();
   const [c, d] = await Promise.all([api("/api/config"), api("/api/decide")]);

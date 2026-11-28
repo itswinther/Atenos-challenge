@@ -7,7 +7,7 @@
 <title>Counterplay</title>
 <link rel="stylesheet" href="/static/app.css">
 </head>
-<body data-view="play">
+<body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <!-- IBCS forecast hatch: white 45 degree lines over the gain or loss fill -->
@@ -23,21 +23,29 @@
     <span id="modechip"></span>
     <span class="grow"></span>
     <span id="roundprog"></span>
-    <nav>
-      <a href="#play" id="navplay">Play</a>
-      <a href="#decide" id="decidelink">Decide</a>
-      <a href="/playbook" id="playbooklink">Playbook</a>
+    <nav class="seg" aria-label="Pages">
+      <a class="seg-b active" href="/" aria-current="page">Play</a>
+      <a class="seg-b" href="/playbook">Playbook</a>
     </nav>
   </header>
-  <button id="dtab" type="button" aria-controls="decide">Decide</button>
-  <aside id="decide" aria-label="Decide"></aside>
+  <div id="dwrap">
+    <aside id="decide" aria-label="Decide"></aside>
+    <button id="dtab" type="button" aria-controls="decide" aria-expanded="false">
+      <span>Decide</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1.5L3.5 6L8 10.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
   <main id="stage">
-    <div id="boardarea"></div>
+    <div id="boardwrap">
+      <div id="boardarea"></div>
+      <div id="evalbar" aria-label="Score versus doing nothing"></div>
+    </div>
     <div id="actionbar" class="ab"></div>
   </main>
   <aside id="rail" aria-label="Result">
     <div id="bignum"></div>
     <div id="caption"></div>
+    <div id="evalh"></div>
     <div id="swing"></div>
     <div id="legend"></div>
     <div id="drawer" aria-live="polite"></div>

@@ -320,9 +320,53 @@ def check_decide() -> list[str]:
 
 # ---------------------------------------------------------------------------------------------------------------
 # charts (hand-written inline SVG)
+def _nice_ticks(lo: float, hi: float, max_t: int) -> list[float]:
+    step = 1e6
+    done = False
+    for e in range(5, 9):
+        for mlt in (1, 2, 2.5, 5):
+            st = mlt * 10 ** e
+            if int(hi // st) - int(-((-lo) // st)) + 1 <= max_t:
+                step, done = st, True
+                break
+        if done:
+            break
+    t = int(-((-lo) // step))
+    out = []
+    while t * step <= hi + 1e-6:
+        out.append(round(t * step))
+        t += 1
+    return out
+
+
+def _swarm(xs: list[float], r: float = 5.0, step: float = 7.0, lv: int = 3) -> list[float]:
+    """Dots that would overlap stack up and down in 7px steps, so none overlap."""
+    placed: list[tuple[float, float]] = []
+    off = [0.0] * len(xs)
+    cand = [0, -step, step, -2 * step, 2 * step, -3 * step, 3 * step][: 2 * lv + 1]
+    for i in sorted(range(len(xs)), key=lambda k: xs[k]):
+        for dy in cand:
+            if all(((px - xs[i]) ** 2 + (py - dy) ** 2) ** 0.5 >= 2 * r + 0.5 for px, py in placed):
+                placed.append((xs[i], dy))
+                off[i] = dy
+                break
+        else:
+            placed.append((xs[i], 0))
+    return off
+
+
+def _tick_label(v: float) -> str:
+    if v == 0:
+        return "doing nothing"
+    a = abs(v) / 1e6
+    t = str(round(a)) if abs(a - round(a)) < 0.005 else f"{a:.1f}"
+    return ("−" if v < 0 else "+") + "€" + t + "m"
+
+
 def dot_strips() -> str:
-    """One dot strip per move at 600px: 8 plays as dots, the mean as a tick, a hatched bar from doing nothing to the
-    mean, a dashed zero line. One shared scale."""
+    """One dot strip per move at 600px on one shared axis: euro ticks once above the first row, light gridlines, a solid
+    zero line labelled "doing nothing", beeswarm dots (r 5, none overlap), the average as a 20px bar and a hatched band
+    from doing nothing to the average."""
     S = SUMMARY
     mv = load(S)["typed"]["moves"]
     seeds = load(S)["seeds"]
@@ -330,30 +374,43 @@ def dot_strips() -> str:
     lo_m = min(ids, key=lambda m: mv[m]["gm_stats"]["min"])
     hi_m = max(ids, key=lambda m: mv[m]["gm_stats"]["max"])
     lo, hi = mv[lo_m]["gm_stats"]["min"], mv[hi_m]["gm_stats"]["max"]
+    lo, hi = min(lo, 0), max(hi, 0)
     pad = (hi - lo) * 0.03
     lo, hi = lo - pad, hi + pad
-    X0, X1 = 8, 510
+    X0, X1 = 10, 510
     x = lambda v: X0 + (v - lo) / (hi - lo) * (X1 - X0)   # noqa: E731
-    out = []
+    ticks = _nice_ticks(lo, hi, 600 // 72)
+    vals = {m: [mv[m]["move_minus_hold_2y_eur"][str(sd)] for sd in seeds] for m in ids}
+    offs = {m: _swarm([x(v) for v in vals[m]]) for m in ids}
+    mo = max(abs(o) for m in ids for o in offs[m])
+    H = int(2 * (mo + 5) + 6)
+    cy = H / 2
+    head = ['<svg class="strip" viewBox="0 0 600 18" width="600" height="18" role="img" aria-label="Euro axis, one scale for all moves" '
+            'xmlns="http://www.w3.org/2000/svg">']
+    for t in ticks:
+        half = 36 if t == 0 else 17
+        tx = min(max(x(t), half), 600 - half)
+        head.append(f'<text x="{tx:.1f}" y="13" text-anchor="middle" class="axl{" axz" if t == 0 else ""}">{_tick_label(t)}</text>')
+    head.append("</svg>")
+    out = ["".join(head)]
     for n, m in enumerate(ids):
         gs = ["typed", "moves", m, "gm_stats"]
         mean = mv[m]["gm_stats"]["mean"]
-        top = 16 if n == 0 else 2
-        cy = top + 16
-        H = cy + 16
         col = "gain" if mean > 0 else "loss"
         svg = [f'<svg class="strip" viewBox="0 0 600 {H}" width="600" height="{H}" role="img" '
                f'aria-label="{html.escape(SHORT_TITLE[m])}: each of the plays against doing nothing" xmlns="http://www.w3.org/2000/svg">']
+        for t in ticks:
+            if t != 0:
+                svg.append(f'<line x1="{x(t):.1f}" y1="0" x2="{x(t):.1f}" y2="{H}" class="grid"/>')
         z = x(0)
-        svg.append(f'<line x1="{z:.1f}" y1="{top}" x2="{z:.1f}" y2="{H - 2}" class="zero"/>')
-        if n == 0:
-            svg.append(f'<text x="{z:.1f}" y="11" text-anchor="middle" class="axl">doing nothing</text>')
+        svg.append(f'<line x1="{z:.1f}" y1="0" x2="{z:.1f}" y2="{H}" class="zero"/>')
         x0, x1 = sorted((z, x(mean)))
-        svg.append(f'<rect x="{x0:.1f}" y="{cy - 5}" width="{max(x1 - x0, 1):.1f}" height="10" fill="url(#hatch-{col})"/>')
-        for s in seeds:
-            v = mv[m]["move_minus_hold_2y_eur"][str(s)]
-            svg.append(f'<circle cx="{x(v):.1f}" cy="{cy}" r="4" class="dot {"dg" if v > 0 else "dl"}"/>')
-        svg.append(f'<line x1="{x(mean):.1f}" y1="{cy - 11}" x2="{x(mean):.1f}" y2="{cy + 11}" class="tick"/>')
+        w = max(x1 - x0, 1)
+        svg.append(f'<rect x="{x0:.1f}" y="{cy - 4}" width="{w:.1f}" height="8" fill="var(--{col})" opacity="0.35"/>')
+        svg.append(f'<rect x="{x0:.1f}" y="{cy - 4}" width="{w:.1f}" height="8" fill="url(#hatch-w)"/>')
+        svg.append(f'<line x1="{x(mean):.1f}" y1="{cy - 10}" x2="{x(mean):.1f}" y2="{cy + 10}" class="tick"/>')
+        for v, o in zip(vals[m], offs[m]):
+            svg.append(f'<circle cx="{x(v):.1f}" cy="{cy + o:.1f}" r="5" class="dot {"dg" if v > 0 else "dl"}"/>')
         svg.append(f'<text x="{X1 + 26}" y="{cy + 6}" class="mean">{N(S, gs + ["mean"], "m", "tspan")}</text>')
         svg.append("</svg>")
         vsp = ""
@@ -364,9 +421,16 @@ def dot_strips() -> str:
         out.append(f'<div class="move{" best" if n == 0 else ""}"><div class="mt"><b>{html.escape(SHORT[m])}</b></div>'
                    f'{"".join(svg)}<p class="cap">{N(S, gs + ["n_positive"], "i")} of {N(S, gs + ["n"], "i")} plays beat doing '
                    f'nothing.{vsp}</p></div>')
+    leg = ('<p class="legend"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="#0B6E3F" '
+           'stroke="#fff" stroke-width="1"/></svg> one play (one per seed) · <svg width="6" height="12" viewBox="0 0 6 12" aria-hidden="true">'
+           '<line x1="3" y1="0" x2="3" y2="12" stroke="#16181C" stroke-width="2"/></svg> average · <svg width="14" height="12" '
+           'viewBox="0 0 14 12" aria-hidden="true"><rect x="0" y="2" width="14" height="8" fill="#0B6E3F" opacity="0.35"/><rect x="0" y="2" '
+           'width="14" height="8" fill="url(#hatch-w)"/></svg> hatched = simulated · <svg width="8" height="12" viewBox="0 0 8 12" '
+           'aria-hidden="true"><line x1="4" y1="0" x2="4" y2="12" stroke="#8A8A85" stroke-width="1"/></svg> line = doing nothing</p>')
+    out.append(leg)
     out.append(f'<p class="cap">One scale for all moves, from {N(S, ["typed", "moves", lo_m, "gm_stats", "min"])} to '
                f'{N(S, ["typed", "moves", hi_m, "gm_stats", "max"])}. Each dot is one play: green is ahead of doing nothing, red is '
-               f'behind. The tick is the mean; the hatched bar runs from doing nothing to the mean.</p>')
+               f'behind. The bar is the mean; the hatched band runs from doing nothing to the mean.</p>')
     return "".join(out)
 
 
@@ -432,9 +496,9 @@ svg.strip{display:block;max-width:100%;height:auto}
 svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
 .axl{font-size:13px;fill:var(--ink-3);font-weight:400}.axl2{font-size:15px;fill:var(--ink-2)}
 .mean{font-size:16px;font-weight:600}
-.zero{stroke:var(--line);stroke-width:1;stroke-dasharray:4 3}
+.zero{stroke:var(--line);stroke-width:1}.grid{stroke:#E3E5EA;stroke-width:1}.axz{font-weight:600}.legend{font-size:12px;line-height:18px;color:var(--ink-3);margin:8px 0 4px}.legend svg{vertical-align:-2px}
 .tick{stroke:var(--ink);stroke-width:2}
-.dot{stroke:var(--bg);stroke-width:1}.dg{fill:var(--gain)}.dl{fill:var(--loss)}
+.dot{stroke:var(--bg);stroke-width:1.5}.dg{fill:var(--gain)}.dl{fill:var(--loss)}
 .move{margin:0 0 8px}.mt{font-size:15px}.move.best .mt b{font-weight:700}
 .tw{border-bottom:1px solid var(--line);padding:8px 0}
 .tw dl{display:grid;grid-template-columns:120px 1fr;gap:2px 12px;margin:4px 0 0;font-size:15px;line-height:20px}
@@ -460,6 +524,8 @@ HATCH = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"
          '<rect width="6" height="6" fill="#0B6E3F"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern>'
          '<pattern id="hatch-loss" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
          '<rect width="6" height="6" fill="#B3261E"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern>'
+         '<pattern id="hatch-w" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">'
+         '<line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern>'
          '</defs></svg>')
 
 
@@ -671,6 +737,7 @@ def check(page: str) -> list[str]:
             bad.append(f"does not trace: {text!r} <- {rel} {path} {f}")
     rest = SPAN.sub("", page)
     rest = re.sub(r"<style.*?</style>|<title>.*?</title>", "", rest, flags=re.S)
+    rest = re.sub(r'<text [^>]*class="axl[^"]*"[^>]*>.*?</text>', "", rest, flags=re.S)   # euro axis tick labels are scale marks, not data
     vis = re.sub(r"<[^>]+>", " ", rest)
     for tok in re.findall(r"\d[\d.,]*", html.unescape(vis)):
         bad.append(f"number outside a sourced span: {tok!r}")
