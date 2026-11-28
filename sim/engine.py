@@ -72,6 +72,11 @@ MOVE_LEVERS = {
     "staged": [{"lever": "sea_spend_eur_m", "change": 2.5, "start_month": 0, "confidence": "high",
                 "cites": ["spearhead_budget.csv#Total"]}],
 }
+# Levers only Vireon's leadership moves (LEVERS "who" == "company"); an actor naming one is invalid.
+COMPANY_LEVERS = {k for k, v in LEVERS.items() if v[1] == "company"}
+ACTOR_LEVERS = set(LEVERS) - COMPANY_LEVERS
+LEVER_RULES = ("Every lever describes Vireon's world (us_win_rate_pct is Vireon's win rate, volumes are Vireon's "
+               "volumes). Name only levers your own reaction moves and omit the rest: never give a change of 0.")
 LEVER_SCHEMA = ('"lever_effects": [{"lever": lever id from LEVERS, "change": signed number in the lever\'s unit, '
                 '"start_month": int, "confidence": "low|medium|high", "cites": [fact ids]}]')
 
@@ -109,7 +114,7 @@ def validate_effects(raw, rnd: int, allowed: set[str] | None = None) -> tuple[li
         elif e.get("lever") not in LEVERS:
             why = "unknown lever"
         elif allowed is not None and e["lever"] not in allowed:
-            why = "lever not movable by this player"
+            why = "lever not movable by this player (company levers are Vireon's)"
         else:
             try:
                 chg = float(e.get("change"))
@@ -170,8 +175,11 @@ def actor_turn(actor: dict, move: dict, rounds: list[dict], rnd: int, model: str
     typed = levers is not None
     lever_part = (f"\n\nLEVERS (the typed variables of Vireon's world; give a lever effect for each one your reaction "
                   f"really moves, relative to its value now; this round starts at month {ROUND_MONTHS * (rnd - 1)}, "
-                  f"month 0 = December 2026, months 0 to {HORIZON_MONTHS - 1}; use [] if your reaction moves none):\n"
-                  + levers_block(levers, month=ROUND_MONTHS * (rnd - 1))) if typed else ""
+                  f"month 0 = December 2026, months 0 to {HORIZON_MONTHS - 1}; use [] if your reaction moves none). "
+                  f"{LEVER_RULES}\n"
+                  + levers_block(levers, ACTOR_LEVERS, month=ROUND_MONTHS * (rnd - 1))
+                  + "\n\nVIREON'S OWN LEVERS (only Vireon's leadership moves these; you cannot):\n"
+                  + levers_block(levers, COMPANY_LEVERS, month=ROUND_MONTHS * (rnd - 1))) if typed else ""
     msgs = [
         {"role": "system", "content": f"You play {actor['name']} ({actor['side']}) in a strategic response simulation of "
                                       f"Vireon, an industrial pump and separator maker. {actor['persona']} You control: "
@@ -190,7 +198,7 @@ def actor_turn(actor: dict, move: dict, rounds: list[dict], rnd: int, model: str
     res = {"actor_id": actor["id"], "actor_name": actor["name"], "side": actor["side"],
            "facts_given": [f["id"] for f in facts], **out}
     if typed:
-        res["lever_effects"], res["lever_effects_invalid"] = validate_effects(out.get("lever_effects"), rnd)
+        res["lever_effects"], res["lever_effects_invalid"] = validate_effects(out.get("lever_effects"), rnd, ACTOR_LEVERS)
     return res
 
 
@@ -252,9 +260,11 @@ def _world_block(world: dict | None) -> str:
 def company_turn(move: dict, rounds: list[dict], rnd: int, model: str, seed: int, levers: dict | None = None,
                  world: dict | None = None) -> dict:
     typed = levers is not None
-    company_levers = {k for k, v in LEVERS.items() if v[1] == "company"}
+    company_levers = COMPANY_LEVERS
     lever_part = (f"{_world_block(world)}\n\nOUR LEVERS (give the lever effects of each option, relative to the value "
-                  f"now; from month {ROUND_MONTHS * rnd} on at the earliest; [] for none):\n"
+                  f"now; from month {ROUND_MONTHS * rnd} on at the earliest; [] for none; omit levers an option does not move, "
+                  f"never a change of 0; the spend levers are the EUR 6M spearhead budget, so moving money between "
+                  f"markets is a minus on one and a plus on the other):\n"
                   + levers_block(levers, company_levers, month=ROUND_MONTHS * rnd)) if typed else ""
     schema = ('JSON: {"options": [{"response": str, "pros": str, "cons": str, ' + LEVER_SCHEMA + '}], '
               '"chosen": {"option": 1|2|3, "response": str, "why": str, "change_course_if": str}, "cites": [ids]}'
@@ -349,12 +359,32 @@ class WorldTrack:
 
 def _drivers_text(waterfall: list[dict]) -> str:
     ranked = [w for w in sorted(waterfall, key=lambda w: -abs(w["eur"])) if w["eur"]][:8]
+    cites = ("CITATIONS: cite only fact ids that appear in the findings above, exactly as written; for a ledger number "
+             "cite LEDGER:<ledger key>. Never make up an id.\n\n")
     if not ranked:
-        return ""
-    return ("EURO DRIVERS (from the deterministic world model, largest first; the report prints the euro amounts, so "
+        return cites
+    return (cites + "EURO DRIVERS (from the deterministic world model, largest first; the report prints the euro amounts, so "
             "do not quote euro figures in findings):\n"
             + "\n".join(f"- round {w['round']}: {w['actor_id']} moves {w['lever']} ({'gain' if w['eur'] > 0 else 'loss'})"
                         for w in ranked) + "\n\n")
+
+
+def normalize_ledger_cites(debrief: dict) -> list[list[str]]:
+    """Rewrite a debrief citation that names an existing ledger key without the LEDGER: prefix ("instrument_drift",
+    "ledger.us_separators_at_5pct") to "LEDGER:<key>". Ids that are facts, or that name no ledger key, stay as they
+    are (a made-up id still fails the trace). Returns the [old, new] pairs, recorded in the transcript."""
+    keys = set(baseline_state())
+    done = []
+    for f in debrief.get("findings", []) or []:
+        out = []
+        for c in f.get("cites", []) or []:
+            k = c.split(".", 1)[1] if isinstance(c, str) and c.lower().startswith("ledger.") else c
+            if isinstance(c, str) and not rag.by_id(c) and not c.startswith("LEDGER:") and k in keys:
+                done.append([c, f"LEDGER:{k}"])
+                c = f"LEDGER:{k}"
+            out.append(c)
+        f["cites"] = out
+    return done
 
 
 def run(move_id: str | dict, rounds_n: int, seed: int, model_key: str = "haiku", control_key: str | None = None,
@@ -410,6 +440,8 @@ def run(move_id: str | dict, rounds_n: int, seed: int, model_key: str = "haiku",
               f"2y margin vs no move EUR {w['vs_no_move_eur'] / 1e6:+.2f}M", file=sys.stderr)
     debrief = (synthesis(move, rounds, control_model, seed, _drivers_text(wt.waterfall)) if typed
                else synthesis(move, rounds, control_model, seed))
+    if typed:
+        debrief["cites_normalized"] = normalize_ledger_cites(debrief)
     named = [e for r in rounds for a in r["reactions"] for e in a.get("lever_effects", [])]
     named += [e for r in rounds for o in r["company"].get("options", []) or [] if isinstance(o, dict)
               for e in o.get("lever_effects", [])]
@@ -486,6 +518,8 @@ if __name__ == "__main__":
     ap.add_argument("--typed", action="store_true",
                     help="v2.1 prompts with typed lever effects (the default replays the recorded v1 prompts)")
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--view", default="god", choices=["god", "silo", "leadership"],
+                    help="visibility view for actor retrieval (sim/contract.py VIEWS)")
     ap.add_argument("--check", default=None, metavar="TRANSCRIPT", help="check a typed run's euros and exit")
     a = ap.parse_args()
     if a.check:
@@ -494,7 +528,7 @@ if __name__ == "__main__":
             print("FAIL " + p)
         print("ok" if not problems else "FAIL")
         sys.exit(1 if problems else 0)
-    r = run(a.move, a.rounds, a.seed, a.model, a.control, run_id=a.run_id, typed=a.typed)
+    r = run(a.move, a.rounds, a.seed, a.model, a.control, view=a.view, run_id=a.run_id, typed=a.typed)
     ws = r["world_summary"]
     print(f"runs/{r['run_id']}/report.md  findings: {len(r['debrief'].get('findings', []))}  2y margin vs no move: "
           f"EUR {ws['total_change_eur'] / 1e6:+.2f}M  spent so far: ${llm.spent_usd():.3f}")
