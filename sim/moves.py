@@ -46,3 +46,22 @@ MOVES = {
                   "events_log.csv#2026-11-04-31", "events_log.csv#2026-11-15-33"],
     },
 }
+
+# Reference moves: not candidates (eval/compare.py and others iterate MOVES), but the engine plays them the same way.
+# "hold" is the paired baseline for every euro claim: move - hold with the same seed cancels the reactions that the
+# tariff and the competitors cause whatever Vireon does with its budget.
+REFERENCE_MOVES = {
+    "hold": {
+        "title": "Hold: no spearhead market in 2027, the EUR 6M spearhead budget not spent",
+        "text": "Name no spearhead market for 2027 and do not spend next year's EUR 6 million spearhead market budget. "
+                "Business as usual otherwise: Southeast Asia continues with the current sales and service team in "
+                "Singapore, the US continues through the distributor Harbor Ridge, and the current US price policy (a 12% "
+                "surcharge on the US pump price list, separator list prices held) and the Brno assembly plan for US "
+                "separator orders stay as they are.",
+        "cites": ["decisions.csv#spearhead-southeast-asia", "spearhead_budget.csv#Total",
+                  "company_profile.csv#Southeast Asia", "company_profile.csv#United States",
+                  "spearhead_market_comparison.csv#Price position against local competitors",
+                  "decisions.csv#hold-us-prices", "decisions.csv#brno-assembly"],
+    },
+}
+ALL_MOVES = {**MOVES, **REFERENCE_MOVES}

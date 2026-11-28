@@ -25,9 +25,12 @@ from sim.ledger import BRNO_US_HOURS_NEEDED, COMMISSION  # noqa: E402
 
 # ---- ASSUMPTIONS (elicited, not in the data; sweep them) -------------------------------------------------------
 ASSUMPTIONS: dict[str, float] = {
-    # Spearhead: annual incremental revenue (at constant list prices) per euro of cumulative spend, once ramped.
-    # Industrial B2B rule of thumb; no row in the case data. Same default for both markets so the market difference
-    # comes from the data (margin, duty, commission, effort), not from this guess.
+    # !!! UNGROUNDED ASSUMPTION (no data row) !!! Spearhead: annual incremental revenue (at constant list prices)
+    # per euro of cumulative spend, once ramped. Searched for a grounding row: spearhead_budget.csv has only the uses,
+    # spearhead_market_comparison.csv only market growth, headcount_monthly.csv the Singapore team (18 -> 27 people
+    # Nov 2025 -> Nov 2026) but no cost per head, and no CSV records a past market entry's return. So it stays a
+    # named guess, the same for both markets (the market difference then comes from the data: margin, duty,
+    # commission, effort), and every ranking is printed with a REV_PER_EUR sweep 1..5 (check(), rev_sweep()).
     "SEA_REV_PER_EUR": 3.0,
     "US_REV_PER_EUR": 3.0,
     "RAMP_MONTHS": 9.0,      # months from a euro spent to its full revenue effect (linear ramp)
@@ -119,7 +122,11 @@ def _build_static() -> dict:
     for r in table("us_separator_orders_open"):
         if r["order_date"] > today:
             continue
-        due = max(0, _month_diff(r["planned_ship_date"][:7], start))
+        # a blank or missing ship date (the backtest's as_of mask blanks it) counts as due now (month 0): the order
+        # exists as of the date, and Brno works FIFO, so an order with no known plan is worked first. Skipping it
+        # would drop a real open order's margin.
+        ship = (r.get("planned_ship_date") or "").strip()
+        due = max(0, _month_diff(ship[:7], start)) if ship else 0
         orders.append({"id": r["order_id"], "due": due, "list": num(r["order_value_eur_list"]),
                        "cogs": num(r["cost_of_goods_ex_duty_eur"]), "hours": num(r["assembly_hours_planned"]),
                        "wip_key": wip.get(r["status"]), "requested": r["price_protection_requested"] == "yes"})
@@ -205,6 +212,142 @@ def _base_values(today: str, slope: dict) -> dict[str, float]:
     }
 
 
+# Physical range of each lever's level (a value outside it is impossible, not just unlikely): rejected by the engine.
+PHYSICAL: dict[str, tuple[float, float]] = {
+    "us_separator_surcharge_pct": (0, 100), "us_pump_surcharge_pct": (0, 100), "us_price_protection_accounts": (0, 1e9),
+    "us_duty_process_pct": (0, 100), "us_duty_pumps_pct": (0, 100), "us_win_rate_pct": (0, 100),
+    "us_volume_change_pct": (-100, 1e9), "us_service_renewal_rate_pct": (0, 100), "hr_effort_index": (0, 1e9),
+    "brno_us_hours_week": (0, 168e3), "sea_spend_eur_m": (0, 1e9), "us_spend_eur_m": (0, 1e9),
+    "sea_volume_change_pct": (-100, 1e9), "sea_price_vs_local": (0, 1e9), "sales_effort_sea_index": (0, 1e9),
+}
+# !!! UNGROUNDED ASSUMPTION (no data row) !!! Largest move of the SEA sales-effort index (100 = normal) the engine
+# accepts in total from all actors' reactions; nothing in the CSVs measures selling effort in SEA.
+SALES_EFFORT_BOUND = 30.0
+
+
+def _max_4q_change(series: list[float]) -> float:
+    return max((abs(series[i] - series[i - 4]) for i in range(4, len(series))), default=0.0)
+
+
+@lru_cache(maxsize=8)
+def _bounds(as_of: str | None) -> dict:
+    """_build_bounds, with every bound the data as of that date cannot support (too little history, a masked
+    row in a backtest, a range that excludes today's value) replaced by the lever's physical range, and said so."""
+    try:
+        b = _with_as_of(as_of, lambda: _build_bounds(as_of))
+    except (StopIteration, TypeError, ValueError, ZeroDivisionError):
+        b = {}
+    base = _static(as_of)["base"]
+    out = {}
+    for k in LEVERS:
+        lo, hi, src = b.get(k, (None, None, ""))
+        if lo is None or hi is None or not lo <= base[k] <= hi or hi <= lo:
+            out[k] = (*PHYSICAL[k], "physical range (the data as of this date gives no bound)")
+        else:
+            out[k] = (lo, hi, src)
+    return out
+
+
+def _cq(ym: str) -> str:
+    return f"{ym[:4]}Q{(int(ym[5:7]) - 1) // 3 + 1}"
+
+
+def _build_bounds(as_of: str | None) -> dict:
+    """{lever: (lo, hi, source)}: the level each lever may reach in total from all reactions in a play. Each bound is
+    today's value plus or minus the largest move of that metric over four quarters in the case data (complete
+    quarters only), intersected with the physical range. Company levers keep only their physical/budget range."""
+    from collections import defaultdict
+    today = data.today()
+    base = _static(as_of)["base"]
+    first_q, cur_q = _cq(min(r["closed_on"] for r in table("us_pipeline_deals"))[:7]), _cq(today[:7])
+    w = defaultdict(lambda: [0, 0])
+    for r in table("us_pipeline_deals"):
+        k = _cq(r["closed_on"][:7])
+        if r["closed_on"] <= today and first_q < k < cur_q:  # the first and the current quarter are partial
+            w[k][0] += r["outcome"] == "won"
+            w[k][1] += 1
+    win_b = _max_4q_change([100 * a / b for _, (a, b) in sorted(w.items())])
+    hr_q = [abs(num(r["quarter_volume_growth_yoy_pct"])) for r in table("harbor_ridge_monthly")
+            if r["month"] <= today[:7] and r["quarter_volume_growth_yoy_pct"] not in ("", None)]
+    vol_b = max(hr_q, default=0.0)
+    ren = [100 * num(r["renewed_at_list_price"]) / num(r["contracts_due"]) for r in table("us_service_renewals_quarterly")
+           if r["status"] == "complete"]
+    ren_b = _max_4q_change(ren)
+    sea = defaultdict(float)
+    for r in table("revenue_margin_monthly"):
+        k = _cq(r["month"])
+        if r["market"] == "Southeast Asia" and r["product_line"] in EQUIP and r["month"] <= today[:7] and k < cur_q:
+            sea[k] += num(r["net_revenue_eur"])
+    ks = sorted(sea)[1:]  # the first quarter of the file is partial (December only)
+    sea_b = max((abs(100 * (sea[ks[i]] / sea[ks[i - 4]] - 1)) for i in range(4, len(ks))), default=0.0)
+    pv = defaultdict(dict)
+    for r in table("price_position_monthly"):
+        if r["month"] <= today[:7]:
+            pv[(r["market"], r["product_line"])][r["month"]] = num(r["price_vs_local_competitors"])
+    px_b = max((abs(v[m] - v[_month_add(m, -12)]) for v in pv.values() for m in v if _month_add(m, -12) in v), default=0.0)
+    hours_hi = max((num(r["total_assembly_hours"]) for r in table("brno_assembly_hours_weekly") if r["week_start"] <= today),
+                   default=BRNO_US_HOURS_NEEDED)
+    duty_hi = max((num(r["tariff_pct"]) for r in table("tariff_schedule") if r["country"] == "United States"
+                   and (r["effective_from"] or "0000") <= today), default=0.0)
+    n_accounts = len({r["customer_id"] for r in table("us_separator_orders_open") if r["order_date"] <= today})
+    budget = num(next((r["eur_m"] for r in table("spearhead_budget") if r["use"] == "Total"), "")) or 0.0
+
+    def around(k, b, src):
+        lo, hi = PHYSICAL[k]
+        return (max(lo, base[k] - b), min(hi, base[k] + b), src)
+    return {
+        "us_win_rate_pct": around("us_win_rate_pct", win_b, f"us_pipeline_deals.csv: largest 4-quarter change of the "
+                                                            f"quarterly win rate, {win_b:.1f} pp"),
+        "us_volume_change_pct": around("us_volume_change_pct", vol_b, f"harbor_ridge_monthly.csv#quarter_volume_growth_yoy_pct: "
+                                                                      f"largest |quarter yoy|, {vol_b:.1f}%"),
+        "hr_effort_index": around("hr_effort_index", vol_b, f"as US volume (hr_effort_index scales US volume 1:1): "
+                                                            f"harbor_ridge_monthly.csv, {vol_b:.1f} points"),
+        "us_service_renewal_rate_pct": around("us_service_renewal_rate_pct", ren_b, f"us_service_renewals_quarterly.csv: "
+                                                                                    f"largest 4-quarter change, {ren_b:.1f} pp"),
+        "sea_volume_change_pct": around("sea_volume_change_pct", sea_b, f"revenue_margin_monthly.csv: largest |yoy| of SEA "
+                                                                        f"equipment revenue (complete quarters), {sea_b:.1f}%"),
+        "sea_price_vs_local": around("sea_price_vs_local", px_b, f"price_position_monthly.csv: largest 12-month move of "
+                                                                 f"price vs local in any market, {px_b:.1f} points"),
+        "sales_effort_sea_index": around("sales_effort_sea_index", SALES_EFFORT_BOUND,
+                                         "ASSUMPTION SALES_EFFORT_BOUND (no data row)"),
+        "brno_us_hours_week": (0.0, hours_hi, f"brno_assembly_hours_weekly.csv: most total assembly hours in a week, {hours_hi:g}"),
+        "us_duty_process_pct": (0.0, duty_hi, f"tariff_schedule.csv: highest US tariff so far, {duty_hi:g}%"),
+        "us_duty_pumps_pct": (0.0, duty_hi, f"tariff_schedule.csv: highest US tariff so far, {duty_hi:g}%"),
+        "us_price_protection_accounts": (0.0, float(n_accounts), f"us_separator_orders_open.csv: {n_accounts} accounts with open orders"),
+        "sea_spend_eur_m": (0.0, budget, f"spearhead_budget.csv#Total, EUR {budget:g}M"),
+        "us_spend_eur_m": (0.0, budget, f"spearhead_budget.csv#Total, EUR {budget:g}M"),
+        "us_separator_surcharge_pct": (*PHYSICAL["us_separator_surcharge_pct"], "physical range"),
+        "us_pump_surcharge_pct": (*PHYSICAL["us_pump_surcharge_pct"], "physical range"),
+    }
+
+
+def lever_bounds(as_of: str | None = None) -> dict[str, tuple[float, float, str]]:
+    """{lever: (lo, hi, source)}: the defensible range of each lever's level (see _build_bounds). New in v2.2."""
+    return _bounds(as_of)
+
+
+def clamp_levers(levers: dict[str, list[float]], as_of: str | None = None) -> tuple[dict[str, list[float]], list[dict]]:
+    """Levers clamped to lever_bounds(); returns (clamped, log) with one entry per lever that hit a bound."""
+    b = lever_bounds(as_of)
+    out, log = {}, []
+    for k, v in levers.items():
+        lo, hi, src = b.get(k, (-1e18, 1e18, ""))
+        c = [min(hi, max(lo, x)) for x in v]
+        if c != list(v):
+            log.append({"lever": k, "raw_min": round(min(v), 4), "raw_max": round(max(v), 4), "bound": [round(lo, 4), round(hi, 4)],
+                        "source": src, "months_capped": sum(1 for x, y in zip(v, c) if x != y)})
+        out[k] = c
+    return out, log
+
+
+def rev_sweep(levers_by_name: dict[str, dict[str, list[float]]], as_of: str | None = None,
+              values=(1, 2, 3, 4, 5)) -> dict[str, dict[float, float]]:
+    """2-year gross margin of each lever set with SEA_REV_PER_EUR = US_REV_PER_EUR = v, for each v (the ungrounded
+    spearhead constant): {name: {v: eur}}. A ranking that flips inside 1..5 rests on that guess."""
+    return {n: {v: simulate(lv, as_of, params={"SEA_REV_PER_EUR": v, "US_REV_PER_EUR": v})["gross_margin_2y_eur"]
+                for v in values} for n, lv in levers_by_name.items()}
+
+
 def baseline_levers(as_of: str | None = None) -> dict[str, list[float]]:
     """Today's value of every lever, held flat for 24 months (the no-move world)."""
     base = _static(as_of)["base"]
@@ -259,7 +402,8 @@ def simulate(levers: dict[str, list[float]], as_of: str | None = None, params: d
     def us_mult(m: int, surcharge: float, base_surcharge: float) -> float:
         wr = max(0.0, L["us_win_rate_pct"][m] + slope * (surcharge - base_surcharge))
         hr = max(0.0, L["hr_effort_index"][m]) / 100
-        grow = 1 + L["us_volume_change_pct"][m] / 100 + us_inc[m] / st["us_list_m"]
+        # volume reactions scale the spearhead's extra volume too (same structure as SEA below)
+        grow = (1 + L["us_volume_change_pct"][m] / 100) * (1 + us_inc[m] / st["us_list_m"])
         return max(0.0, grow) * (wr / wr0) * hr ** P["HR_EFFORT_ELASTICITY"]
 
     comp = {k: [0.0] * H for k in ("other_markets", "us_pumps", "us_separators", "us_service", "hr_rebate", "us_spend",
@@ -325,7 +469,7 @@ def simulate(levers: dict[str, list[float]], as_of: str | None = None, params: d
         # SEA equipment: volume change, price vs local (elastic), spearhead volume scaled by sales effort
         p = max(0.0, L["sea_price_vs_local"][m]) / base["sea_price_vs_local"]
         effort = max(0.0, L["sales_effort_sea_index"][m]) / 100
-        v = 1 + L["sea_volume_change_pct"][m] / 100 + sea_inc[m] * effort / st["sea_rev_m"]
+        v = (1 + L["sea_volume_change_pct"][m] / 100) * (1 + sea_inc[m] * effort / st["sea_rev_m"])
         v = max(0.0, v * (1 + sea_elast * 100 * (p - 1)))
         comp["sea_equipment"][m] = pm["sea_rev"][m] * v * p - pm["sea_cost"][m] * v
         comp["sea_service"][m] = pm["sea_svc_gm"][m]
@@ -344,7 +488,12 @@ def simulate(levers: dict[str, list[float]], as_of: str | None = None, params: d
             "by_market_2y_eur": {"Nordics": sum(by_market_m["Nordics"]), "Rest of Europe": sum(by_market_m["Rest of Europe"]),
                                  "United States": sum(us), "Southeast Asia": sum(sea)},
             "components_2y_eur": {k: sum(v) for k, v in comp.items()},
-            "brno_backlog_hours_end": sum(jb["hours"] for jb in queue)}
+            "brno_backlog_hours_end": sum(jb["hours"] for jb in queue),
+            # the monthly gross margin in the last horizon month, by market: what a plan is still earning when the
+            # 24-month sum stops (post-horizon value without a terminal-value constant)
+            "run_rate_month_23_eur": {"Nordics": by_market_m["Nordics"][H - 1], "Rest of Europe": by_market_m["Rest of Europe"][H - 1],
+                                      "United States": us[H - 1], "Southeast Asia": sea[H - 1]},
+            "run_rate_month_23_total_eur": by_month[H - 1]}
 
 
 def check() -> int:
@@ -407,6 +556,23 @@ def check() -> int:
         bad.append("lower SEA sales effort should cut the spearhead's return")
     if d_prot >= 0:
         bad.append("price protection under a surcharge should cost margin")
+    # symmetry: a volume reaction scales the spearhead's extra volume in both markets (critic finding 4)
+    for mk, sp, vl in (("SEA", "sea_spend_eur_m", "sea_volume_change_pct"), ("US", "us_spend_eur_m", "us_volume_change_pct")):
+        with_sp = apply_effects(base, [{"lever": sp, "change": 6, "start_month": 0}])
+        d_with = simulate(apply_effects(with_sp, [{"lever": vl, "change": -10, "start_month": 0}]))["gross_margin_2y_eur"] -             simulate(with_sp)["gross_margin_2y_eur"]
+        d_without = simulate(apply_effects(base, [{"lever": vl, "change": -10, "start_month": 0}]))["gross_margin_2y_eur"] - g0
+        print(f"  {mk} volume -10%: EUR {d_without:+,.0f} without spearhead, {d_with:+,.0f} with EUR 6M spent there")
+        if not d_with < d_without:
+            bad.append(f"{mk} volume reaction does not scale the spearhead's extra volume")
+    # the ungrounded spearhead constant: the move's own 2-year effect for REV_PER_EUR 1..5, and SEA's break-even
+    sw = rev_sweep({"sea-6M": sea, "us-6M": apply_effects(base, [{"lever": "us_spend_eur_m", "change": 6, "start_month": 0}])},
+                   values=(0, 1, 2, 3, 4, 5))
+    g_nm = {v: simulate(base, params={"SEA_REV_PER_EUR": v, "US_REV_PER_EUR": v})["gross_margin_2y_eur"] for v in (0, 1, 2, 3, 4, 5)}
+    print("  REV_PER_EUR sweep (ASSUMPTION), the move's own 2y effect vs no move, EUR M:")
+    for v in (0, 1, 2, 3, 4, 5):
+        print(f"    {v}: SEA 6M {(sw['sea-6M'][v] - g_nm[v]) / 1e6:+.2f}   US 6M {(sw['us-6M'][v] - g_nm[v]) / 1e6:+.2f}")
+    s0, s1 = sw["sea-6M"][2] - g_nm[2], sw["sea-6M"][3] - g_nm[3]
+    print(f"    SEA break-even REV_PER_EUR ~ {2 + -s0 / (s1 - s0):.2f} (linear between 2 and 3)")
     for b in bad:
         print("FAIL " + b)
     print("ok" if not bad else "FAIL")

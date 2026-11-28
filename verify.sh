@@ -51,6 +51,12 @@ step "backtest runs saw no later facts"    "$PY" -I eval/backtest.py --audit
 step "backtest scores replay offline"      env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score
 step "backtest leadership-baseline scores replay offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score --lead
 step "world model unit checks"            "$PY" -I sim/world.py
+step "engine selftest (fake LLM, offline)" "$PY" -I sim/engine.py --selftest
+step "hold run replays offline"           env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move hold --typed --run-id eng-hold-s1
+step "hold run: euros, bounds, guards"    "$PY" -I sim/engine.py --check runs/eng-hold-s1/transcript.json
+step "hold run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/eng-hold-s1/transcript.json --strict --min-traced=90
+step "us typed run replays offline"       env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move us-all-in --typed --run-id eng-us-all-in-s1
+step "us run: euros, bounds, guards"      "$PY" -I sim/engine.py --check runs/eng-us-all-in-s1/transcript.json
 step "typed run replays offline"          env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --typed --run-id eng-sea-all-in-s1
 step "typed run: waterfall = total, >=80% lever effects valid" "$PY" -I sim/engine.py --check runs/eng-sea-all-in-s1/transcript.json
 step "typed run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/eng-sea-all-in-s1/transcript.json --strict --min-traced=90

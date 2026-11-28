@@ -46,6 +46,29 @@ def _euros(t: dict) -> list[str]:
                   "actor named or larger than named (rejected or capped)."]
     else:
         L += ["", "This run used the v1 prompts (no typed lever effects): only the move's own budget is priced."]
+    if t.get("typed") and "double_count_dropped" in ws:
+        L += ["", f"Guards: {ws['double_count_dropped']} win-rate/volume double count(s) dropped; "
+                  f"{ws['untouched_market_capped']} effect(s) on a market the move does not touch capped (no fact of the "
+                  f"move and no dated event cited); levers held at a data bound at the end: "
+                  + (", ".join(f"`{c['lever']}` at {c['bound']} ({c['source']})" for c in ws.get("levers_capped_at_end", []))
+                     or "none") + "."]
+    rr = ws.get("final_run_rate_month_23_eur")
+    if rr:
+        L += ["", "Still earning in month 23 (monthly gross margin when the 24-month sum stops): "
+                  + "; ".join(f"{k} EUR {v:,.0f}" for k, v in rr.items()) + "."]
+    h = t.get("vs_hold")
+    if h:
+        L += ["", f"### Against holding the budget (`{h['hold_run_id']}`, same seed {h['seed']})", "",
+              "The hold play faces the same tariff and competitors with the EUR 6M unspent, so reactions the move did not "
+              "cause cancel out. This is the number to compare moves by.", "",
+              "| | move - hold (EUR) |", "|---|---:|"]
+        L += [f"| after round {x['round']} | {x['eur']:+,.0f} |" for x in h["per_round"]]
+        L += [f"| by market: {k} | {v:+,.0f} |" for k, v in h["by_market_2y_eur"].items()]
+        L.append(f"| month-23 run-rate (per month) | {h['run_rate_month_23_total_eur']:+,.0f} |")
+        L += ["", "Spearhead revenue per euro (`SEA_REV_PER_EUR` = `US_REV_PER_EUR`, no data row) swept: "
+                  + "; ".join(f"{k}: {v / 1e6:+.2f}M" for k, v in h["rev_per_eur_sweep"].items())
+                  + (". The sign holds across 1..5." if len({v > 0 for v in h["rev_per_eur_sweep"].values()}) == 1
+                     else ". The sign flips inside 1..5: the conclusion rests on that assumption.")]
     a = ws.get("assumptions") or {}
     if a:
         L += ["", "Assumptions in the world model (not in the case data; swept in the evidence): "

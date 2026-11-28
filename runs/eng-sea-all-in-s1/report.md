@@ -4,48 +4,46 @@ Run `eng-sea-all-in-s1`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, con
 
 ## Findings (ranked by euro impact)
 
-- **F1 [weakness, high, round 1]** The SEA proposal has no US retention line, yet price is the top loss reason and 40-45% of US pipeline is lost on price. Budget shift, holds and tender effects hit US and SEA volume at once.  
-  Actors: sales_org, us_customers, us_competitor. Data: `spearhead_market_comparison.csv#Lost deals with price as the reason`, `us_pipeline_deals.csv#summary`, `decisions.csv#spearhead-southeast-asia`
-- **F2 [weakness, high, round 2]** The SEA budget depends on sales effort the same plan cuts. The 20% selling-time shift and paused SEA hires leave tenders without the local service and references buyers require.  
-  Actors: sales_org, sea_customers, sea_competitor. Data: `decisions.csv#spearhead-southeast-asia`, `incentive_plan_2027.csv#Southeast Asia new hires`, `events_log.csv#2026-02-01-11`
-- **F3 [weakness, high, round 1]** Brno is at 376 hours against the 400-hour tripwire, which has already fired. The proposal does not name it, and the 410 reading in the board data is stale, understating the breach.  
-  Actors: operations, us_customers. Data: `decisions.csv#brno-assembly`, `LEDGER:instrument_drift`, `brno_assembly_hours_weekly.csv#since-2026-09`, `instrument_readings.csv#brno-assembly-hours-4`, `headcount_monthly.csv#Brno`
-- **F4 [interaction, high, round 2]** Price protection on the 11 open separator orders moves margin more than the SEA budget does. Two accounts already went to Tallgrass on lead time, so price protection alone does not recover those orders.  
-  Actors: harbor_ridge, us_customers, us_competitor. Data: `us_separator_orders_open.csv`, `events_log.csv#2026-10-22-26`, `LEDGER:us_separators_at_15pct`
-- **F5 [opportunity, high, round 1]** SEA price is at par, and Singapore and Vietnam keep 0% duty on EU pumps. The distributor/service and application-engineering lines answer the local-service and reference tender gates.  
-  Actors: sea_customers, sea_competitor, trade_policy. Data: `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `spearhead_market_comparison.csv#Price position against local competitors`, `events_log.csv#2025-11-12-10`, `LEDGER:us_separators_at_15pct`, `LEDGER:us_separators_at_5pct`
-- **F6 [weakness, high, round 3]** The SEA case rests on 8-11% market growth, which is load-bearing. The reduced SEA coverage risks the volume the budget is meant to capture.  
-  Actors: sales_org, sea_customers. Data: `assumptions.csv#sea-demand`, `spearhead_market_comparison.csv#Market growth for dosing pumps`
-- **F7 [weakness, medium, round 3]** Three lapsed US service contracts are renewing only with a discount. This renewal leakage compounds the separator hold.  
-  Actors: us_customers. Data: `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`
-- **F8 [interaction, medium, round 2]** The 3% Harbor Ridge rebate on US growth is paid from the international growth budget. US growth therefore draws on the same spend as the SEA spearhead.  
-  Actors: harbor_ridge, sales_org. Data: `incentive_plan_2027.csv#Distributor rebate`, `harbor_ridge_monthly.csv#last6`
-- **F9 [weakness, medium, round 1]** The sales director's 60% US-bonus weighting and the absence of an SEA accelerator give the proposal's owner a reason to favour reduced SEA effort. Resolve this before approval.  
-  Actors: sales_org. Data: `incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`
+- **F1 [interaction, high, round 2]** The EUR 6M spearhead proposal is SEA-only, but the response splits it EUR 4M SEA and EUR 2M US. The 3% Harbor Ridge rebate is paid from the international growth budget, so US spend draws on the same pool.  
+  Actors: sales_org, harbor_ridge. Data: `decisions.csv#spearhead-southeast-asia`, `incentive_plan_2027.csv#Distributor rebate`
+- **F2 [weakness, high, round 1]** The sales bonus is 60% weighted on US bookings through Harbor Ridge, and the 1.5x accelerator applies only to North America. SEA quotas are flat, so the EUR 2.5M sales expansion has little incentive to buy new SEA pursuit.  
+  Actors: sales_org, harbor_ridge. Data: `incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`, `events_log.csv#2026-11-16-34`
+- **F3 [interaction, high, round 2]** US duty is 15.1%, above the 5% tripwire. US margin is 18% at 15% duty against 31% at 5%. SEA duty is 0% under the agreements, so the tariff case favours SEA, but SEA has no price edge at par.  
+  Actors: trade_policy, us_competitor. Data: `spearhead_market_comparison.csv#Tariff on pumps shipped from Europe`, `tariff_schedule.csv#Singapore-6`, `decisions.csv#spearhead-southeast-asia`, `LEDGER:us_separators_at_15pct`, `LEDGER:us_separators_at_5pct`
+- **F4 [weakness, high, round 1]** SEA entry lacks local references and committed service response times, which utilities require before award. Only the EUR 0.8M application engineering line targets this, while a regional rival opened a Ho Chi Minh City service centre.  
+  Actors: sea_customers, sea_competitor. Data: `events_log.csv#2026-02-01-11`, `spearhead_budget.csv#Application engineering for local water utilities`
+- **F5 [weakness, high, round 2]** Price is the top loss reason in the joint US pipeline, with Tallgrass winning 52 deals. Tallgrass now also offers 8-week lead times, so Vireon's lead-time edge is gone and the 12% surcharge remains the exposure.  
+  Actors: us_competitor, sales_org. Data: `us_pipeline_deals.csv#summary`, `spearhead_market_comparison.csv#Price position against local competitors`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `events_log.csv#2026-05-14-13`, `LEDGER:lost_on_price_share_pct_monthly`
+- **F6 [weakness, high, round 1]** Harbor Ridge cuts US effort to 90 and four accounts hold orders for price protection. Brindlemoor, one of the four, has signed a surcharged Tallgrass quote while Vireon's call-offs remain on hold.  
+  Actors: harbor_ridge, us_customers, us_competitor. Data: `harbor_ridge_monthly.csv#last6`, `incentive_plan_2027.csv#Distributor rebate`, `LEDGER:us_separators_at_15pct`
+- **F7 [interaction, medium, round 1]** Brno US assembly is 376 h with 10 fitters, below the 400 h tripwire since 2026-11-09. The 410 h reading used to justify 'holding' is stale. Overtime to restore 400 h assumes US call-offs hold, and two fitters left in November.  
+  Actors: operations, us_customers. Data: `brno_assembly_hours_weekly.csv#since-2026-09`, `decisions.csv#brno-assembly`, `headcount_monthly.csv#Brno`, `instrument_readings.csv#brno-assembly-hours-4`, `LEDGER:brno`
+- **F8 [opportunity, medium, round 2]** Tariff-end odds fell in the prediction market, so relief may come, but the EUR 6M SEA commitment is largely spent before any tariff move. A reversal would be slow despite the reversible tag.  
+  Actors: trade_policy, us_customers. Data: `events_log.csv#2026-11-15-33`, `LEDGER:tariffs_end_probability_pct`, `decisions.csv#spearhead-southeast-asia`
+- **F9 [opportunity, medium, round 1]** Committed SEA reference sites and Singapore or Ho Chi Minh City response times could convert shortlisted utility pilots while the rival locks renewals. This uses the EUR 1.5M service network line.  
+  Actors: sea_competitor, sea_customers. Data: `spearhead_market_comparison.csv#Existing presence`, `company_profile.csv#Southeast Asia`, `events_log.csv#2026-02-01-11`
+- **F10 [weakness, medium, round 1]** The 5% tripwire sits far below the instrument's 10% revisit point, and 15% is in the not-holding band. The plan has no near-term trigger to reconsider.  
+  Actors: trade_policy. Data: `decisions.csv#spearhead-southeast-asia`, `instruments.csv#tariff-rate`
+- **F11 [weakness, medium, round 3]** Discount-only service renewals are lapsing. Two US contracts, worth EUR 97000 and EUR 59000 a year, lapsed in 2026-Q3 after discount requests, so the hold and discount rule costs recurring service revenue.  
+  Actors: us_customers. Data: `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `LEDGER:service_renewals`
 
 ## Decision points
 
-- **Grant price protection to the two remaining requesting accounts, or not.** by 2026-12-31, on signal: Harbor Ridge's written price-protection request and the ledger margin gap on the 11 open separator orders.
-- **Whether to release SEA budget beyond tender-critical items.** by Q1 2027, on signal: Jakarta and HCMC tender outcomes and whether Vireon shows a local service centre and named references.
-- **Whether to keep the January 2027 shift of 20% selling time from SEA to US pursuit.** by 2027-01-31, on signal: SEA tender status and SEA renewal coverage at minimum levels.
-- **Whether to approve the SEA proposal only after the sales director's incentive conflict is resolved.** by Before board approval, on signal: A revised incentive plan that adds an SEA accelerator or reweights the US bonus.
+- **Confirm whether the EUR 6M is SEA-only or split, and whether the 3% Harbor Ridge rebate is funded from it.** by Before the 2027 plan is locked, on signal: Harbor Ridge rebate acceptance and the sales director's split proposal
+- **Change the sales incentive so SEA pursuit earns the accelerator, or drop the SEA spend.** by Before December 2026 field-effort shift takes effect, on signal: Bonus is 60% US-weighted and SEA quotas carry no accelerator
+- **Restore Brno US assembly to 400 h/week or accept the delivery gap.** by 2026-12-31, on signal: Weekly Brno assembly hours and fitter count versus 400 h
+- **Review the split and the US price-protection decision at month 3.** by End of Feb 2027 (month 3 review), on signal: US duty, US win rate on price losses, SEA renewal lock-in and SEA reference-site wins
+- **Trigger a re-plan if the US duty falls below the tripwire.** by Each US trade bulletin, every 31 days, on signal: Effective US duty on EU pumps versus 5%
 
 ## Tripwires to watch
 
 | Question | Look at | Holding | Weakened | Not holding | Revisit when |
 |---|---|---|---|---|---|
-| Is Brno US assembly back at the 400-hour tripwire? | brno_assembly_hours_weekly.csv#since-2026-09 | At least 400 hours a week for consecutive weeks after the backfilled fitters join. | Hours are rising but still below 400. | Hours stay at or near the current 376 with 10 fitters. | Hours hold at 400 or more for consecutive weeks, or stay below 400 at the Q1 2027 review. |
-| Has the US duty fallen below the 5% revisit line? | decisions.csv#spearhead-southeast-asia | US duty on EU pumps and process equipment stays at 15%. | Tariff-end probability keeps falling from its current level. | US duty falls below 5%. | US duty falls below 5%. |
-| Are SEA tenders awarding on local service and references? | events_log.csv#2026-02-01-11 | Jakarta and HCMC tenders accept Vireon with a local service centre and named regional references by Q1 2027. | Tenders close with no local service centre or references shown. | Procurement awards to regional pump makers in Jakarta or HCMC. | Q1 2027 PO decisions, or any tender award to a competitor. |
-| Are US separator orders and renewals holding after price protection? | us_separator_orders_open.csv | Remaining open separator orders stay with Vireon after price protection is granted. | Further orders move to Tallgrass on lead time. | Price protection is granted and orders still move to Tallgrass. | The price-protection decision by 2026-12-31 and the first renewal decisions after it. |
+| Is the effective US duty on EU dosing-pump imports below 5%? | The US trade bulletin (instruments.csv#tariff-rate) | below 10 | 10 to 15 | 15 or more (current 15.1%) | Tariff reaches 10% |
+| Are Brno assembly hours for US orders at or above 400 h per week? | brno_assembly_hours_weekly.csv#since-2026-09 | at or above 400 h per week | below 400 h with backfill hiring under way | below 400 h with no backfill (current 376 h since 2026-11-09) | Brno hours fall below 400 a week |
 
 ## How to strengthen the move
 
-- Add a US retention line to the SEA proposal so price and lead-time losses are funded, not left to the SEA budget.
-- Fund SEA tender-critical items first: the HCMC service point and named references within the distributor/service and marketing lines.
-- Restore Brno to 400 hours and report the weekly actuals to the board, replacing the stale 410 reading.
-- Grant price protection to the two remaining accounts only with a lead-time commitment, since price alone did not hold the first two.
-- Tie the sales director's bonus to a balanced US and SEA scorecard before board approval.
 
 ## Euros, round by round
 
@@ -55,113 +53,119 @@ Gross margin over the next 24 months, net of the spearhead spend and the Harbor 
 |---|---:|---:|---:|
 | No move | 384,560,521 | | |
 | The move itself | 385,420,493 | +0.86M | +0.86M |
-| After round 1 | 379,061,962 | -6.36M | -5.50M |
-| After round 2 | 374,675,009 | -4.39M | -9.89M |
-| After round 3 | 371,030,010 | -3.64M | -13.53M |
+| After round 1 | 378,081,233 | -7.34M | -6.48M |
+| After round 2 | 377,653,956 | -0.43M | -6.91M |
+| After round 3 | 378,110,302 | +0.46M | -6.45M |
 
 **Waterfall** (round 0 = the move's own budget):
 
 | Round | Who | Lever | EUR |
 |---:|---|---|---:|
 | 0 | vireon_move | `sea_spend_eur_m` | +859,972 |
-| 1 | harbor_ridge | `hr_effort_index` | +857,180 |
-| 1 | us_competitor | `us_win_rate_pct` | -878,579 |
-| 1 | us_competitor | `us_volume_change_pct` | -172,544 |
-| 1 | sea_competitor | `sea_volume_change_pct` | -415,793 |
-| 1 | us_customers | `us_volume_change_pct` | -1,944,334 |
-| 1 | us_customers | `us_service_renewal_rate_pct` | -396,787 |
-| 1 | us_customers | `us_win_rate_pct` | -1,484,646 |
-| 1 | sea_customers | `sea_volume_change_pct` | -554,391 |
-| 1 | sales_org | `sales_effort_sea_index` | -1,370,956 |
-| 1 | operations | `brno_us_hours_week` | +2,319 |
-| 1 | vireon | `us_price_protection_accounts` | +0 |
-| 2 | harbor_ridge | `hr_effort_index` | +782,288 |
-| 2 | harbor_ridge | `us_volume_change_pct` | +196,845 |
-| 2 | us_competitor | `us_win_rate_pct` | -1,936,308 |
-| 2 | us_competitor | `us_volume_change_pct` | -356,485 |
-| 2 | us_competitor | `us_service_renewal_rate_pct` | -66,419 |
-| 2 | sea_competitor | `sea_volume_change_pct` | -384,316 |
-| 2 | us_customers | `us_volume_change_pct` | -534,728 |
-| 2 | us_customers | `us_service_renewal_rate_pct` | -132,837 |
-| 2 | sea_customers | `sea_volume_change_pct` | -512,421 |
-| 2 | sales_org | `sales_effort_sea_index` | -1,091,287 |
+| 1 | harbor_ridge | `hr_effort_index` | -1,930,344 |
+| 1 | us_competitor | `us_win_rate_pct` | -1,429,643 |
+| 1 | us_customers | `us_volume_change_pct` | -1,605,093 |
+| 1 | us_customers | `us_service_renewal_rate_pct` | -431,290 |
+| 1 | sales_org | `sales_effort_sea_index` | -1,028,996 |
+| 1 | operations | `brno_us_hours_week` | +4,794 |
+| 1 | vireon | `sea_spend_eur_m` | +379,822 |
+| 1 | vireon | `us_spend_eur_m` | -1,298,511 |
+| 2 | us_competitor | `us_win_rate_pct` | -844,227 |
+| 2 | sea_competitor | `sea_volume_change_pct` | -339,756 |
+| 2 | sea_customers | `sea_volume_change_pct` | -509,634 |
+| 2 | sales_org | `us_win_rate_pct` | +1,266,340 |
 | 2 | operations | `brno_us_hours_week` | +0 |
 | 2 | vireon | `us_price_protection_accounts` | +0 |
-| 2 | vireon | `sea_spend_eur_m` | +705,621 |
-| 2 | vireon | `us_spend_eur_m` | -1,056,907 |
-| 3 | us_competitor | `us_win_rate_pct` | -1,248,461 |
-| 3 | us_competitor | `us_volume_change_pct` | -411,773 |
-| 3 | sea_competitor | `sea_volume_change_pct` | -220,120 |
-| 3 | us_customers | `us_volume_change_pct` | -686,289 |
-| 3 | us_customers | `us_service_renewal_rate_pct` | -147,501 |
-| 3 | sea_customers | `sea_volume_change_pct` | -440,240 |
-| 3 | sales_org | `sales_effort_sea_index` | -699,589 |
+| 3 | us_competitor | `us_win_rate_pct` | +0 |
+| 3 | sea_competitor | `sea_volume_change_pct` | -150,272 |
+| 3 | us_customers | `us_volume_change_pct` | +907,163 |
+| 3 | sea_customers | `sea_volume_change_pct` | -300,545 |
 | 3 | operations | `brno_us_hours_week` | +0 |
-| 3 | vireon | `us_price_protection_accounts` | +0 |
-| 3 | vireon | `sea_spend_eur_m` | +208,974 |
-| | **Total** | | **-13,530,511** |
+| | **Total** | | **-6,450,219** |
 
-By actor: us_customers -5.33M; us_competitor -5.07M; sales_org -3.16M; sea_customers -1.51M; sea_competitor -1.02M; vireon -0.14M; operations +0.00M; vireon_move +0.86M; harbor_ridge +1.84M
+By actor: us_competitor -2.27M; harbor_ridge -1.93M; us_customers -1.13M; vireon -0.92M; sea_customers -0.81M; sea_competitor -0.49M; operations +0.00M; sales_org +0.24M; vireon_move +0.86M
 
-Lever effects: 42 valid, 0 invalid (100.0% valid); control tried 0 effect(s) no actor named or larger than named (rejected or capped).
+Lever effects: 29 valid, 0 invalid (100.0% valid); control tried 2 effect(s) no actor named or larger than named (rejected or capped).
+
+Guards: 0 win-rate/volume double count(s) dropped; 0 effect(s) on a market the move does not touch capped (no fact of the move and no dated event cited); levers held at a data bound at the end: none.
+
+Still earning in month 23 (monthly gross margin when the 24-month sum stops): Nordics EUR 5,891,207; Rest of Europe EUR 8,504,385; United States EUR 1,506,576; Southeast Asia EUR 1,231,575.
+
+### Against holding the budget (`eng-hold-s1`, same seed 1)
+
+The hold play faces the same tariff and competitors with the EUR 6M unspent, so reactions the move did not cause cancel out. This is the number to compare moves by.
+
+| | move - hold (EUR) |
+|---|---:|
+| after round 1 | -2,745,349 |
+| after round 2 | -1,626,520 |
+| after round 3 | +230,020 |
+| by market: Nordics | +0 |
+| by market: Rest of Europe | +0 |
+| by market: United States | -346,329 |
+| by market: Southeast Asia | +576,348 |
+| month-23 run-rate (per month) | +454,004 |
+
+Spearhead revenue per euro (`SEA_REV_PER_EUR` = `US_REV_PER_EUR`, no data row) swept: 1: -2.85M; 2: -1.31M; 3: +0.23M; 4: +1.77M; 5: +3.31M. The sign flips inside 1..5: the conclusion rests on that assumption.
 
 Assumptions in the world model (not in the case data; swept in the evidence): `SEA_REV_PER_EUR` = 3, `US_REV_PER_EUR` = 3, `RAMP_MONTHS` = 9, `SPEND_MONTHS` = 12, `HR_EFFORT_ELASTICITY` = 1, `WIP_FINAL_ASSEMBLY` = 0.9, `WIP_IN_ASSEMBLY` = 0.5, `SEA_ELASTICITY_TRANSFER` = 1.
 
 ## The play, round by round
 
 ### Round 1
-- **Harbor Ridge (US distributor)**: Harbor Ridge (US distributor) will, by 2026-12-31, formally ask Vireon to grant price protection to the four accounts that requested it (Juniper Reach Poultry Processing, Brindlemoor Regional Water Utility, Juniper Reach Wastewater Commission, Rushholt Produce Packers). In Dec–Feb, we will raise US separator selling effort to about 110 and focus it on those accounts and open pipeline. We will also state in writing that the SEA proposal reduces US investment. (`harbor_ridge_monthly.csv#last6`, `company_profile.csv#Harbor Ridge commercial model`, `events_log.csv#2026-10-22-26`, `spearhead_market_comparison.csv#Lost deals with price as the reason`)
-- **Tallgrass Pump Works and other US local makers**: Tallgrass keeps US list prices flat, holds 8-week lead times from the second plant, and targets US pumps and separators where Vireon carries the 12% pump surcharge. Sales focuses on Harbor Ridge pipeline accounts and renewals, while Vireon shifts budget to Southeast Asia. (`events_log.csv#2026-05-14-13`, `us_pipeline_deals.csv#summary`, `spearhead_market_comparison.csv#Price position against local competitors`, `decisions.csv#spearhead-southeast-asia`, `assumptions.csv#us-tariffs-stay-high`)
-- **Regional pump makers in Southeast Asia**: Dec 2026 to Feb 2027: the Singapore, Jakarta and HCMC sales leads lock in multi-year distributor and utility-account renewals and open a Ho Chi Minh City service point. Our list price stays at par, with no cut. (`events_log.csv#2026-02-01-11`, `spearhead_market_comparison.csv#Price position against local competitors`, `spearhead_market_comparison.csv#Existing presence`, `company_profile.csv#Southeast Asia`)
-- **Vireon's US customers (water utilities, food processors)**: As US buyers, we hold separator orders and service renewals until Vireon grants price protection on our open separator orders. In December 2026 we ask Harbor Ridge in writing for price protection; through February 2027 we place no new separator orders and do not renew lapsed service contracts without a discount. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `decisions.csv#spearhead-southeast-asia`)
-- **Water utilities and food processors in Southeast Asia**: Procurement keeps Vireon on the shortlist but runs a competitive tender in Jakarta and Ho Chi Minh City. We set a local service-response requirement and a reference-site requirement, and hold PO decisions until Q1 2027 unless Vireon shows a local service centre and named regional references. (`events_log.csv#2026-02-01-11`, `spearhead_market_comparison.csv#Existing presence`, `decisions.csv#spearhead-southeast-asia`)
-- **Trade policy and regulators (US, EU, ASEAN)**: No change. Hold US duty on EU process equipment and pumps at 15% for the next three months (Dec 2026 to Feb 2027). Keep Singapore and Vietnam EU-made pumps and separators at 0% under the trade agreements. (`decisions.csv#spearhead-southeast-asia`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `events_log.csv#2026-11-15-33`)
-- **Vireon's sales organisation (sales director and regional teams)**: Sales org shifts about 20% of selling time from Southeast Asia accounts to US pipeline pursuit through Harbor Ridge from January 2027. We pause new SEA hires until the spearhead decision is confirmed. (`incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`, `incentive_plan_2027.csv#Southeast Asia new hires`, `decisions.csv#spearhead-southeast-asia`)
-- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations restores Brno US assembly hours to at least 400 a week by backfilling the two departed separator fitters and approving overtime, starting December 2026. We also send the sales director a written tripwire breach notice and ask the board to hold the SEA budget until US capacity and duty are reviewed. (`decisions.csv#brno-assembly`, `brno_assembly_hours_weekly.csv#since-2026-09`, `events_log.csv#2026-09-25-21`, `headcount_monthly.csv#Brno`, `headcount_monthly.csv#US field service (remote)`, `decisions.csv#spearhead-southeast-asia`)
+- **Harbor Ridge (US distributor)**: Harbor Ridge keeps full effort only on the four accounts asking for price protection and cuts generic US selling effort to 90 for the next three months. We formally demand price protection for those four accounts and a rebate or commission guarantee on US volume before the 2027 plan is locked. (`harbor_ridge_monthly.csv#last6`, `company_profile.csv#Harbor Ridge commercial model`, `incentive_plan_2027.csv#Distributor rebate`, `events_log.csv#2026-10-22-26`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `decisions.csv#spearhead-southeast-asia`)
+- **Tallgrass Pump Works and other US local makers**: Tallgrass holds its US list prices and does not match any Vireon surcharge cut. Over the next three months, our US sales team targets Vireon-quoted accounts where the 12% pump surcharge applies, leading with our 8-week lead time and no tariff add-on. Brno-style capacity is not moved; we sell into the open US pipeline. (`spearhead_market_comparison.csv#Price position against local competitors`, `us_pipeline_deals.csv#summary`, `events_log.csv#2026-05-14-13`, `decisions.csv#spearhead-southeast-asia`)
+- **Regional pump makers in Southeast Asia**: Hold SEA list prices at par and lock in Singapore, Jakarta and Ho Chi Minh City distributor and service renewals by end-Feb 2027. Sales leads prioritise the water-treatment and food-processing accounts Vireon would target first. (`events_log.csv#2026-11-16-34`, `decisions.csv#spearhead-southeast-asia`, `spearhead_market_comparison.csv#Existing presence`, `company_profile.csv#Southeast Asia`, `spearhead_market_comparison.csv#Price position against local competitors`, `incentive_plan_2027.csv#Southeast Asia quotas`)
+- **Vireon's US customers (water utilities, food processors)**: Over Dec 2026 to Feb 2027, our US purchasing team holds new separator call-offs and renewals on open orders until Vireon grants price protection. We renew service contracts only with discounts and will not renew at list. We ask Harbor Ridge to pass on our request to the four accounts already asking. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `decisions.csv#spearhead-southeast-asia`)
+- **Water utilities and food processors in Southeast Asia**: Over the next three months I shortlist Vireon for SEA pilot evaluations but place no new volume. I will ask for named local reference sites and a committed Singapore or Ho Chi Minh City service response time before any award. (`decisions.csv#spearhead-southeast-asia`, `events_log.csv#2026-02-01-11`, `spearhead_budget.csv#Application engineering for local water utilities`, `company_profile.csv#Southeast Asia`)
+- **Trade policy and regulators (US, EU, ASEAN)**: No new trade measure in the next three months. Keep the US duty on EU process equipment and pumps at 15%, leave SEA rules at 0% under the agreements, and publish no change while the tariff bulletin is monitored. (`decisions.csv#spearhead-southeast-asia`, `events_log.csv#2026-11-15-33`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `instruments.csv#tariff-rate`)
+- **Vireon's sales organisation (sales director and regional teams)**: Sales org shifts field effort from Southeast Asia toward North American deals, starting December 2026. Singapore, Jakarta and Ho Chi Minh City keep serving existing accounts, but new SEA pursuit time drops and the sales director's US-focused pipeline review replaces the SEA quota push. (`incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`, `decisions.csv#spearhead-southeast-asia`, `events_log.csv#2026-11-16-34`)
+- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations restores Brno US-separator assembly to at least 400 h/week by 2026-12-31, using reallocated and overtime fitter hours while the two November leavers are backfilled. Aino Niemi and Oskari Laine own this. Brno's US assembly stays in Brno. (`brno_assembly_hours_weekly.csv#since-2026-09`, `decisions.csv#brno-assembly`, `headcount_monthly.csv#Brno`, `events_log.csv#2026-09-25-21`, `instrument_readings.csv#brno-assembly-hours-4`)
 
-*World update:* Vireon's SEA-first move cuts SEA selling time 20% from January, while US buyers hold orders and renewals and Tallgrass exploits the 12% surcharge. Brno US hours (376, 10 fitters) already breach the 400-hour tripwire. Assumption: no US price-protection decision yet; ledger margin gap 5% vs 15% duty is EUR 620,000 on the 11 open separator orders.
-- Chain sales_org -> sea_customers -> sea_competitor: Sales org moves selling time out of SEA and pauses hires; buyers then run tenders needing local service, while the HCMC rival locks in renewals. SEA volume falls from two sides.
-- Chain us_customers -> harbor_ridge -> operations: US buyers hold separator orders pending price protection, Harbor Ridge escalates requests, and Brno's weakened assembly capacity makes delivery promises harder to keep when orders release.
-- Chain us_competitor -> us_customers -> harbor_ridge: Tallgrass's 8-week lead time and flat list price win contested deals, adding loss pressure that reinforces buyers' hold and pushes Harbor Ridge toward price protection.
+*World update:* US duty stays at 15.1%, far above the 5% tripwire. Harbor Ridge cuts US effort and four accounts hold orders for price protection. Brno US assembly is 376 h with 10 fitters, below 400 since 2026-11-09. US margin is 18% at 15% duty versus 31% at 5%. Assumption: lever sizes are low confidence.
+- Chain harbor_ridge -> us_customers -> us_competitor: Harbor Ridge cuts generic US effort and demands price protection. Customers hold call-offs and renewals. Tallgrass presses on price and lead time into the gap.
+- Chain sea_competitor -> sea_customers -> sales_org: Rival locks SEA renewals and holds par pricing. SEA customers only shortlist Vireon. Sales org shifts effort to North America, so SEA pursuit falls before the EUR 6M lands.
+- Chain trade_policy -> us_competitor -> harbor_ridge: No duty change keeps the 15% surcharge gap alive. Tallgrass exploits it, and Harbor Ridge's pipeline keeps losing on price (40-45% of lost deals).
+- Chain us_customers -> operations: Call-off holds reduce US volume while operations plans overtime to lift Brno to 400 h. The overtime may be spent on orders that are on hold.
 
-*Surprise for next round:* Brindlemoor Regional Water Utility, one of the four price-protection accounts, awards its open separator order to Tallgrass, citing 8-week lead time. (plausible because: Tallgrass wins 52 deals and offers 8-week lead times; Brindlemoor asked for price protection, and US buyers are already holding orders.)
+*Surprise for next round:* Harbor Ridge's price-protection and rebate-guarantee demand is accepted into the 2027 plan, with the 3% rebate charged to the spearhead budget. (plausible because: The incentive plan already pays a 3% rebate on US growth from the international growth budget, and Harbor Ridge has formally demanded a rebate guarantee.)
 
-*Vireon responds:* Defend US first: keep the SEA budget at EUR 6M, grant price protection to the four requesting accounts, and restore Brno hours to 400 a week or more.. Change course if: If the US effective duty falls below 5% or Brno stays under 400 hours for another month, move SEA budget to the US or re-open the SEA plan.
+*Vireon responds:* Split the budget: EUR 4M SEA, EUR 2M US, reviewed at month 3.. Change course if: Effective US duty falls below 5%, the proposal's tripwire, so move remaining SEA budget to the US; or Brno holds at least 400 h for two weeks.
 
 ### Round 2
-- **Harbor Ridge (US distributor)**: Harbor Ridge raises Vireon US separator selling effort from 105 to about 110 from December 2026, aimed at the three remaining price-protection accounts and open pipeline. We formally request price protection for those accounts by 2026-12-31 and tell Vireon in writing that the SEA proposal lowers US investment. (`incentive_plan_2027.csv#Distributor rebate`, `harbor_ridge_monthly.csv#last6`, `company_profile.csv#Harbor Ridge commercial model`, `events_log.csv#2026-10-22-26`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `decisions.csv#spearhead-southeast-asia`)
-- **Tallgrass Pump Works and other US local makers**: Tallgrass holds US list prices flat and keeps 8-week lead times from its second plant. From Dec 2026 to Feb 2027, sales targets Harbor Ridge pipeline accounts and renewals, pursuing US pumps and separators where Vireon carries its 12% pump surcharge. (`events_log.csv#2026-05-14-13`, `events_log.csv#2025-07-01-5`, `events_log.csv#2026-03-01-12`, `us_pipeline_deals.csv#summary`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `spearhead_market_comparison.csv#Price position against local competitors`)
-- **Regional pump makers in Southeast Asia**: Keep list price at par and lock multi-year distributor and utility renewals in Jakarta and HCMC before Vireon's tenders close. Open the HCMC service point now and offer named regional references to tender panels, starting Dec 2026 to Feb 2027. (`spearhead_market_comparison.csv#Price position against local competitors`, `spearhead_market_comparison.csv#Existing presence`, `company_profile.csv#Southeast Asia`, `events_log.csv#2026-02-01-11`, `events_log.csv#2025-11-12-10`)
-- **Vireon's US customers (water utilities, food processors)**: Dec 2026: our purchasing sends Harbor Ridge a written price-protection request for our open separator orders. Through Feb 2027 we place no new separator orders, and lapsed service contracts stay lapsed unless a discount is granted. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`)
-- **Water utilities and food processors in Southeast Asia**: Procurement keeps Vireon shortlisted but runs competitive tenders in Jakarta and Ho Chi Minh City. We hold PO decisions to Q1 2027 unless Vireon shows a local service centre and named regional references. We set a local service-response requirement in the tender documents. (`events_log.csv#2026-02-01-11`, `assumptions.csv#sea-demand`, `company_profile.csv#Southeast Asia`, `spearhead_market_comparison.csv#Market growth for dosing pumps`)
-- **Trade policy and regulators (US, EU, ASEAN)**: Regulators hold US duty on EU process equipment and pumps at 15% from Dec 2026 to Feb 2027, with no relief announced. Singapore and Vietnam keep 0% on EU-made pumps and separators under the trade agreements. (`events_log.csv#2026-11-15-33`, `decisions.csv#spearhead-southeast-asia`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `spearhead_market_comparison.csv#Tariff on pumps shipped from Europe`)
-- **Vireon's sales organisation (sales director and regional teams)**: From January 2027, the sales org moves about 20% of selling time from Southeast Asia accounts to US pipeline pursuit through Harbor Ridge. Regional leads pause SEA hires and push North America bookings. SEA renewals and tender responses keep only minimum coverage. (`incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`, `incentive_plan_2027.csv#Southeast Asia new hires`, `decisions.csv#spearhead-southeast-asia`)
-- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations (Aino Niemi, Brno plant) backfills the two departed separator fitters and approves overtime from December 2026 to restore Brno US assembly to at least 400 hours a week. Operations also sends the sales director a written tripwire breach notice and asks the board to hold the SEA budget until US capacity and duty are reviewed. (`decisions.csv#brno-assembly`, `brno_assembly_hours_weekly.csv#since-2026-09`, `headcount_monthly.csv#Brno`, `instrument_readings.csv#brno-assembly-hours-4`, `events_log.csv#2026-09-25-21`, `meetings.csv#brno-capacity`)
+- **Harbor Ridge (US distributor)**: Harbor Ridge restores part of its US selling effort from month 3, moving from 90 to 95, and concentrates it on the four price-protection accounts and Vireon-quoted pipeline where the 3% growth rebate can be earned. (`incentive_plan_2027.csv#Distributor rebate`, `harbor_ridge_monthly.csv#last6`, `events_log.csv#2026-10-22-26`, `company_profile.csv#Harbor Ridge commercial model`)
+- **Tallgrass Pump Works and other US local makers**: Tallgrass Pump Works holds US list prices and keeps the 12% pump-surcharge gap. Over months 0-3 our US sales team targets Vireon-quoted accounts where the surcharge applies, leading with our 8-week lead time and no tariff add-on. We do not match any Vireon surcharge cut and do not move Brno-style capacity. (`us_pipeline_deals.csv#summary`, `spearhead_market_comparison.csv#Price position against local competitors`, `events_log.csv#2026-05-14-13`, `assumptions.csv#us-tariffs-stay-high`)
+- **Regional pump makers in Southeast Asia**: Hold our SEA list prices at par and lock Singapore, Jakarta and Ho Chi Minh City distributor and service renewals by end-February 2027. Sales leads prioritise the water-treatment and food-processing accounts Vireon would target first, with named local reference sites and service response times offered before any pilot award. (`spearhead_market_comparison.csv#Price position against local competitors`, `company_profile.csv#Southeast Asia`, `events_log.csv#2026-02-01-11`, `spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City`)
+- **Vireon's US customers (water utilities, food processors)**: US purchasing holds new separator call-offs and renewals on open orders from Dec 2026 to Feb 2027 until Vireon grants price protection. Service contracts renew only with discounts, never at list. We ask Harbor Ridge to pass the request to the four accounts. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `decisions.csv#spearhead-southeast-asia`)
+- **Water utilities and food processors in Southeast Asia**: Over the next three months, our utilities and food-processing buyers shortlist Vireon for pilot evaluations only. We place no new volume, and we require named local reference sites plus a committed Singapore or Ho Chi Minh City service response time before any award. (`company_profile.csv#Southeast Asia`, `events_log.csv#2026-02-01-11`, `incentive_plan_2027.csv#Southeast Asia quotas`, `decisions.csv#spearhead-southeast-asia`)
+- **Trade policy and regulators (US, EU, ASEAN)**: Hold the status quo: no new US trade measure and no change to the 15% duty on EU process equipment and pumps. Keep SEA duty at 0% under the agreements. Monitor the US trade bulletin monthly and publish nothing until the tariff moves. (`decisions.csv#spearhead-southeast-asia`, `events_log.csv#2026-11-15-33`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `spearhead_market_comparison.csv#Tariff on pumps shipped from Europe`)
+- **Vireon's sales organisation (sales director and regional teams)**: Sales org concentrates Dec 2026 to Feb 2027 effort on North American deals: our US teams work the open pipeline on Vireon-quoted accounts where the 12% pump surcharge applies, leading with the 8-week lead time and no tariff add-on. SEA keeps serving existing accounts only, with no new pursuit push. (`incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#Southeast Asia quotas`, `decisions.csv#spearhead-southeast-asia`)
+- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations restores Brno US-separator assembly to at least 400 h/week by 2026-12-31 using reallocated and overtime fitter hours while the two November leavers are backfilled (Aino Niemi and Oskari Laine own it). US assembly stays in Brno; no move to Tampere. (`decisions.csv#brno-assembly`, `brno_assembly_hours_weekly.csv#since-2026-09`, `headcount_monthly.csv#Brno`, `instrument_readings.csv#brno-assembly-hours-4`, `events_log.csv#2026-09-25-21`)
 
-*World update:* Brno US hours are 376 with 10 fitters, breaching the 400-hour tripwire. Brindlemoor awarded its open order to Tallgrass. SEA-first cuts SEA selling time 20% from January while US buyers hold orders and renewals. Assumption: no price-protection decision yet.
-- Chain us_customers -> harbor_ridge -> us_competitor: US buyers hold separator orders pending price protection. Harbor Ridge pushes the request, and Tallgrass wins held accounts on lead time, as Brindlemoor shows.
-- Chain sales_org -> sea_customers -> sea_competitor: The 20% SEA selling-time cut and paused hires leave tender requirements unmet. Buyers hold POs to Q1 2027, and the local maker with an HCMC service centre locks renewals.
-- Chain operations -> us_customers -> harbor_ridge: Brno hours below 400 threaten delivery on 11 open orders. That weakens the price-protection case and raises the chance buyers exit to Tallgrass.
-- Chain sales_org -> harbor_ridge -> us_competitor: The sales director's 60% US bookings bonus and 1.5x US-only accelerator pull effort to US pursuit, amplifying the US-first drift against the SEA spearhead.
+*World update:* US duty stays at 15.1%, far above the 5% tripwire. Brno US assembly is 376 h with 10 fitters, below 400 since 2026-11-09. Harbor Ridge's rebate demand is accepted into the 2027 plan. Four accounts hold for price protection. US margin is 18% at 15% duty versus 31% at 5%.
+- Chain us_customers -> harbor_ridge -> us_competitor: Held US call-offs and discount-linked renewals keep the price-protection issue live. Harbor Ridge partly restores effort only if orders release. Tallgrass meanwhile takes surcharged Vireon quotes, so delay and price loss compound.
+- Chain sales_org -> sea_customers -> sea_competitor: The 1.5x accelerator and 60% US-weighted bonus pull effort off SEA. SEA buyers then withhold volume and the rival locks renewals at par, so the EUR 2.5M SEA sales expansion has weak pipeline to convert.
+- Chain trade_policy -> us_competitor -> sales_org: Unchanged 15% duty keeps the 12% surcharge and 18% margin. Tallgrass targets surcharged quotes and sales org leads with no-tariff lead time in response, so the US fight is won on price and delivery.
+- Chain operations -> us_customers -> harbor_ridge: Brno hours restoration to 400 h supports the delivery promises needed to unlock held US orders and to earn the rebate, but only if the backfill holds.
 
-*Surprise for next round:* Juniper Reach Wastewater Commission, one of the price-protection accounts, awards its open separator order to Tallgrass citing 8-week lead time. (plausible because: Tallgrass already took Brindlemoor on lead time, Harbor Ridge reports four accounts asking for price protection, and Brno hours breach the tripwire.)
+*Surprise for next round:* Brindlemoor Regional Water Utility, one of the four price-protection accounts, signs a surcharged Tallgrass quote on 8-week lead time while Vireon's call-offs are still held. (plausible because: Tallgrass holds list prices and targets surcharged Vireon quotes, price is the top loss reason, and US customers are holding call-offs until price protection is granted.)
 
-*Vireon responds:* Hybrid: price protection for the two remaining accounts, Brno backfill to 400 hours, SEA budget cut EUR 1.5M to tender-critical spend.. Change course if: Revisit the full SEA-first move if the effective US duty falls below 5%, or if Brno sustains 400+ hours for two weeks and US losses stop.
+*Vireon responds:* Keep the 4M SEA / 2M US split and grant price protection to the three remaining accounts from month 6. Restore Brno to 400 h/week by 2026-12-31.. Change course if: Shift spend to the US if the effective US duty falls below 5%. Scale SEA if pilots award with named references and a committed service response time.
 
 ### Round 3
-- **Harbor Ridge (US distributor)**: Harbor Ridge holds US separator selling effort at 110 from December 2026 through February 2027, with no further increase. It makes the three remaining price-protection accounts the priority and presses Vireon in writing for a decision by 2026-12-31. It will not add effort to the open pipeline until Vireon answers. (`company_profile.csv#Harbor Ridge commercial model`, `harbor_ridge_monthly.csv#last6`, `incentive_plan_2027.csv#Distributor rebate`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `events_log.csv#2026-10-22-26`)
-- **Tallgrass Pump Works and other US local makers**: Tallgrass, Dec 2026 to Feb 2027: hold US list prices flat, keep 8-week lead times from the second plant, and have US sales target Harbor Ridge pipeline accounts and renewals where Vireon carries the 12% pump surcharge. Pitch lead time to Vireon's remaining price-protection accounts. No Southeast Asia moves. (`events_log.csv#2026-05-14-13`, `spearhead_market_comparison.csv#Price position against local competitors`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `us_pipeline_deals.csv#summary`)
-- **Regional pump makers in Southeast Asia**: Hold list price at par. Sales leads in Singapore, Jakarta and HCMC lock multi-year distributor and utility renewals before Vireon's tenders close (Dec 2026 to Feb 2027). Open the HCMC service point and offer named regional references to tender panels. (`events_log.csv#2026-02-01-11`, `spearhead_market_comparison.csv#Price position against local competitors`, `company_profile.csv#Southeast Asia`, `spearhead_market_comparison.csv#Existing presence`)
-- **Vireon's US customers (water utilities, food processors)**: Purchasing keeps holding new separator orders through Feb 2027 and renews no lapsed service contract without a discount. We send Harbor Ridge the written price-protection request by 2026-12-31 and renew only after Vireon grants protection and a discount. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `decisions.csv#spearhead-southeast-asia`)
-- **Water utilities and food processors in Southeast Asia**: Keep Vireon shortlisted in the Jakarta and Ho Chi Minh City tenders. Hold all PO decisions to Q1 2027, and award only if Vireon shows a local service centre and named regional references, with a local service-response clause in the tender documents. (`assumptions.csv#sea-demand`, `events_log.csv#2026-02-01-11`, `decisions.csv#spearhead-southeast-asia`, `spearhead_market_comparison.csv#Market growth for dosing pumps`)
-- **Trade policy and regulators (US, EU, ASEAN)**: Trade policy holds US duty on EU process equipment and pumps at 15% from Dec 2026 to Feb 2027, announces no relief, and keeps Singapore and Vietnam EU-made pumps and separators at 0% under the trade agreements. (`decisions.csv#spearhead-southeast-asia`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `spearhead_market_comparison.csv#Tariff on pumps shipped from Europe`, `instruments.csv#tariff-rate`, `events_log.csv#2026-11-15-33`)
-- **Vireon's sales organisation (sales director and regional teams)**: From January 2027 the sales org moves about 20% of selling time from Southeast Asia accounts to US pipeline pursuit through Harbor Ridge. Regional leads pause SEA hires and push North America bookings. SEA renewals and tender responses keep only minimum coverage. (`incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Sales leadership bonus`, `incentive_plan_2027.csv#Southeast Asia quotas`, `incentive_plan_2027.csv#Southeast Asia new hires`, `decisions.csv#spearhead-southeast-asia`)
-- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations (Aino Niemi, Brno) backfills the two departed separator fitters and approves overtime from December 2026, restoring Brno US assembly to at least 400 hours a week. Operations keeps the written tripwire breach notice to the sales director and asks the board to review US capacity and duty before the SEA budget is released. (`decisions.csv#brno-assembly`, `brno_assembly_hours_weekly.csv#since-2026-09`, `headcount_monthly.csv#Brno`, `events_log.csv#2026-09-25-21`, `instrument_readings.csv#brno-assembly-hours-4`)
+- **Harbor Ridge (US distributor)**: Harbor Ridge holds US selling effort at 90 for months 0-2 (Dec 2026 to Feb 2027), then restores it to 95 from month 3. Effort goes to the four price-protection accounts and Vireon-quoted pipeline where the 3% growth rebate can be earned. (`harbor_ridge_monthly.csv#last6`, `incentive_plan_2027.csv#Distributor rebate`, `company_profile.csv#Harbor Ridge commercial model`, `events_log.csv#2026-10-22-26`)
+- **Tallgrass Pump Works and other US local makers**: Tallgrass holds US list prices and keeps the 12% pump-surcharge gap. From month 6, our US sales team targets the Vireon-quoted accounts without price protection, leading with our 8-week lead time and no tariff add-on. We do not match any Vireon surcharge cut and do not move Brno-style capacity. (`events_log.csv#2026-05-14-13`, `events_log.csv#2025-07-01-5`, `us_pipeline_deals.csv#summary`, `spearhead_market_comparison.csv#Lost deals with price as the reason`, `spearhead_market_comparison.csv#Price position against local competitors`, `assumptions.csv#us-tariffs-stay-high`)
+- **Regional pump makers in Southeast Asia**: Hold SEA list prices at par. Lock Singapore, Jakarta and Ho Chi Minh City distributor and service renewals by end-Feb 2027. Lead with water-treatment and food-processing accounts, offering named local reference sites and committed Singapore or HCMC service response times before any pilot award. (`company_profile.csv#Southeast Asia`, `spearhead_market_comparison.csv#Existing presence`, `spearhead_market_comparison.csv#Price position against local competitors`, `events_log.csv#2026-02-01-11`, `events_log.csv#2025-11-12-10`, `incentive_plan_2027.csv#Southeast Asia quotas`)
+- **Vireon's US customers (water utilities, food processors)**: Purchasing keeps the Dec 2026 to Feb 2027 hold on new separator call-offs and renewals for the three accounts still awaiting protection. From month 6, if Vireon grants that protection, we release call-offs for those three and keep renewals discount-only. (`events_log.csv#2026-10-22-26`, `us_service_contract_renewals.csv#SC-US-001-2026-Q4`, `us_service_contract_renewals.csv#SC-US-066-2026-Q3`, `us_service_contract_renewals.csv#SC-US-067-2026-Q3`, `decisions.csv#spearhead-southeast-asia`)
+- **Water utilities and food processors in Southeast Asia**: Singapore and HCMC utilities and food processors keep shortlisting Vireon for pilots only, place no new SEA volume from month 6, and award to regional pump makers that offer named local references and committed service times. (`events_log.csv#2026-02-01-11`, `incentive_plan_2027.csv#Southeast Asia quotas`, `decisions.csv#spearhead-southeast-asia`, `assumptions.csv#sea-demand`)
+- **Trade policy and regulators (US, EU, ASEAN)**: Hold the status quo for months 0-3: no new US trade measure, 15% duty on EU process equipment and pumps unchanged, SEA duty kept at 0% under the agreements. Monitor the US trade bulletin monthly and publish nothing until the tariff moves. (`decisions.csv#spearhead-southeast-asia`, `tariff_schedule.csv#Singapore-6`, `tariff_schedule.csv#Vietnam-7`, `events_log.csv#2026-11-15-33`)
+- **Vireon's sales organisation (sales director and regional teams)**: Sales org keeps the Dec 2026 to Feb 2027 shift: US teams work the open Vireon-quoted pipeline where the 12% pump surcharge applies, leading with the 8-week lead time and no tariff add-on. SEA keeps existing accounts only, with no new pursuit push. Existing effort levers are unchanged. (`incentive_plan_2027.csv#New-market accelerator`, `incentive_plan_2027.csv#Southeast Asia quotas`, `incentive_plan_2027.csv#Sales leadership bonus`, `events_log.csv#2026-11-16-34`, `decisions.csv#spearhead-southeast-asia`)
+- **Vireon operations (Tampere engineering, Brno assembly, service)**: Operations (Aino Niemi, Oskari Laine) restores Brno US-separator assembly to at least 400 h/week by 2026-12-31 using reallocated and overtime fitter hours while the two November leavers are backfilled. US assembly stays in Brno; no move to Tampere. Tripwire breach is logged and reported. (`decisions.csv#brno-assembly`, `brno_assembly_hours_weekly.csv#since-2026-09`, `headcount_monthly.csv#Brno`, `events_log.csv#2026-09-25-21`, `instrument_readings.csv#brno-assembly-hours-4`)
 
-*World update:* Final round. Vireon's SEA-first move cuts SEA selling time 20% from January. Brno US hours are 376 against the 400 tripwire, and Brindlemoor and Juniper Reach Wastewater have gone to Tallgrass. Four price-protection requests are open. Ledger gap on 11 separator orders: EUR 620,000 between 5% and 15% duty.
-- Chain sales_org -> sea_customers -> sea_competitor: The 20% selling-time shift and paused SEA hires leave tenders under-covered. SEA buyers hold POs to Q1 2027 pending local service and references, and the regional rival locks renewals and opens HCMC references.
-- Chain trade_policy -> us_competitor -> harbor_ridge -> us_customers: The 15% duty holds, so Vireon's 12% surcharge persists. Tallgrass uses 8-week lead times to win accounts. Harbor Ridge refuses extra effort without a price answer, and US buyers hold orders and renewals.
-- Chain operations -> us_customers -> us_competitor: Brno hours below 400 lengthen US lead time, which is Tallgrass's win basis. Backfill and overtime are the only lever on lead time, and they depend on onboarding fitters.
-- Chain sales_org -> harbor_ridge -> us_competitor: Incentives (1.5x NA accelerator, 60% sales-director bonus on US via Harbor Ridge) push effort to the US, but Harbor Ridge holds at 110 without a price answer, so added pursuit feeds Tallgrass.
+*World update:* Final state: US duty 15.1% vs 5% tripwire, US margin 18% vs 31%. Brno 376 h with 10 fitters, below 400 since 2026-11-09. Brindlemoor has signed a surcharged Tallgrass quote. Assumption: all lever sizes are low confidence.
+- Chain us_customers -> us_competitor -> harbor_ridge: Holding Brindlemoor's call-offs pushed it to a surcharged Tallgrass quote. Tallgrass now targets the other surcharged Vireon accounts, and Harbor Ridge effort, tied to those accounts, weakens further.
+- Chain sales_org -> sea_customers -> sea_competitor: Sales org removes SEA pursuit push, with no accelerator. Buyers shortlist for pilots only and award to regional makers offering local references and service times, which Vireon has not committed.
+- Chain harbor_ridge -> sales_org -> us_customers: Sales director's 60% US bonus and the Harbor Ridge channel pull effort toward US deals, while Harbor Ridge effort limits how much can be added. US call-off holds and discount-only renewals then cap the US volume gain.
+- Chain us_customers -> operations: Released call-offs from month 6 need Brno US assembly hours. Brno at 376 h is below the 400 h tripwire, so the release depends on the hours restoration.
 
-*Vireon responds:* Hybrid: grant price protection to the two remaining accounts, restore Brno to 400 hours a week, and cut SEA spend by EUR 1.5M to tender-critical items.. Change course if: Effective US duty on EU dosing-pump imports falls below 5%, or Brno stays under 400 hours for two more weeks, or SEA tenders are lost on local-service/reference criteria.
+*Vireon responds:* Stay the course: keep EUR 4M SEA / 2M US, review at month 3, and fix Brno to 400 h/week by 2026-12-31.. Change course if: Effective US duty falls below 5%, SEA pilots convert to named volume by the month 3 review, or Brno stays below 400 h/week at 2026-12-31 (then escalate to operations).
