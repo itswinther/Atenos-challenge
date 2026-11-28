@@ -73,6 +73,7 @@ step "held-out v4 (freeze 6) replays"      "$PY" -I eval/heldout.py --replay
 step "rule model rebuilds every typed play exactly" "$PY" -I tests/rule_check.py --rules runs/pol-rules-n8d/rules.json
 step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
 step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
+step "web demo server selftest (stub API, no network)" "$PY" -I web/selftest.py
 
 if [ "$steps" -eq 0 ]; then
   echo "FAIL  no checks configured yet: add at least one step line to verify.sh"

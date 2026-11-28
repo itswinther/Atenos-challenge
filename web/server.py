@@ -1,0 +1,342 @@
+"""Counterplay live demo server (stdlib only). Judges play a move round by round in the browser.
+
+Routes: GET / (page), GET /health, POST /chat (Maritime contract), POST /api/game, POST /api/game/<id>/round,
+GET /api/game/<id>, GET /api/config.
+Env: PORT (8080), OPENROUTER_API_KEY (used by sim/llm.py only, never logged), COUNTERPLAY_DEMO_CAP_USD (2.00),
+COUNTERPLAY_OFFLINE=1 (replay only), COUNTERPLAY_FAKE=1 (stub API, self-test), WEB_MAX_CONCURRENT (2),
+WEB_GAMES_PER_IP_HOUR (3), DATA_DIR (/data; finished games are written there if it is writable).
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sys
+import threading
+import time
+import unicodedata
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+sys.path.insert(0, str(HERE))
+import game_api  # noqa: E402
+
+API, API_KIND = game_api.load()
+MOVES = game_api.moves()
+MOVE_IDS = {m["id"] for m in MOVES}
+TOTAL_ROUNDS = 3
+MAX_TEXT = 300
+MAX_CONCURRENT = int(os.environ.get("WEB_MAX_CONCURRENT", "2"))
+PER_IP_HOUR = int(os.environ.get("WEB_GAMES_PER_IP_HOUR", "3"))
+CAP_USD = float(os.environ.get("COUNTERPLAY_DEMO_CAP_USD", "2.00"))
+RESERVE_USD = 0.05  # assumed spend of one running round, held back against the cap
+SPEND_FILE = ROOT / "runs" / "spend.jsonl"
+DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
+# The recorded game the page replays when live play is off: move, seed, the picks the recording was made with.
+REPLAY = {"move": os.environ.get("REPLAY_MOVE", "split"), "seed": int(os.environ.get("REPLAY_SEED", "1")),
+          "picks": [int(x) for x in os.environ.get("REPLAY_PICKS", "2,1,1").split(",")]}
+MAX_GAMES_KEPT = 300
+
+
+class SpendMeter:
+    """Spend made by this process: new lines that sim/llm.py appends to runs/spend.jsonl after the server started."""
+
+    def __init__(self, path: Path):
+        self.path, self.lock, self.total = path, threading.Lock(), 0.0
+        self.offset = path.stat().st_size if path.exists() else 0
+
+    def read(self) -> float:
+        with self.lock:
+            if not self.path.exists():
+                return self.total
+            with open(self.path, "rb") as f:
+                f.seek(self.offset)
+                chunk = f.read()
+            end = chunk.rfind(b"\n")
+            if end < 0:
+                return self.total
+            for line in chunk[:end + 1].splitlines():
+                try:
+                    self.total += float(json.loads(line).get("cost_usd") or 0.0)
+                except (ValueError, AttributeError):
+                    pass
+            self.offset += end + 1
+            return self.total
+
+
+METER = SpendMeter(SPEND_FILE)
+LOCK = threading.Lock()
+SCHED = threading.Condition(LOCK)
+GAMES: dict[str, dict] = {}
+IP_LOG: dict[str, list[float]] = {}
+QUEUE: list[str] = []      # game ids waiting for a model-call slot, FIFO
+RUNNING: set[str] = set()
+
+
+def offline() -> bool:
+    return os.environ.get("COUNTERPLAY_OFFLINE") == "1"
+
+
+def live_enabled() -> bool:
+    if offline():
+        return False
+    if METER.read() + RESERVE_USD * len(RUNNING) >= CAP_USD:
+        os.environ["COUNTERPLAY_OFFLINE"] = "1"  # from now on sim/llm.py can only replay its cache
+        return False
+    return True
+
+
+def clean_text(s) -> str:
+    s = "".join(ch if unicodedata.category(ch)[0] != "C" else " " for ch in str(s or ""))
+    return re.sub(r"\s+", " ", s).strip()[:MAX_TEXT]
+
+
+def client_ip(h: BaseHTTPRequestHandler) -> str:
+    xff = h.headers.get("X-Forwarded-For", "")
+    return (xff.split(",")[0].strip() if xff else h.client_address[0]) or "?"
+
+
+def norm_round(r: dict) -> dict:
+    """Map the API's round dict to what the page shows; tolerant to a few key names."""
+    reacts = []
+    for x in r.get("reactions", []) or []:
+        cites = x.get("cites") or x.get("citations") or []
+        if isinstance(cites, str):
+            cites = [cites]
+        reacts.append({"actor_id": str(x.get("actor_id", "")), "actor_name": str(x.get("actor_name") or x.get("actor_id", "")),
+                       "side": str(x.get("side", "")), "reaction": str(x.get("reaction", "")),
+                       "cites": [str(c) for c in cites][:6]})
+    opts = [{"response": str(o.get("response", "")), "pros": str(o.get("pros", "")), "cons": str(o.get("cons", ""))}
+            for o in (r.get("options_full") or [])]
+    eur = r.get("euros_vs_hold_eur")
+    return {"round": r.get("round"), "reactions": reacts, "world_update": str(r.get("world_update", "")),
+            "surprise": str(r.get("surprise", "")), "euro_vs_hold": None if eur is None else float(eur), "options": opts}
+
+
+def norm_outcome(o: dict) -> dict:
+    wf = [{"round": w.get("round"), "actor_id": str(w.get("actor_id", "")), "lever": str(w.get("lever", "")),
+           "eur": float(w.get("eur") or 0)} for w in (o.get("waterfall") or [])]
+    vh = o.get("move_minus_hold_eur")
+    tot = o.get("total_vs_no_move_eur")
+    finds = (o.get("debrief") or {}).get("findings") or []
+    return {"waterfall": wf, "total_eur": sum(w["eur"] for w in wf) if wf or tot is None else float(tot),
+            "total_vs_no_move_eur": None if tot is None else float(tot),
+            "vs_hold_eur": None if vh is None else float(vh),
+            "per_round": [float(x) for x in (o.get("per_round_vs_hold_eur") or [])],
+            "findings": [{"finding": str(f.get("finding", "")), "kind": str(f.get("kind", "")),
+                          "euro_impact": str(f.get("euro_impact", ""))} for f in finds[:6]]}
+
+
+def public(g: dict) -> dict:
+    with LOCK:
+        pos = QUEUE.index(g["id"]) + 1 if g["id"] in QUEUE else 0
+        last = g["rounds"][-1] if g["rounds"] else None
+        awaiting = bool(last) and g["status"] == "idle" and not g["finished"]
+        return {"id": g["id"], "move": g["move"], "seed": g["seed"], "mode": g["mode"], "status": g["status"],
+                "rounds": g["rounds"], "rounds_done": len(g["rounds"]), "total_rounds": TOTAL_ROUNDS,
+                "options": last["options"] if awaiting else [], "responses": g["responses"],
+                "queue_position": pos, "elapsed_s": round(time.time() - g["busy_since"], 1) if g["busy_since"] else 0,
+                "actors": g["actors"], "outcome": g["outcome"], "error": g["error"], "finished": g["finished"],
+                "replay_picks": REPLAY["picks"] if g["mode"] == "replay" else None}
+
+
+def persist(g: dict) -> None:
+    try:
+        if DATA_DIR.is_dir() and os.access(DATA_DIR, os.W_OK):
+            (DATA_DIR / f"game-{g['id']}.json").write_text(json.dumps(public(g)), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def actor_list() -> list[dict]:
+    try:
+        if os.environ.get("COUNTERPLAY_FAKE") == "1":
+            raise ImportError
+        from sim.actors import ACTORS
+        return [{"id": a["id"], "name": a["name"]} for a in ACTORS]
+    except Exception:  # noqa: BLE001
+        import fake_live
+        return [{"id": k, "name": v} for k, v in fake_live.ACTOR_NAMES.items()]
+
+
+def run_round(gid: str, pick, text) -> None:
+    g = GAMES[gid]
+    with SCHED:
+        QUEUE.append(gid)
+        g["status"], g["busy_since"] = "queued", time.time()
+        while QUEUE[0] != gid or len(RUNNING) >= MAX_CONCURRENT:
+            SCHED.wait(1.0)
+        QUEUE.remove(gid)
+        RUNNING.add(gid)
+        g["status"], g["busy_since"] = "running", time.time()
+        SCHED.notify_all()
+    try:
+        if g["mode"] == "live" and not live_enabled():
+            raise RuntimeError("The live demo budget is used up. Start the replay instead.")
+        res = API.play_round(g["state"], pick=pick, free_text=text)
+        out = norm_outcome(res.get("outcome") or API.outcome(g["state"])) if res.get("done") else None
+        with LOCK:
+            if out is not None:
+                g["outcome"], g["finished"] = out, True
+            else:
+                g["rounds"].append(norm_round(res))
+    except Exception as e:  # noqa: BLE001
+        msg = str(e)
+        if "offline and not cached" in msg:
+            msg = "That path was not recorded for the replay."
+        with LOCK:
+            g["error"] = re.sub(r"sk-[A-Za-z0-9_-]+", "[key]", msg)[:300]
+            if g["responses"] and len(g["responses"]) >= len(g["rounds"]):
+                g["responses"].pop()  # the response was not played; the visitor may pick again
+    finally:
+        with SCHED:
+            RUNNING.discard(gid)
+            g["status"], g["busy_since"] = "idle", 0
+            SCHED.notify_all()
+        if g["finished"]:
+            persist(g)
+            if isinstance(g["state"], dict) and str(g["state"].get("run_id", "")).startswith("web-"):
+                shutil.rmtree(ROOT / "runs" / g["state"]["run_id"], ignore_errors=True)
+
+
+def create_game(ip: str, body: dict) -> tuple[int, dict]:
+    want_replay = bool(body.get("replay")) or not live_enabled()
+    if want_replay:
+        move, seed, mode = REPLAY["move"], REPLAY["seed"], "replay"
+    else:
+        move = str(body.get("move", ""))
+        if move not in MOVE_IDS:
+            return 400, {"error": "unknown move"}
+        seed, mode = 1, "live"  # only eng-hold-s1 exists as the hold reference for euros vs hold
+        with LOCK:
+            now = time.time()
+            log = [t for t in IP_LOG.get(ip, []) if now - t < 3600]
+            if len(log) >= PER_IP_HOUR:
+                return 429, {"error": f"Limit: {PER_IP_HOUR} live games per hour per visitor. Try the replay.",
+                             "can_replay": True}
+            IP_LOG[ip] = log + [now]
+    try:
+        state = API.new_game(move, seed)
+    except Exception as e:  # noqa: BLE001
+        return 500, {"error": f"could not start: {str(e)[:200]}"}
+    gid = uuid.uuid4().hex[:12]
+    if isinstance(state, dict) and "run_id" in state:
+        state["run_id"] = f"web-{gid}"  # one run directory per game: concurrent games must not share files
+    g = {"id": gid, "move": move, "seed": seed, "mode": mode, "state": state, "status": "idle", "rounds": [],
+         "responses": [], "outcome": None, "error": "", "finished": False, "busy_since": 0, "actors": actor_list()}
+    with LOCK:
+        GAMES[gid] = g
+        while len(GAMES) > MAX_GAMES_KEPT:
+            GAMES.pop(next(iter(GAMES)))
+    return 200, public(g)
+
+
+def start_round(gid: str, body: dict) -> tuple[int, dict]:
+    g = GAMES.get(gid)
+    if not g:
+        return 404, {"error": "no such game"}
+    with LOCK:
+        if g["status"] != "idle":
+            return 409, {"error": "a round is already in progress"}
+        if g["finished"]:
+            return 409, {"error": "the game is over"}
+        n = len(g["rounds"])
+        pick, text = None, None
+        if n > 0:
+            if g["mode"] == "replay":
+                pick = REPLAY["picks"][min(n - 1, len(REPLAY["picks"]) - 1)]
+                g["responses"].append(f"option {pick} (recorded)")
+            else:
+                opts = g["rounds"][-1]["options"]
+                raw = body.get("pick")
+                text = clean_text(body.get("free_text"))
+                if text:
+                    g["responses"].append(text)
+                elif isinstance(raw, int) and not isinstance(raw, bool) and 1 <= raw <= len(opts):
+                    pick = raw
+                    g["responses"].append(opts[raw - 1]["response"])
+                else:
+                    return 400, {"error": "pick an option or write a response"}
+        g["error"] = ""
+        g["status"], g["busy_since"] = "queued", time.time()
+    threading.Thread(target=run_round, args=(gid, pick, text), daemon=True).start()
+    return 202, public(g)
+
+
+def config() -> dict:
+    spent = METER.read()
+    return {"moves": MOVES, "live": live_enabled(), "offline": offline(), "api": API_KIND, "cap_usd": CAP_USD,
+            "spent_usd": round(spent, 4), "max_text": MAX_TEXT, "per_ip_hour": PER_IP_HOUR, "total_rounds": TOTAL_ROUNDS,
+            "replay": REPLAY, "running": len(RUNNING), "queued": len(QUEUE)}
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    server_version = "Counterplay"
+
+    def log_message(self, fmt, *a):  # no query strings, no bodies
+        sys.stderr.write("[web] %s %s\n" % (self.command, self.path.split("?")[0]))
+
+    def send(self, code: int, obj=None, raw: bytes | None = None, ctype="application/json"):
+        data = raw if raw is not None else json.dumps(obj).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text") else ""))
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(data)
+
+    def body(self) -> dict:
+        n = int(self.headers.get("Content-Length") or 0)
+        data = self.rfile.read(n) if 0 < n <= 4096 else b""
+        try:
+            d = json.loads(data or b"{}")
+            return d if isinstance(d, dict) else {}
+        except ValueError:
+            return {}
+
+    def do_GET(self):
+        p = self.path.split("?")[0]
+        if p == "/health":
+            return self.send(200, {"ok": True})
+        if p == "/":
+            return self.send(200, raw=(HERE / "index.html").read_bytes(), ctype="text/html")
+        if p == "/api/config":
+            return self.send(200, config())
+        m = re.fullmatch(r"/api/game/([0-9a-f]{12})", p)
+        if m:
+            g = GAMES.get(m.group(1))
+            return self.send(200, public(g)) if g else self.send(404, {"error": "no such game"})
+        self.send(404, {"error": "not found"})
+
+    def do_POST(self):
+        p = self.path.split("?")[0]
+        b = self.body()
+        if p == "/chat":
+            return self.send(200, {"reply": "Counterplay is a web demo: open this agent's URL in a browser and play a move "
+                                            "round by round. Every reaction cites its data row and every euro is computed "
+                                            "by a deterministic ledger."})
+        if p == "/api/game":
+            code, obj = create_game(client_ip(self), b)
+            return self.send(code, obj)
+        m = re.fullmatch(r"/api/game/([0-9a-f]{12})/round", p)
+        if m:
+            code, obj = start_round(m.group(1), b)
+            return self.send(code, obj)
+        self.send(404, {"error": "not found"})
+
+
+def main() -> None:
+    port = int(os.environ.get("PORT", "8080"))
+    srv = ThreadingHTTPServer(("0.0.0.0", port), H)
+    srv.daemon_threads = True
+    print(f"[web] listening on 0.0.0.0:{port} api={API_KIND} cap=${CAP_USD:.2f} offline={offline()}", file=sys.stderr, flush=True)
+    srv.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
