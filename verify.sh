@@ -63,6 +63,10 @@ step "typed run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/en
 step "silo run replays offline"           env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku --view silo --run-id asym-silo-s1
 step "ensemble selftest"                   "$PY" -I eval/ensemble.py --selftest
 step "compare summary replays offline"    bash -c 'd="$(mktemp -d)"; env COUNTERPLAY_OFFLINE=1 "$0" -I eval/compare.py --n 3 --rounds 3 --out-json "$d/c.json"; r=$?; rm -rf "$d"; exit $r' "$PY"
+step "lane 5 tests (stub + engine levers)" "$PY" -I tests/test_policy.py
+step "policy reproducibility (stub, do nothing=0)" "$PY" -I tests/repro_check.py
+step "reward red-team on world v2.2"       "$PY" -I tests/test_redteam.py --world sim.world
+step "held-out v2 replays"                 "$PY" -I eval/heldout.py --replay
 step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
 step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
 

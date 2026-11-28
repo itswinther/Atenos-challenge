@@ -1,0 +1,56 @@
+q_plan_qlearn: checkpoint states 75, visits per state [10933, 8927, 1196, 859, 844, 651, 643, 543, 535, 486] ...
+q_plan_backward: checkpoint states 67, visits per state [106, 105, 100, 98, 96, 73, 70, 70, 67, 65] ...
+{
+ "run_id": "pol-stub-v1",
+ "world": "tests.stub_world",
+ "world_is_stub": true,
+ "rules_fixture": true,
+ "policy_is_contingent": false,
+ "verdict": {
+  "policy": {
+   "beats_proposal": true,
+   "beats_best_fixed": false,
+   "vs_best_fixed_mean_eur": 0,
+   "vs_best_fixed_ci90_eur": [
+    0,
+    0
+   ]
+  },
+  "q_plan_qlearn": {
+   "beats_proposal": true,
+   "beats_best_fixed": false,
+   "vs_best_fixed_mean_eur": -38432,
+   "vs_best_fixed_ci90_eur": [
+    -47026,
+    -29838
+   ]
+  },
+  "q_plan_backward": {
+   "beats_proposal": true,
+   "beats_best_fixed": false,
+   "vs_best_fixed_mean_eur": -20960,
+   "vs_best_fixed_ci90_eur": [
+    -23304,
+    -18616
+   ]
+  }
+ },
+ "readable": [
+  "Month 0: split, US separator price hold.",
+  "Month 3: to_us budget, keep price, whatever the signals say (fixed plan).",
+  "Month 6: keep budget, keep price, whatever the signals say (fixed plan)."
+ ]
+}
+selection: fixed:best_grid | best fixed: split/hold > to_us/keep > keep/keep
+policy                   E=  77.214M  P10=  68.218M  P90=  96.670M  vs proposal +3.562M [+3.353,+3.772]  vs best_fixed +0.000M [+0.000,+0.000]
+greedy_m0_plus_revisit   E=  74.462M  P10=  66.553M  P90=  96.163M  vs proposal +0.810M [+0.626,+0.994]  vs best_fixed -2.752M [-2.844,-2.661]
+q_plan_qlearn            E=  77.176M  P10=  68.170M  P90=  96.571M  vs proposal +3.524M [+3.314,+3.734]  vs best_fixed -0.038M [-0.047,-0.030]
+q_plan_backward          E=  77.193M  P10=  68.170M  P90=  96.621M  vs proposal +3.541M [+3.331,+3.752]  vs best_fixed -0.021M [-0.023,-0.019]
+best_fixed               E=  77.214M  P10=  68.218M  P90=  96.670M  vs proposal +3.562M [+3.353,+3.772]
+proposal                 E=  73.652M  P10=  68.068M  P90=  83.682M  vs best_fixed -3.562M [-3.772,-3.353]
+proposal_with_revisit    E=  74.852M  P10=  68.068M  P90=  92.658M  vs proposal +1.201M [+1.076,+1.326]  vs best_fixed -2.362M [-2.520,-2.203]
+do_nothing               E=  74.641M  P10=  68.724M  P90=  88.139M  vs proposal +0.989M [+0.889,+1.089]  vs best_fixed -2.573M [-2.695,-2.452]
+us_all_in                E=  77.193M  P10=  68.170M  P90=  96.621M  vs proposal +3.541M [+3.331,+3.752]  vs best_fixed -0.021M [-0.023,-0.019]
+split                    E=  73.415M  P10=  66.553M  P90=  87.718M  vs proposal -0.237M [-0.333,-0.141]  vs best_fixed -3.799M [-3.914,-3.685]
+sea_all_in_surcharge     E=  71.291M  P10=  65.533M  P90=  80.120M  vs proposal -2.360M [-2.429,-2.292]  vs best_fixed -5.923M [-6.167,-5.678]
+sea_all_in_protect       E=  71.810M  P10=  66.121M  P90=  80.655M  vs proposal -1.842M [-1.910,-1.774]  vs best_fixed -5.404M [-5.649,-5.160]
