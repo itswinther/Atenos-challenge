@@ -70,6 +70,7 @@ bash verify.sh                                                    # PASS or FAIL
 .venv/Scripts/python.exe -I sim/ledger.py                         # the world on the case date, every value with its source
 .venv/Scripts/python.exe -I sim/engine.py --move split --typed --seed 2 --run-id cmp-split-s2-typed   # replays a recorded play offline
 .venv/Scripts/python.exe -I sim/live.py --script 1,3,2            # the live seat: a leader picks Vireon's responses
+COUNTERPLAY_OFFLINE=1 .venv/Scripts/python.exe -I web/server.py   # the war-game board at http://localhost:8080 (replays the recorded game)
 .venv/Scripts/python.exe -I eval/compare.py --typed --moves hold,sea-all-in,us-all-in,split,staged --n 8 --rounds 3 --no-score --no-cluster
 ```
 
@@ -77,13 +78,14 @@ New runs need `OPENROUTER_API_KEY` in `.env`. Recorded runs replay from `runs/ca
 
 ## Judge path
 
-1. Run `bash verify.sh`. Its 41 checks cover:
+1. Run `bash verify.sh`. Its 45 checks cover:
    - the ledger reproduces the case's numbers;
    - every recorded run replays offline;
    - citations resolve and the euro waterfalls add up;
    - the backtest saw no later facts;
    - the rule model rebuilds every play;
-   - the frozen plan's held-out result replays.
+   - the frozen plan's held-out result replays;
+   - the web demo server's selftest (stub API, no network).
 2. Results of the move comparison: `runs/cmp-summary/summary-n8-r3-typed-framing.md`.
 3. One play round by round: `runs/cmp-split-s2-typed/`, the transcript with every actor's reaction, citations and the euro waterfall.
 4. The frozen plan and its tests: `runs/pol-frozen.json`, `runs/pol-heldout/`, `runs/pol-sensitivity/`.
