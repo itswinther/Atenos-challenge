@@ -73,6 +73,7 @@ LOCK = threading.Lock()
 SCHED = threading.Condition(LOCK)
 GAMES: dict[str, dict] = {}
 IP_LOG: dict[str, list[float]] = {}
+GLOBAL_HOUR = int(os.environ.get("COUNTERPLAY_GLOBAL_GAMES_HOUR", "30"))  # all visitors together
 QUEUE: list[str] = []      # game ids waiting for a model-call slot, FIFO
 RUNNING: set[str] = set()
 
@@ -96,8 +97,12 @@ def clean_text(s) -> str:
 
 
 def client_ip(h: BaseHTTPRequestHandler) -> str:
-    xff = h.headers.get("X-Forwarded-For", "")
-    return (xff.split(",")[0].strip() if xff else h.client_address[0]) or "?"
+    """Behind Maritime's proxy the socket peer is the proxy, so take the RIGHTMOST X-Forwarded-For hop: the one the
+    proxy itself appended. Client-supplied hops sit to its left and are ignored, so they cannot dodge the limit.
+    TRUST_PROXY=0 ignores the header (direct exposure)."""
+    xff = h.headers.get("X-Forwarded-For", "") if os.environ.get("TRUST_PROXY", "1") == "1" else ""
+    hops = [x.strip() for x in xff.split(",") if x.strip()]
+    return (hops[-1] if hops else h.client_address[0]) or "?"
 
 
 def norm_round(r: dict) -> dict:
@@ -214,6 +219,11 @@ def create_game(ip: str, body: dict) -> tuple[int, dict]:
         seed, mode = 1, "live"  # only eng-hold-s1 exists as the hold reference for euros vs hold
         with LOCK:
             now = time.time()
+            for k in [k for k, v in IP_LOG.items() if not v or now - v[-1] >= 3600]:
+                IP_LOG.pop(k)  # forget visitors idle for an hour
+            if sum(1 for v in IP_LOG.values() for x in v if now - x < 3600) >= GLOBAL_HOUR:
+                return 429, {"error": f"Limit: {GLOBAL_HOUR} live games per hour in total. Try the replay.",
+                             "can_replay": True}
             log = [t for t in IP_LOG.get(ip, []) if now - t < 3600]
             if len(log) >= PER_IP_HOUR:
                 return 429, {"error": f"Limit: {PER_IP_HOUR} live games per hour per visitor. Try the replay.",
@@ -290,9 +300,17 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def body(self) -> dict:
-        n = int(self.headers.get("Content-Length") or 0)
-        data = self.rfile.read(n) if 0 < n <= 4096 else b""
+    def body(self) -> dict | None:
+        """The JSON body, or None if it is missing a sane length (then the connection closes, so an unread body can
+        never be parsed as the next request on this keep-alive connection)."""
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if n < 0 or n > 4096:
+            self.close_connection = True
+            return None
+        data = self.rfile.read(n) if n else b""
         try:
             d = json.loads(data or b"{}")
             return d if isinstance(d, dict) else {}
@@ -316,6 +334,11 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         p = self.path.split("?")[0]
         b = self.body()
+        if b is None:
+            self.send_response(413)
+            self.send_header("Content-Length", "0")
+            self.send_header("Connection", "close")
+            return self.end_headers()
         if p == "/chat":
             return self.send(200, {"reply": "Counterplay is a web demo: open this agent's URL in a browser and play a move "
                                             "round by round. Every reaction cites its data row and every euro is computed "
