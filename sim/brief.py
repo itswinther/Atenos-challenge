@@ -398,16 +398,17 @@ FONT_CSS = "".join(
     f'src:url(/static/fonts/{f}.woff2) format("woff2")}}\n' for fam, w, f in FONTS)
 
 CSS = FONT_CSS + """
-:root{--bg:#FFFFFF;--panel:#F5F5F2;--ink:#1A1A1A;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--line:#8A8A85;--gain:#0B6E3F;--loss:#B3261E;
+:root{--bg:#FFFFFF;--panel:#F2F3F6;--ink:#16181C;--navy:#0B1D3A;--ink-2:#4A4A4A;--ink-3:#6B6B6B;--line:#8A8A85;--gain:#0B6E3F;--loss:#B3261E;
 --accent:#1F4E99;--accent-tint:#E8EEF8;--signal:#8A5A00;--signal-tint:#FBF1DC;--sim:#5C6B7A;
 --serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:"Source Sans 3",system-ui,"Segoe UI",Arial,sans-serif;
 --mono:"Source Code Pro",Consolas,"Courier New",monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/24px var(--sans)}
 main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
-.bar{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:24px}
+.bar{display:flex;justify-content:space-between;align-items:baseline;background:var(--navy);color:#FFFFFF;padding:12px max(16px,calc((100% - 728px)/2))}
 .mark{font:600 20px/24px var(--serif)}
-.bar a{color:var(--accent);margin-left:16px}
+.bar a{color:#F2F3F6;margin-left:16px}
+@media print{.bar{background:none;color:var(--ink);border-bottom:1px solid var(--line)}.bar a{display:none}}
 h1{font:600 24px/30px var(--serif);margin:0 0 4px}
 h2{font:600 18px/24px var(--sans);margin:0 0 12px;padding-top:12px;border-top:1px solid var(--line)}
 h3{font:600 16px/24px var(--sans);margin:20px 0 4px}
@@ -480,8 +481,8 @@ def build() -> str:
     h = []
     h.append(f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
              f"content='width=device-width,initial-scale=1'><title>Counterplay Playbook</title>"
-             f"<style>{CSS}</style></head><body>{HATCH}<main>")
-    h.append("<div class='bar'><span class='mark'>Counterplay</span><span class='nav'><a href='/'>Back to the game</a></span></div>")
+             f"<style>{CSS}</style></head><body>{HATCH}")
+    h.append("<div class='bar'><span class='mark'>Counterplay</span><span class='nav'><a href='/'>Back to the game</a></span></div><main>")
     h.append("<h1>Playbook: Vireon's next spearhead market</h1>"
              "<p class='sub'>What the leadership team leaves with: the plan, the trigger, what to watch, what could go wrong. "
              "Euros are two-year gross margin against doing nothing.</p>")

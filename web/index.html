@@ -3,283 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Counterplay: see the response before you move</title>
-<style>
-:root{--bg:#f7f6f2;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#d9d6cc;--acc:#0b5cad;--pos:#0a7a43;--neg:#b3261e;--warn:#8a5a00;--chip:#e8eef6}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:30px;margin:6px 0 2px}
-h2{font-size:24px;margin:28px 0 10px}
-.sub{color:var(--mute);margin:0 0 18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:10px 0}
-.notice{border-left:6px solid var(--warn);background:#fff7e6}
-.err{border-left:6px solid var(--neg);background:#fdecea}
-.moves{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
-button{font:inherit;cursor:pointer;border:2px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;padding:10px 16px}
-button:hover:not(:disabled){background:var(--acc);color:#fff}
-button:disabled{opacity:.5;cursor:default}
-button.primary{background:var(--acc);color:#fff}
-.move{text-align:left}
-.move b{display:block;font-size:21px}
-.move span{font-size:16px;color:var(--mute)}
-.move:hover:not(:disabled) span{color:rgba(255,255,255,.85)}
-.move.primary span{color:rgba(255,255,255,.85)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
-.track{position:relative;height:30px;background:#e9e7df;border-radius:6px;overflow:hidden}
-.track .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#8a8f98}
-.track .fill{position:absolute;top:0;bottom:0}
-.eurline{display:flex;justify-content:space-between;font-size:18px;margin-top:4px;flex-wrap:wrap;gap:8px}
-.pos{color:var(--pos)}.neg{color:var(--neg)}
-.react{display:grid;grid-template-columns:230px 1fr;gap:6px 16px}
-@media(max-width:700px){.react{grid-template-columns:1fr}}
-.who{font-weight:700}
-.side{font-size:14px;color:var(--mute);font-weight:400;display:block}
-.cites{margin-top:4px}
-.cite{display:inline-block;background:var(--chip);border-radius:5px;padding:1px 8px;margin:2px 6px 2px 0;font:14px/1.5 ui-monospace,Consolas,monospace;word-break:break-all}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{background:var(--chip);border-radius:20px;padding:4px 14px;font-size:17px;animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.45}}
-.prog{height:8px;background:#e1e4ea;border-radius:4px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--acc);transition:width 1s linear}
-.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 16px}
-.opt small{display:block;font-size:15px;opacity:.85}
-textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;resize:vertical;min-height:70px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.wf{display:block;font-size:17px}
-.wf .r{padding:7px 0;border-bottom:1px solid #eee}
-.wf .lbl{font-weight:600}
-.wf .b{height:14px;position:relative;background:#eee;border-radius:3px;margin:4px 0}
-.wf .b i{position:absolute;top:0;bottom:0}
-.wf .v{font-variant-numeric:tabular-nums}
-.sum{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:2px solid var(--ink);font-weight:700;flex-wrap:wrap}
-.sum.soft{border-top:1px solid var(--line);font-weight:600}
-details{margin:6px 0}summary{cursor:pointer;color:var(--acc)}
-.muted{color:var(--mute)}
-.hidden{display:none}
-footer{margin-top:40px;color:var(--mute);font-size:15px}
-</style>
+<link rel="icon" href="data:,">
+<title>Counterplay</title>
+<link rel="stylesheet" href="/static/app.css">
 </head>
-<body>
-<main>
-<h1>Counterplay</h1>
-<p class="sub">See the response before you move. Pick a strategic move for Vireon, watch competitors, the distributor, customers and the company's own people answer it, and steer for three rounds. Every reaction cites the case data row it rests on; every euro comes from a deterministic ledger.</p>
-<p class="sub"><a href="/brief">Read the leadership brief</a>: all six moves compared over 8 plays each, the recommended plan, signals to watch and honest limits.</p>
-
-<div id="notice"></div>
-
-<section id="pick">
-  <h2>1. Pick a move</h2>
-  <div class="moves" id="moves"></div>
-  <p class="muted" id="cfgline"></p>
-</section>
-
-<section id="game" class="hidden">
-  <div class="bar">
-    <div class="eurline"><b id="movetitle"></b><span id="roundlbl"></span><span id="eurtxt"></span></div>
-    <div class="track"><div class="mid"></div><div class="fill" id="eurfill"></div></div>
-    <div class="eurline muted"><span>worse than hold</span><span>euro effect over 24 months vs not moving (hold)</span><span>better than hold</span></div>
-  </div>
-  <div id="busy" class="card hidden">
-    <div id="busytxt"></div>
-    <div class="chips" id="chips"></div>
-    <div class="prog"><i id="progfill" style="width:0%"></i></div>
-    <p class="muted" id="busynote"></p>
-  </div>
-  <div id="rounds"></div>
-  <div id="choose" class="card hidden">
-    <h2 style="margin-top:0" id="chooseh"></h2>
-    <div id="opts"></div>
-    <p><b>Or write your own response</b> <span class="muted">(max <span id="maxn">300</span> characters, used only as Vireon's response)</span></p>
-    <textarea id="free" maxlength="300" placeholder="For example: offer Harbor Ridge a 12-month price lock on open orders, and tell customers the surcharge ends if the tariff falls."></textarea>
-    <div class="row"><button class="primary" id="sendfree">Send my response</button><span class="muted" id="count">0 / 300</span></div>
-  </div>
-  <div id="replaybtn" class="card hidden"><button class="primary" id="cont">Continue the recorded play</button></div>
-  <div id="outcome"></div>
-  <p><button id="again" class="hidden">Play another move</button></p>
-</section>
-<footer>Model calls are real and take about a minute per round. The demo has a spending cap; when it is reached the page replays a recorded game and says so.</footer>
-</main>
-<script>
-"use strict";
-const $ = id => document.getElementById(id);
-let cfg = null, game = null, timer = null, busyOnce = 0;
-const eur = x => (x < 0 ? "-" : "+") + "EUR " + Math.abs(Math.round(x)).toLocaleString("en-US").replace(/,/g, " ");
-const meur = x => (x < 0 ? "-" : "+") + "EUR " + (Math.abs(x) / 1e6).toFixed(2) + "M";
-const LEVERS = {hr_effort_index: "Harbor Ridge selling effort", us_win_rate_pct: "US win rate on deals", us_service_renewal_rate_pct: "US service renewals",
-  us_volume_change_pct: "US volume", sea_volume_change_pct: "Southeast Asia volume", sales_effort_sea_index: "Southeast Asia sales effort",
-  us_price_protection_accounts: "US accounts given price protection", brno_us_hours_week: "Brno hours on US orders", sea_price_vs_local: "Southeast Asia price versus local makers",
-  sea_spend_eur_m: "Spend in Southeast Asia", us_spend_eur_m: "Spend in the US", us_separator_surcharge_pct: "US separator surcharge",
-  us_pump_surcharge_pct: "US pump surcharge", us_duty_process_pct: "US duty on separators", us_duty_pumps_pct: "US duty on pumps"};
-const ACTORS = {harbor_ridge: "Harbor Ridge", us_competitor: "US competitors", sea_competitor: "Southeast Asia competitors", us_customers: "US customers",
-  sea_customers: "Southeast Asia customers", sales_org: "Sales organisation", operations: "Brno plant", vireon_move: "Vireon's move", vireon: "Vireon"};
-const leverName = k => LEVERS[k] || k.replace(/_/g, " ");
-const actorName = k => ACTORS[k] || k.replace(/_/g, " ");
-function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-  let j = {}; try { j = await r.json(); } catch (e) {}
-  return {ok: r.ok, status: r.status, j};
-}
-function notice(msg, cls) { const n = $("notice"); n.textContent = ""; if (!msg) return; const d = el("div", "card " + (cls || "notice"), msg); n.appendChild(d); }
-
-async function init() {
-  const r = await api("/api/config"); cfg = r.j;
-  const m = $("moves"); m.textContent = "";
-  cfg.moves.forEach(mv => {
-    const b = el("button", "move"); b.appendChild(el("b", null, mv.title)); b.appendChild(el("span", null, (mv.text || "").slice(0, 170)));
-    b.onclick = () => start(mv.id); m.appendChild(b);
-  });
-  $("maxn").textContent = cfg.max_text; $("free").maxLength = cfg.max_text;
-  if (!cfg.live) {
-    notice("Live play is switched off: the demo's model budget is used up or this deployment is replay-only. You can still watch a recorded game, replayed from stored model outputs. Nothing below is generated live.");
-    m.textContent = ""; const b = el("button", "move primary"); b.appendChild(el("b", null, "Watch the recorded game")); b.appendChild(el("span", null, "Move: " + cfg.replay.move + ", the same page, replayed from cache."));
-    b.onclick = () => start(cfg.replay.move, true); m.appendChild(b);
-  } else {
-    const b = el("button", null, "Or watch a recorded game (no wait)"); b.onclick = () => start(cfg.replay.move, true); $("cfgline").textContent = ""; $("cfgline").appendChild(b);
-  }
-}
-
-async function start(move, replay) {
-  const r = await api("/api/game", {move, replay: !!replay});
-  if (!r.ok) { notice(r.j.error || "Could not start.", "err"); return; }
-  game = r.j; $("pick").classList.add("hidden"); $("game").classList.remove("hidden");
-  if (game.mode === "replay") notice("Replay: this is a recorded game from stored model outputs, not live model calls.");
-  else notice("Live play: real model calls. Each round takes about a minute.", "notice");
-  const t = cfg.moves.find(x => x.id === game.move); $("movetitle").textContent = (t ? t.title : game.move) + (game.mode === "replay" ? " (replay)" : "");
-  render(); advance();
-}
-
-async function advance(pick, free) {
-  const body = {}; if (pick) body.pick = pick; if (free) body.free_text = free;
-  const r = await api("/api/game/" + game.id + "/round", body);
-  if (!r.ok) { notice(r.j.error || "Could not play the round.", "err"); return; }
-  game = r.j; busyOnce = Date.now(); poll(); render();
-}
-function poll() {
-  clearInterval(timer);
-  timer = setInterval(async () => {
-    const r = await api("/api/game/" + game.id); if (!r.ok) return;
-    game = r.j; render();
-    if (game.status === "idle") clearInterval(timer);
-  }, 1500);
-}
-
-function render() {
-  const g = game, busy = g.status !== "idle";
-  $("roundlbl").textContent = (g.finished || g.outcome) ? "Finished" : (busy && g.rounds_done >= g.total_rounds) ? "Finishing..." : "Round " + Math.min(g.rounds_done + (busy ? 1 : 0) || 1, g.total_rounds) + " of " + g.total_rounds;
-  // euro bar
-  const last = [...g.rounds].reverse().find(r => r.euro_vs_hold != null);
-  const v = last ? last.euro_vs_hold : (g.outcome && g.outcome.vs_hold_eur != null ? g.outcome.vs_hold_eur : null);
-  const f = $("eurfill"); $("eurtxt").textContent = v == null ? "no euro figure yet" : meur(v);
-  $("eurtxt").className = v == null ? "muted" : (v < 0 ? "neg" : "pos");
-  const scale = Math.max(1e6, ...g.rounds.map(r => Math.abs(r.euro_vs_hold || 0)), Math.abs(v || 0)) * 1.1;
-  const w = v == null ? 0 : Math.min(50, Math.abs(v) / scale * 50);
-  f.style.width = w + "%"; f.style.left = (v != null && v < 0 ? 50 - w : 50) + "%"; f.style.background = v != null && v < 0 ? "var(--neg)" : "var(--pos)";
-  // busy panel
-  $("busy").classList.toggle("hidden", !busy);
-  if (busy) {
-    const q = g.status === "queued";
-    $("busytxt").textContent = q ? "Waiting for a free slot: you are number " + g.queue_position + " in the queue. Other visitors' games are using the model right now." : "The world is answering round " + (g.rounds_done + 1) + "...";
-    const ch = $("chips"); ch.textContent = "";
-    if (!q) g.actors.forEach(a => ch.appendChild(el("span", "chip", a.name + " is deciding...")));
-    const el_s = g.elapsed_s || 0; const pct = q ? 0 : Math.min(95, 100 * (1 - Math.exp(-el_s / 45)));
-    $("progfill").style.width = pct + "%";
-    $("busynote").textContent = q ? "" : (g.mode === "replay" ? "Replaying stored outputs." : "Elapsed " + Math.round(el_s) + " s. A round usually takes about a minute: every actor, then the world update, then your options.");
-  }
-  if (g.error) notice(g.error, "err");
-  // rounds
-  const R = $("rounds"); R.textContent = "";
-  g.rounds.forEach((r, i) => {
-    R.appendChild(el("h2", null, "Round " + (r.round || i + 1) + ": how the world answered"));
-    const c = el("div", "card");
-    const grid = el("div", "react");
-    r.reactions.forEach(x => {
-      const who = el("div", "who", x.actor_name); who.appendChild(el("span", "side", x.side)); grid.appendChild(who);
-      const t = el("div"); t.appendChild(el("div", null, x.reaction));
-      if (x.cites.length) { const cs = el("div", "cites"); x.cites.forEach(k => cs.appendChild(el("span", "cite", k))); t.appendChild(cs); }
-      grid.appendChild(t);
-    });
-    c.appendChild(grid); R.appendChild(c);
-    if (r.euro_vs_hold != null) { const e = el("p", null, "Euros so far vs hold: "); const s = el("b", r.euro_vs_hold < 0 ? "neg" : "pos", meur(r.euro_vs_hold)); e.appendChild(s); R.appendChild(e); }
-    if (r.world_update) R.appendChild(el("p", "muted", "World update: " + r.world_update));
-    if (r.surprise) {
-      const sc = el("div", "card"); sc.appendChild(el("b", null, "A surprise drawn by the game master from the data: ")); sc.appendChild(document.createTextNode(r.surprise));
-      const si = r.surprise_info || {};
-      if (si.why) sc.appendChild(el("div", "muted", "Why it is plausible: " + si.why));
-      if (si.cites && si.cites.length) { const cs = el("div", "cites"); cs.appendChild(document.createTextNode("Rests on: ")); si.cites.forEach(k => cs.appendChild(el("span", "cite", k))); sc.appendChild(cs); }
-      sc.appendChild(el("div", "muted", "A draw for the next round, not a forecast: the system was never told what happens next."));
-      R.appendChild(sc);
-    }
-    if (g.responses[i]) { const y = el("div", "card"); y.appendChild(el("b", null, "Vireon's response: ")); y.appendChild(document.createTextNode(g.responses[i])); R.appendChild(y); }
-  });
-  // choose
-  const showChoose = g.status === "idle" && !g.finished && g.rounds_done > 0 && g.mode === "live";
-  $("choose").classList.toggle("hidden", !showChoose);
-  $("replaybtn").classList.toggle("hidden", !(g.status === "idle" && !g.finished && g.rounds_done > 0 && g.mode === "replay"));
-  if (showChoose) {
-    $("chooseh").textContent = "Your response after round " + g.rounds_done;
-    const O = $("opts"); O.textContent = "";
-    g.options.forEach((o, i) => {
-      const b = el("button", "opt"); b.appendChild(document.createTextNode((i + 1) + ". " + o.response));
-      if (o.pros) b.appendChild(el("small", null, "+ " + o.pros)); if (o.cons) b.appendChild(el("small", null, "- " + o.cons));
-      b.onclick = () => advance(i + 1); O.appendChild(b);
-    });
-  }
-  if (g.finished && g.outcome) renderOutcome(g.outcome);
-  $("again").classList.toggle("hidden", !g.finished);
-}
-
-function renderOutcome(o) {
-  const O = $("outcome"); O.textContent = "";
-  O.appendChild(el("h2", null, "Outcome"));
-  const top = el("div", "card");
-  const vh = o.vs_hold_eur;
-  if (vh != null) { top.appendChild(el("div", null, "Result versus hold over 24 months")); top.appendChild(el("b", vh < 0 ? "neg" : "pos", meur(vh))); top.lastChild.style.fontSize = "34px"; }
-  top.appendChild(el("p", "muted", "One play, one seed: a single path through the game, not a forecast. The 8-seed comparison is in the project README."));
-  O.appendChild(top);
-  O.appendChild(el("h2", null, "Euro waterfall: who moved the money"));
-  const c = el("div", "card");
-  const sumRow = (txt, v, cls) => { const d = el("div", "sum " + (cls || "")); d.appendChild(el("span", null, txt)); d.appendChild(el("span", v < 0 ? "neg" : "pos", eur(v))); return d; };
-  const rowsFor = (rows, mx) => {
-    const wf = el("div", "wf"); const nz = rows.filter(w => Math.abs(w.eur) >= 0.5).sort((a, b) => Math.abs(b.eur) - Math.abs(a.eur));
-    nz.forEach(w => {
-      const r = el("div", "r"); r.appendChild(el("div", "lbl", actorName(w.actor_id) + ": " + leverName(w.lever)));
-      const b = el("div", "b"), i = document.createElement("i"), p = Math.abs(w.eur) / mx * 50;
-      i.style.width = p + "%"; i.style.left = (w.eur < 0 ? 50 - p : 50) + "%"; i.style.background = w.eur < 0 ? "var(--neg)" : "var(--pos)"; b.appendChild(i); r.appendChild(b);
-      r.appendChild(el("div", "v " + (w.eur < 0 ? "neg" : "pos"), eur(w.eur))); wf.appendChild(r);
-    });
-    return [wf, rows.length - nz.length];
-  };
-  const mx = Math.max(1, ...o.rows.map(w => Math.abs(w.eur)), ...o.hold_rows.map(w => Math.abs(w.eur)));
-  c.appendChild(el("p", "muted", "Part A. What your move and the world's answers changed, against a world where Vireon makes no move and nobody reacts."));
-  const [wfm, hid] = rowsFor(o.rows, mx); c.appendChild(wfm);
-  if (hid) c.appendChild(el("p", "muted", hid + (hid === 1 ? " row" : " rows") + " with no euro effect hidden"));
-  c.appendChild(sumRow("Part A: your move versus the no-move world", o.move_sum_eur, "soft"));
-  if (o.hold_baseline_eur != null) {
-    c.appendChild(el("p", "muted", "Part B. Hold is not the no-move world: even if Vireon does nothing, competitors, the distributor and customers still act. That baseline is taken off, so the result compares like with like."));
-    c.appendChild(sumRow("Part B: hold baseline (what the world does to a company that does not move)", o.hold_baseline_eur, "soft"));
-    if (o.hold_rows.length) {
-      const d = document.createElement("details"); d.appendChild(el("summary", null, "What is in the hold baseline"));
-      const [wfh, hid2] = rowsFor(o.hold_rows, mx); d.appendChild(wfh); if (hid2) d.appendChild(el("p", "muted", hid2 + (hid2 === 1 ? " row" : " rows") + " with no euro effect hidden")); c.appendChild(d);
-    }
-    c.appendChild(sumRow("Result versus hold = Part A - Part B = " + eur(o.move_sum_eur) + " - (" + eur(o.hold_baseline_eur) + ")", o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur - o.hold_baseline_eur));
-    c.appendChild(el("p", o.reconciles ? "muted" : "neg", o.reconciles ? "The rows add up to the result versus hold (within EUR 5 of rounding)." : "Warning: the rows do not add up to the result versus hold; treat the result with caution."));
-  } else {
-    c.appendChild(el("p", "neg", "The hold baseline is not available for this play, so the rows above cannot be reconciled to the result versus hold."));
-  }
-  O.appendChild(c);
-  if (o.findings.length) {
-    O.appendChild(el("h2", null, "What the debrief found"));
-    o.findings.forEach(f => { const c = el("div", "card"); c.appendChild(el("div", null, f.finding)); c.appendChild(el("div", "muted", [f.kind, f.euro_impact].filter(Boolean).join(" | "))); O.appendChild(c); });
-  }
-}
-
-$("sendfree").onclick = () => { const t = $("free").value.trim(); if (t) { $("free").value = ""; $("count").textContent = "0 / 300"; advance(null, t); } };
-$("free").oninput = () => { $("count").textContent = $("free").value.length + " / 300"; };
-$("cont").onclick = () => advance();
-$("again").onclick = () => { game = null; $("outcome").textContent = ""; $("game").classList.add("hidden"); $("pick").classList.remove("hidden"); notice(""); init(); };
-init();
-</script>
+<body data-view="play">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- IBCS forecast hatch: white 45 degree lines over the gain or loss fill -->
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/>
+    </pattern>
+  </defs>
+</svg>
+<div id="app">
+  <header id="top">
+    <span class="wordmark">Counterplay</span>
+    <span id="movetitle"></span>
+    <span id="modechip"></span>
+    <span class="grow"></span>
+    <span id="roundprog"></span>
+    <nav>
+      <a href="#play" id="navplay">Play</a>
+      <a href="#decide" id="decidelink">Decide</a>
+      <a href="/playbook" id="playbooklink">Playbook</a>
+    </nav>
+  </header>
+  <button id="dtab" type="button" aria-controls="decide">Decide</button>
+  <aside id="decide" aria-label="Decide"></aside>
+  <main id="stage">
+    <div id="boardarea"></div>
+    <div id="actionbar" class="ab"></div>
+  </main>
+  <aside id="rail" aria-label="Result">
+    <div id="bignum"></div>
+    <div id="caption"></div>
+    <div id="swing"></div>
+    <div id="legend"></div>
+    <div id="drawer" aria-live="polite"></div>
+  </aside>
+</div>
+<noscript>Counterplay needs JavaScript.</noscript>
+<script src="/static/app.js"></script>
 </body>
 </html>

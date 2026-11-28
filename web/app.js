@@ -1,0 +1,751 @@
+"use strict";
+/* Counterplay UI. Spec: docs/parallax/brief.md. Server contract: web/contract.md.
+   No libraries, no external requests. ?fixture=1 runs against FIXTURE (recorded split game) without the server. */
+(() => {
+const Q = new URLSearchParams(location.search);
+const FX = Q.get("fixture") === "1";
+const FIXTURE = {"config":{"moves":[{"id":"sea-all-in","title":"All-in on Southeast Asia: put the whole EUR 6M spearhead budget into Southeast Asia","text":""},{"id":"split","title":"Split the 2027 spearhead budget: EUR 3.5M Southeast Asia, EUR 2.5M defending the US","text":""},{"id":"us-all-in","title":"All-in on the US: put the whole EUR 6M spearhead budget into defending the US","text":""},{"id":"staged","title":"Staged: EUR 3M to Southeast Asia now, EUR 3M to the US at a checkpoint","text":""},{"id":"hold","title":"Hold: no move, keep the budget unspent","text":""}],"max_text":300,"per_ip_hour":3,"total_rounds":3,"replay":{"move":"split","seed":1,"picks":[2,1,1]},"cap_usd":2.0,"spent_usd":0.0,"api":"fixture","offline":false,"running":0,"queued":0},"decide":{"headline":{"best_move":"split","best_title":"Split the budget","best_mean_eur":2797949.72,"best_n_positive":7,"n":8,"proposal_move":"sea-all-in","proposal_title":"All-in on Southeast Asia (the proposal)","proposal_mean_eur":-1308499.22,"proposal_n_positive":3},"moves":[{"id":"split","title":"Split the budget","short_title":"Split the budget","per_play_eur":[8454637.58,3065153.49,3632384.51,-2834777.49,3540420.66,2120948.17,1558142.91,2846687.96],"mean_eur":2797949.72,"n_positive":7,"n":8},{"id":"staged","title":"SEA now, US at checkpoint","short_title":"SEA now, US at checkpoint","per_play_eur":[-1102722.61,4244308.03,-332164.97,-564681.39,-71417.84,2129151.54,283696.73,331816.56],"mean_eur":614748.26,"n_positive":4,"n":8},{"id":"sea-all-in-defend","title":"All-in on SEA, then defend the US","short_title":"All-in on SEA, then defend the US","per_play_eur":[4438639.79,-132573.48,-720875.27,-4762031.29,778990.56,606547.5,-102583.96,1361311.92],"mean_eur":183428.22,"n_positive":4,"n":8},{"id":"sea-all-in","title":"All-in on Southeast Asia (the proposal)","short_title":"All-in on Southeast Asia (the proposal)","per_play_eur":[230019.65,1732185.22,-2717431.21,-3275628.27,-2289160.48,1901968.21,-3956506.92,-2093439.99],"mean_eur":-1308499.22,"n_positive":3,"n":8},{"id":"us-all-in","title":"All-in on the US","short_title":"All-in on the US","per_play_eur":[-4380382.03,73484.94,-579991.35,-3708302.54,-6301454.59,-1888168.33,-586706.25,-1164170.83],"mean_eur":-2316961.37,"n_positive":1,"n":8}],"plan_sentence":"Fixture: split the budget (EUR 3.5M SEA / 2.5M US), add price protection for the four asking US accounts.","trigger":"If US service renewals fall below 80% by month 6, move the unspent budget to Southeast Asia.","signals":[{"name":"US service renewal rate","file":"us_service_contract_renewals.csv"},{"name":"Brno US separator hours","file":"brno_assembly_hours_weekly.csv"},{"name":"US tariff end probability","file":"us_tariffs_end_probability_daily.csv"}],"recorded_date":"28 November 2026","sources":{}},"actors":[{"id":"harbor_ridge","name":"Harbor Ridge (US distributor)"},{"id":"us_competitor","name":"Tallgrass Pump Works and other US local makers"},{"id":"sea_competitor","name":"Regional pump makers in Southeast Asia"},{"id":"us_customers","name":"Vireon's US customers (water utilities, food processors)"},{"id":"sea_customers","name":"Water utilities and food processors in Southeast Asia"},{"id":"trade_policy","name":"Trade policy and regulators (US, EU, ASEAN)"},{"id":"sales_org","name":"Vireon's sales organisation (sales director and regional teams)"},{"id":"operations","name":"Vireon operations (Tampere engineering, Brno assembly, service)"}],"rounds":[{"round":1,"reactions":[{"actor_id":"harbor_ridge","actor_name":"Harbor Ridge (US distributor)","side":"outside: partner","reaction":"Over Dec 2026 to Feb 2027, Harbor Ridge puts a dedicated US push behind the four at-risk separator accounts, joint-quoting with Vireon on price-lost deals, and conditions our effort on Vireon committing the US EUR 2.5M to price-protection and service-renewal support.","cites":["events_log.csv#2026-10-22-26","harbor_ridge_monthly.csv#last6","spearhead_market_comparison.csv#Lost deals with price as the reason","company_profile.csv#Harbor Ridge commercial model","incentive_plan_2027.csv#Distributor rebate"],"why":"Harbor Ridge's commission is on list value, so keeping list price on the four accounts protects my income. US volume growth was negative in five of six recent months, and 40-45% of lost deals cite price.","early_signal":"Monthly Harbor Ridge US volume growth versus yoy and the share of pipeline lost on price in Jan-Feb 2027, plus whether the four price-protection accounts sign.","lever_effects":[{"lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","change":15.0}]},{"actor_id":"us_competitor","actor_name":"Tallgrass Pump Works and other US local makers","side":"outside: competitor","reaction":"Hold US list prices through Q1 2027 with no further raise. Within 30 days, quote 8-week lead times on every open US bid where Harbor Ridge is competing, and have our sales lead call the four open separator customers to present lead-time and service terms.","cites":["events_log.csv#2026-05-14-13","events_log.csv#2026-03-01-12","us_pipeline_deals.csv#summary","decisions.csv#spearhead-southeast-asia"],"why":"Vireon's US spend is aimed at price and lead-time losses, which are where our second plant and 8-week lead time are strongest. Holding list prices avoids giving Vireon a price gap to exploit.","early_signal":"Harbor Ridge quotes where Vireon offers price protection, and any Harbor Ridge loss notes citing lead time or Tallgrass.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":-2.0}]},{"actor_id":"sea_competitor","actor_name":"Regional pump makers in Southeast Asia","side":"outside: competitor","reaction":"Within 30 days, cut our Southeast Asia list prices about 3% on dosing and process pumps in Singapore, Jakarta and Ho Chi Minh City, and push distributors to match with rebates on existing accounts. Pair it with a service-centre visit plan for HCMC accounts.","cites":["spearhead_market_comparison.csv#Price position against local competitors","dosing_pump_market_annual.csv#2024-0","events_log.csv#2026-02-01-11","decisions.csv#spearhead-southeast-asia"],"why":"Vireon's SEA price is already at par with local rivals, so a small local cut widens its price gap and makes its new-market spend less effective. Vireon's SEA share was only 2.9% in 2024, so we can defend share before its sales expansion ramps.","early_signal":"Vireon hiring or distributor quotes in Singapore, Jakarta or HCMC that undercut our list, or customers asking us to match Vireon's price in the first quarter of 2027.","lever_effects":[{"lever":"sea_price_vs_local","lever_label":"Southeast Asia price versus local makers","change":3.0}]},{"actor_id":"us_customers","actor_name":"Vireon's US customers (water utilities, food processors)","side":"outside: customers","reaction":"Within three months (Dec 2026 to Feb 2027), we tell Harbor Ridge we renew US service contracts only with a discount, and we hold Hazelwick (US-SEP-2608) and other unplaced US separator orders until price protection is confirmed in writing.","cites":["us_service_contract_renewals.csv#SC-US-001-2026-Q4","us_service_contract_renewals.csv#SC-US-036-2026-Q1","us_separator_orders_open.csv#US-SEP-2608","us_separator_orders_open.csv#US-SEP-2603"],"why":"Five of seven lapsed US contracts had requested discounts, and our open separator orders carry thin margins at 15% duty. Price protection and discounts are our main leverage.","early_signal":"Renewal requests returned with discount conditions, and Hazelwick or other buyers asking to move ship dates.","lever_effects":[{"lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","change":-4.0},{"lever":"us_volume_change_pct","lever_label":"US volume","change":-5.0}]},{"actor_id":"sea_customers","actor_name":"Water utilities and food processors in Southeast Asia","side":"outside: customers","reaction":"Buyers in Singapore, Indonesia and Vietnam hold their 2027 Vireon pump and separator orders for a local service test. We shortlist the regional pump maker with a Ho Chi Minh City service centre alongside Vireon, and ask Vireon to name local service staff and references per country before we commit. Hold runs Dec 2026 to Feb 2027.","cites":["events_log.csv#2026-02-01-11","spearhead_budget.csv#Application engineering for local water utilities","company_profile.csv#Southeast Asia","spearhead_market_comparison.csv#Market growth for dosing pumps"],"why":"Vireon's SEA share of the budget now sits in sales and distributor build-out, while the one visible local rival already has a service centre in Vietnam. We will not commit volume until local service coverage is proven.","early_signal":"Vireon RFQ responses slow, or Vireon asks for extended lead times and fails to name local service staff or references in Singapore, Jakarta or Ho Chi Minh City by January.","lever_effects":[{"lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","change":-4.0}]},{"actor_id":"trade_policy","actor_name":"Trade policy and regulators (US, EU, ASEAN)","side":"outside: legislation","reaction":"Hold US duties at 15% on EU process equipment and pumps through Q1 2027. No new US tariff or deal announcement. Re-check the US trade bulletin at each 31-day cadence.","cites":["decisions.csv#spearhead-southeast-asia","instruments.csv#tariff-rate","spearhead_market_comparison.csv#Tariff on pumps shipped from Europe","tariff_schedule.csv#Singapore-6","tariff_schedule.csv#Vietnam-7","us_tariffs_end_probability_daily.csv#monthly"],"why":"Vireon's split budget does not change US duty policy. Holding avoids a premature signal while the tripwire remains armed at 15.1%.","early_signal":"Trade bulletin showing the US duty on EU pumps or separators moving below 15%, or the tariff-rate instrument reaching 10%.","lever_effects":[]},{"actor_id":"sales_org","actor_name":"Vireon's sales organisation (sales director and regional teams)","side":"inside: sales","reaction":"Within three months (Dec 2026 to Feb 2027), the regional sales teams shift selling time toward US deals: we run joint pursuits with Harbor Ridge on price-threatened separator bids and contact the four open customers. SEA stays staffed at current levels, with no new SEA hiring push in Q1.","cites":["incentive_plan_2027.csv#Sales leadership bonus","incentive_plan_2027.csv#Southeast Asia quotas","incentive_plan_2027.csv#New-market accelerator","company_profile.csv#Spearhead market budget 2027","decisions.csv#spearhead-southeast-asia"],"why":"My bonus is weighted 60% on US bookings growth through Harbor Ridge, and the SEA quotas carry standard commission with no accelerator. The US-favouring split is the one that pays me.","early_signal":"Win rate on US deals flagged as price-lost, and the count of joint Harbor Ridge pursuits in Q1 2027.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":3.0},{"lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","change":2.0},{"lever":"sales_effort_sea_index","lever_label":"Southeast Asia sales effort","change":-10.0}]},{"actor_id":"operations","actor_name":"Vireon operations (Tampere engineering, Brno assembly, service)","side":"inside: operations","reaction":"Operations will (1) treat the Brno tripwire as crossed and formally revisit decision brno-assembly before 2026-12-07; (2) restore US separator assembly hours to at least 400/week by December through overtime and cross-training of remaining fitters; (3) prepare a Tampere fallback for US-SEP-2604 if hours stay under 400 into January.","cites":["decisions.csv#brno-assembly","brno_assembly_hours_weekly.csv#since-2026-09","assumptions.csv#brno-hours","headcount_monthly.csv#Brno","us_separator_orders_open.csv#US-SEP-2604","instrument_readings.csv#brno-assembly-hours-4"],"why":"Weekly Brno hours have been under the 400 tripwire since 2026-11-09, and the load-bearing assumption no longer holds. Juniper Reach needs 780 hours before its 2027-01-15 ship date, and Brno is losing fitters.","early_signal":"Weekly Brno US assembly hours (below 400 for two weeks now) and fitter headcount after the November departures.","lever_effects":[{"lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","change":28.0}]}],"world_update":"Vireon's split budget (EUR 3.5M SEA, EUR 2.5M US defence) meets a US base that is shrinking and a Brno plant below its 400-hour tripwire. Harbor Ridge conditions its effort on the US commitment, while SEA customers and a local rival act within 30 days. Brno hours (376) and fitter attrition limit how far the US defence can deliver.","surprise":"A US-EU tariff deal is announced that cuts the duty on EU pumps and separators to 10%, moving the tariff instrument out of the 15% zone.","surprise_detail":{"event":"A US-EU tariff deal is announced that cuts the duty on EU pumps and separators to 10%, moving the tariff instrument out of the 15% zone.","plausible_because":"Tariff-end probability sits at 27% and the instrument reads 15.1% against a holding threshold below 10%, so a bulletin move would reshape the US margin case.","cites":["us_tariffs_end_probability_daily.csv#monthly","instruments.csv#tariff-rate","decisions.csv#spearhead-southeast-asia"]},"chains":[{"steps":["harbor_ridge","us_customers","sales_org"],"description":"Harbor Ridge's price-protection condition is met by the EUR 2.5M, but US customers still tie renewals and holds to discounts. Sales effort shifts toward US renewals at list, a partial offset that cannot fully close the gap.","cites":["events_log.csv#2026-10-22-26","us_service_contract_renewals.csv#SC-US-001-2026-Q4","incentive_plan_2027.csv#Sales leadership bonus"]},{"steps":["operations","us_customers","us_competitor"],"description":"Brno hours below 400 threaten the 2027-01-15 ship date on US-SEP-2604, while US customers hold orders and Tallgrass offers 8-week lead times. Delivery slippage gives rivals an opening on lead time and volume.","cites":["assumptions.csv#brno-hours","us_separator_orders_open.csv#US-SEP-2604","events_log.csv#2026-05-14-13"]},{"steps":["sea_competitor","sea_customers","sales_org"],"description":"The local SEA price cut and customer service-test holds compound with Vireon's shift of selling time to the US and flat SEA staffing. SEA volume is squeezed from three sides at once.","cites":["spearhead_market_comparison.csv#Price position against local competitors","events_log.csv#2026-02-01-11","incentive_plan_2027.csv#Southeast Asia quotas"]},{"steps":["trade_policy","us_competitor","harbor_ridge"],"description":"Holding 15% US duty keeps Vireon priced above local rivals, so price-driven losses continue. Harbor Ridge's joint pricing must absorb that gap.","cites":["instruments.csv#tariff-rate","spearhead_market_comparison.csv#Tariff on pumps shipped from Europe"]}],"round_waterfall":[{"actor_id":"vireon_move","lever":"sea_spend_eur_m","lever_label":"Spend in Southeast Asia","eur":501650.32},{"actor_id":"vireon_move","lever":"us_spend_eur_m","lever_label":"Spend in the US","eur":-1382653.97},{"actor_id":"harbor_ridge","lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","eur":1898912.28},{"actor_id":"us_competitor","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":-936443.7},{"actor_id":"sea_competitor","lever":"sea_price_vs_local","lever_label":"Southeast Asia price versus local makers","eur":-471830.92},{"actor_id":"us_customers","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":-345031.88},{"actor_id":"us_customers","lever":"us_volume_change_pct","lever_label":"US volume","eur":-576672.7},{"actor_id":"sea_customers","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-348106.4},{"actor_id":"sales_org","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":918689.21},{"actor_id":"sales_org","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":79357.33},{"actor_id":"sales_org","lever":"sales_effort_sea_index","lever_label":"Southeast Asia sales effort","eur":-382179.22},{"actor_id":"operations","lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","eur":194869.53},{"actor_id":"vireon","lever":"us_price_protection_accounts","lever_label":"US accounts given price protection","eur":0.0}],"euro_vs_hold":2884499.02,"options":[{"response":"Stay the course: keep the EUR 3.5M SEA / EUR 2.5M US split and current US list prices, with no new price protection.","pros":"No new margin concession. Keeps the 31% margin level on the open US separator orders at 5% pricing.","cons":"Four open separator customers asked for price protection, and 42.9% of lost US deals cite price. Brno hours remain below 400."},{"response":"Targeted price protection for the four open US separator accounts, keeping list price, with the spend split unchanged.","pros":"Addresses the four requests directly and protects the orders most exposed to the price-loss trend.","cons":"Concession costs margin: 5% pricing gives 1.48M margin versus 0.86M at 15% on the same 11 orders. Benefit depends on Brno output."},{"response":"Move EUR 1.0M of the spearhead budget from US defence to Southeast Asia.","pros":"Puts money where SEA buyers are holding 2027 orders and a local rival is active. Less US spend that Brno hours may not deliver.","cons":"Gives up US defence the Harbor Ridge push is conditioned on. US base is already shrinking on renewals and price."}]},{"round":2,"reactions":[{"actor_id":"harbor_ridge","actor_name":"Harbor Ridge (US distributor)","side":"outside: partner","reaction":"Harbor Ridge accepts the US EUR 2.5M defence and runs a dedicated push on the four at-risk separator accounts from Dec 2026 to Feb 2027, with joint quoting on price-lost deals. Our effort is conditional on written price protection for those four accounts.","cites":["spearhead_market_comparison.csv#Lost deals with price as the reason","company_profile.csv#Harbor Ridge commercial model","events_log.csv#2026-10-22-26","harbor_ridge_monthly.csv#last6","incentive_plan_2027.csv#Distributor rebate"],"why":"Price-lost deals are 40-45% of US losses, and our commission is 23% of list value, so keeping list price and winning deals protects our income. Recent volume is falling, so we need the push. The 10% EU duty cut improves our price position.","early_signal":"Harbor Ridge monthly US volume growth (yoy) and win rate on jointly quoted separator bids, plus written confirmation of price protection for the four accounts.","lever_effects":[{"lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","change":20.0},{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":3.0}]},{"actor_id":"us_competitor","actor_name":"Tallgrass Pump Works and other US local makers","side":"outside: competitor","reaction":"Tallgrass holds US list prices through Q1 2027 with no raise. From March 2027, every open US bid where Harbor Ridge competes gets an 8-week lead-time quote. Our sales lead calls the four open separator customers to present lead-time and service terms, and we target the same accounts Vireon is protecting on price.","cites":["us_pipeline_deals.csv#summary","events_log.csv#2026-05-14-13","events_log.csv#2026-03-01-12","spearhead_market_comparison.csv#Lost deals with price as the reason"],"why":"Lead time and price drove most lost deals in the joint pipeline, and our second plant already supports 8-week delivery. Holding list price keeps our price position while Vireon's split budget defends the US base.","early_signal":"Win/loss outcomes on the four separator accounts and Harbor Ridge joint bids in Q1 2027, plus any Vireon price-protection notices to those accounts.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":-3.0}]},{"actor_id":"sea_competitor","actor_name":"Regional pump makers in Southeast Asia","side":"outside: competitor","reaction":"Hold the ~3% Singapore/Jakarta/HCMC list cut from month 0 and do not add rebates beyond existing accounts. Within 30 days, our HCMC service centre team meets Vireon-shortlisted buyers in Singapore, Indonesia and Vietnam with named local service staff and references, and targets Vireon's 2027 holds.","cites":["events_log.csv#2026-02-01-11","spearhead_market_comparison.csv#Price position against local competitors","dosing_pump_market_annual.csv#2024-0"],"why":"Our local service presence and price position at par are our defence; Vireon's SEA spend is pitched at the same buyers, and its SEA sales effort is held flat.","early_signal":"Vireon SEA buyers in Singapore, Indonesia and Vietnam report holds or cancellations, or ask for our HCMC service references.","lever_effects":[{"lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","change":-3.0}]},{"actor_id":"us_customers","actor_name":"Vireon's US customers (water utilities, food processors)","side":"outside: customers","reaction":"Accept Vireon's price protection for the four open separator accounts once it is confirmed in writing (target early Jan 2027). Release the held Brindlemoor and Hazelwick orders on that basis. Keep the service-renewal discount ask in place for lapsed-discount accounts.","cites":["us_separator_orders_open.csv#US-SEP-2603","us_separator_orders_open.csv#US-SEP-2608","us_service_contract_renewals.csv#SC-US-001-2026-Q4","us_service_contract_renewals.csv#SC-US-036-2026-Q1"],"why":"Price protection meets our stated condition, and Brindlemoor already requested it. Hazelwick's 810 planned hours and Feb 2027 ship date make delay costly. Lapsed service contracts show discounts win renewals.","early_signal":"Written price-protection confirmation from Vireon, release of Hazelwick and Brindlemoor on the planned ship dates, and any new service-contract lapses in Q1 2027.","lever_effects":[{"lever":"us_volume_change_pct","lever_label":"US volume","change":-1.0}]},{"actor_id":"sea_customers","actor_name":"Water utilities and food processors in Southeast Asia","side":"outside: customers","reaction":"Singapore, Jakarta and HCMC buying teams keep 2027 Vireon pump and separator orders on hold through Feb 2027. We shortlist the regional pump maker with the HCMC service centre alongside Vireon and require Vireon to name local service staff and references per country before committing.","cites":["events_log.csv#2026-02-01-11","company_profile.csv#Southeast Asia","incentive_plan_2027.csv#Southeast Asia quotas","decisions.csv#spearhead-southeast-asia"],"why":"Vireon's SEA spend is aimed at sales hiring and distributors, while the regional rival already has HCMC service. Our service-test condition is unmet, so we shift volume to the local option. Vireon's SEA sales are on flat quotas with no new-market incentive.","early_signal":"Buyers ask for named local service staff and country references in Dec 2026; slipping shortlist or PO deferrals at Singapore, Jakarta or HCMC accounts before Feb 2027.","lever_effects":[{"lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","change":-5.0}]},{"actor_id":"trade_policy","actor_name":"Trade policy and regulators (US, EU, ASEAN)","side":"outside: legislation","reaction":"Trade policy holds the US duty at the new 10% on EU pumps and separators from the US-EU deal, with no further cut or raise announced through Q1 2027. The bulletin is rechecked every 31 days.","cites":["instruments.csv#tariff-rate","instruments.csv#tariffs-end-probability","decisions.csv#spearhead-southeast-asia"],"why":"The deal moves the tariff instrument from the 15% zone into the 10% band, which is still in the weakened zone. Holding avoids a second move while Vireon and rivals reposition.","early_signal":"The next 31-day US trade bulletin check and the public prediction-market price for US tariffs ending within 12 months.","lever_effects":[{"lever":"us_duty_process_pct","lever_label":"US duty on separators","change":-5.0},{"lever":"us_duty_pumps_pct","lever_label":"US duty on pumps","change":-5.0}]},{"actor_id":"sales_org","actor_name":"Vireon's sales organisation (sales director and regional teams)","side":"inside: sales","reaction":"Regional sales teams shift selling time toward US deals in Dec 2026 to Feb 2027: joint pursuits with Harbor Ridge on price-threatened separator bids, and direct calls to the four open US separator customers. SEA stays at current staffing with no new hiring in Q1.","cites":["incentive_plan_2027.csv#Sales leadership bonus","incentive_plan_2027.csv#New-market accelerator","incentive_plan_2027.csv#Southeast Asia quotas","incentive_plan_2027.csv#Distributor rebate"],"why":"The 60% US-bookings weighting of the sales leadership bonus and the 1.5x North America accelerator pay for US bookings, not SEA. Flat SEA quotas earn no accelerator, so selling time follows pay.","early_signal":"Weekly US separator bid win/loss by account, and whether the four open customers take Harbor Ridge joint quotes; SEA quote-to-order rate in Singapore, Jakarta and HCMC.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":3.0}]},{"actor_id":"operations","actor_name":"Vireon operations (Tampere engineering, Brno assembly, service)","side":"inside: operations","reaction":"Operations holds Brno US separator hours at or above 400/week from December by overtime and cross-training of remaining fitters, and formally revisits decision brno-assembly before 2026-12-07. If hours stay under 400 into January, Tampere prepares a fallback for US-SEP-2604.","cites":["decisions.csv#brno-assembly","brno_assembly_hours_weekly.csv#since-2026-09","headcount_monthly.csv#Brno","assumptions.csv#brno-hours","us_separator_orders_open.csv#US-SEP-2604"],"why":"The tripwire is crossed: the weekly series fell to 376 h with 10 fitters, and the 400-h assumption is load-bearing. The Brno plan cannot carry the US defence without restored hours.","early_signal":"Weekly Brno US assembly hours on brno_assembly_hours_weekly.csv for December; a fourth consecutive week under 400 h or a further fitter leaver.","lever_effects":[{"lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","change":30.0}]}],"world_update":"The split budget meets a shrinking US base, a Brno plant at 376 h/week below its 400 h tripwire, and a US duty now at 10% on EU pumps. Harbor Ridge conditions effort on written price protection. SEA buyers hold 2027 orders for a local HCMC service test.","surprise":"Brno logs a fourth consecutive week under 400 h after a further fitter leaves in January, and Tampere must start the US-SEP-2604 fallback, risking its 2027-01-15 ship date.","surprise_detail":{"event":"Brno logs a fourth consecutive week under 400 h after a further fitter leaves in January, and Tampere must start the US-SEP-2604 fallback, risking its 2027-01-15 ship date.","plausible_because":"Hours fell from 406 to 372-376 with fitters down from 12 to 10 and five leavers in November; fitter attrition is ongoing.","cites":["brno_assembly_hours_weekly.csv#since-2026-09","headcount_monthly.csv#Brno","us_separator_orders_open.csv#US-SEP-2604","decisions.csv#brno-assembly"]},"chains":[{"steps":["vireon","us_customers","harbor_ridge","us_competitor"],"description":"Written price protection releases Hazelwick and Brindlemoor and unlocks Harbor Ridge's push. Tallgrass then targets the same four accounts with 8-week lead times from March, so the protected base is contested on lead time.","cites":["us_separator_orders_open.csv#US-SEP-2608","events_log.csv#2026-05-14-13","us_pipeline_deals.csv#summary"]},{"steps":["trade_policy","harbor_ridge","sales_org"],"description":"The 10% duty narrows the price gap and strengthens the joint-quote case. The sales bonus (60% US) and the 1.5x North America accelerator then pull selling time toward US pursuits, amplifying US win-rate gains.","cites":["instruments.csv#tariff-rate","incentive_plan_2027.csv#Sales leadership bonus","incentive_plan_2027.csv#New-market accelerator"]},{"steps":["sea_competitor","sea_customers","sales_org"],"description":"The HCMC service shortlist triggers SEA holds. Flat SEA quotas and no Q1 hiring leave no sales response, so held orders are less likely to convert back before February.","cites":["events_log.csv#2026-02-01-11","incentive_plan_2027.csv#Southeast Asia quotas","decisions.csv#spearhead-southeast-asia"]},{"steps":["operations","us_customers","vireon"],"description":"Brno hours of 376 with 10 fitters constrain shipments. Releasing held orders such as Hazelwick (810 planned hours) and US-SEP-2604 both depend on Brno capacity, and a Tampere fallback would delay ship dates.","cites":["brno_assembly_hours_weekly.csv#since-2026-09","us_separator_orders_open.csv#US-SEP-2604","assumptions.csv#brno-hours"]}],"round_waterfall":[{"actor_id":"harbor_ridge","lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","eur":0.0},{"actor_id":"harbor_ridge","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":828531.23},{"actor_id":"us_competitor","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":-414265.61},{"actor_id":"sea_competitor","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-319468.47},{"actor_id":"sea_customers","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-479202.7},{"actor_id":"sales_org","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":0.0},{"actor_id":"operations","lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","eur":0.0}],"euro_vs_hold":4046199.19,"options":[{"response":"Stay the course: keep the EUR 3.5M SEA / EUR 2.5M US split and price protection for the four open separator accounts.","pros":"Honours Harbor Ridge's condition on the EUR 2.5M US commitment and keeps the SEA hold-and-test plan intact.","cons":"Brno at 376 h/week and 42.9% of US deals lost on price leave the US defence exposed."},{"response":"Shift EUR 0.5M from SEA to the US (SEA 3.0 / US 3.0) to fund a bigger Harbor Ridge push on price-lost deals.","pros":"Adds joint-pursuit capacity where 42.9% of deals are lost on price.","cons":"Cuts SEA service and distributor spend while SEA buyers are already holding orders, and US separator output is capped by Brno hours."},{"response":"Shift EUR 0.5M from US to SEA (SEA 4.0 / US 2.0) and cut US price-protection scope.","pros":"Puts more money behind SEA buyers holding orders for a local service test.","cons":"Falls below the EUR 2.5M Harbor Ridge conditions on, and reduces price protection for accounts already at risk."}]},{"round":3,"reactions":[{"actor_id":"harbor_ridge","actor_name":"Harbor Ridge (US distributor)","side":"outside: partner","reaction":"Harbor Ridge runs its dedicated Dec 2026 to Feb 2027 push on the four at-risk separator accounts, with joint quoting on price-lost bids. Effort stays conditional on Vireon's written price protection for those four accounts, and Harbor Ridge will not accept a surcharge that moves list price.","cites":["harbor_ridge_monthly.csv#last6","company_profile.csv#Harbor Ridge commercial model","incentive_plan_2027.csv#Distributor rebate","events_log.csv#2026-10-22-26","spearhead_market_comparison.csv#Lost deals with price as the reason"],"why":"Harbor Ridge earns 23% commission on list value plus a growth rebate. Growth has been negative in most recent months, so the rebate is zero, and list-price protection keeps the commission base intact. Price is the reason for 40-45% of US lost deals.","early_signal":"Written price-protection confirmation for the four accounts, release of Brindlemoor and Hazelwick orders, and Brno weekly separator hours against 400 h in early January.","lever_effects":[]},{"actor_id":"us_competitor","actor_name":"Tallgrass Pump Works and other US local makers","side":"outside: competitor","reaction":"Tallgrass holds US list prices through Q1 2027 with no raise, quotes 8-week lead times on every open US bid where Harbor Ridge competes, and its sales lead keeps direct calls on the four open separator accounts Vireon is protecting on price, presenting lead-time and service terms.","cites":["us_pipeline_deals.csv#summary","events_log.csv#2026-05-14-13","spearhead_market_comparison.csv#Lost deals with price as the reason"],"why":"Price is Vireon's largest loss reason, but Vireon's own price protection is now on those four accounts. Lead time and service is where Tallgrass can keep taking share while Brno hours sit below 400.","early_signal":"Harbor Ridge joint-quote hit rate on price-lost deals and whether the four accounts' written price protection is actually signed in early January.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":-5.0}]},{"actor_id":"sea_competitor","actor_name":"Regional pump makers in Southeast Asia","side":"outside: competitor","reaction":"Hold the ~3% Singapore/Jakarta/HCMC list cut from month 0 with no new rebates beyond existing accounts. Within 30 days, our HCMC service-centre team meets the Vireon-shortlisted buyers in Singapore, Indonesia and Vietnam with named local service staff and references, and targets the accounts holding 2027 Vireon orders through Feb 2027.","cites":["events_log.csv#2026-02-01-11","incentive_plan_2027.csv#Southeast Asia new hires","decisions.csv#spearhead-southeast-asia"],"why":"Vireon's SEA staffing stays flat with no Q1 hiring, and buyers are already holding orders for a local service test. Our service presence and price cut are the levers we control to convert those holds while avoiding a rebate war.","early_signal":"Buyer hold-to-cancel notices or shortlist confirmations from Singapore, Indonesia and Vietnam buyers after the HCMC service-team meetings, and any Vireon service-staff naming in those markets.","lever_effects":[{"lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","change":-4.0}]},{"actor_id":"us_customers","actor_name":"Vireon's US customers (water utilities, food processors)","side":"outside: customers","reaction":"Confirm acceptance of Vireon's price protection for the four open separator accounts in writing by early Jan 2027. Release held Brindlemoor (US-SEP-2603) and Hazelwick (US-SEP-2608) on that basis. Keep the service-renewal discount ask for lapsed-discount accounts.","cites":["us_separator_orders_open.csv#US-SEP-2603","us_separator_orders_open.csv#US-SEP-2608","us_service_contract_renewals.csv#SC-US-001-2026-Q4","us_service_contract_renewals.csv#SC-US-066-2026-Q3"],"why":"Price protection at list removes our main reason to hold separator orders. Brindlemoor is already in assembly and Hazelwick is scheduled. Renewal discounts stay our lever on service because the lapsed accounts asked for them.","early_signal":"Written price-protection confirmation for the four accounts, and whether Brindlemoor and Hazelwick POs are re-released before the 2027-02-26 planned ship date.","lever_effects":[{"lever":"us_volume_change_pct","lever_label":"US volume","change":-1.0},{"lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","change":-4.0}]},{"actor_id":"sea_customers","actor_name":"Water utilities and food processors in Southeast Asia","side":"outside: customers","reaction":"Singapore, Jakarta and HCMC buyers keep 2027 Vireon pump and separator orders on hold through Feb 2027 and extend the hold to March if Vireon has not named local service staff and references per country. We keep the regional pump maker with the HCMC service centre on the shortlist.","cites":["events_log.csv#2026-02-01-11","company_profile.csv#Southeast Asia","spearhead_budget.csv#Application engineering for local water utilities","decisions.csv#spearhead-southeast-asia"],"why":"Vireon's SEA plan is thin on local service: sales effort is at 90, SEA staffing is frozen, and the Q1 focus has moved to the US. A rival HCMC service centre already covers our need, so we have no reason to commit before Vireon proves local support.","early_signal":"Vireon does not name per-country local service staff and references by late January 2027, or the HCMC rival wins a shortlisted tender.","lever_effects":[{"lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","change":-8.0}]},{"actor_id":"trade_policy","actor_name":"Trade policy and regulators (US, EU, ASEAN)","side":"outside: legislation","reaction":"Trade policy holds the US duty at 10% on EU pumps and separators through Q1 2027, with no further cut or raise. The US trade bulletin is rechecked every 31 days, and no new tariff or deal is announced in the window.","cites":["instruments.csv#tariff-rate","decisions.csv#spearhead-southeast-asia","tariff_schedule.csv#Singapore-6","tariff_schedule.csv#Vietnam-7","us_tariffs_end_probability_daily.csv#monthly"],"why":"The 10% rate from the US-EU deal is the current position. Holding it keeps the tariff instrument in the 'weakened' band and avoids a new signal to competitors or buyers during the Dec 2026 to Feb 2027 hold.","early_signal":"Monthly US trade bulletin checks (each 31 days) and the prediction-market probability for US tariffs ending within 12 months, currently 27%.","lever_effects":[]},{"actor_id":"sales_org","actor_name":"Vireon's sales organisation (sales director and regional teams)","side":"inside: sales","reaction":"Sales org keeps the Q1 2027 shift: regional teams run joint pursuits with Harbor Ridge on price-threatened US separator bids and call the four open accounts. No new SEA hiring; SEA effort stays at the -10 level already set. Bookings focus stays on US deals.","cites":["incentive_plan_2027.csv#Sales leadership bonus","incentive_plan_2027.csv#New-market accelerator","incentive_plan_2027.csv#Southeast Asia quotas","decisions.csv#spearhead-southeast-asia"],"why":"The sales director's bonus is 60% on US bookings through Harbor Ridge, and the 1.5x accelerator applies only to North American bookings. SEA quotas are flat with no accelerator, so the paid effort goes to the US.","early_signal":"Weekly Brno US separator hours against the 400 h tripwire, Harbor Ridge joint-quote count, and SEA order holds reaching Feb 2027 expiry.","lever_effects":[{"lever":"us_win_rate_pct","lever_label":"US win rate on deals","change":3.0}]},{"actor_id":"operations","actor_name":"Vireon operations (Tampere engineering, Brno assembly, service)","side":"inside: operations","reaction":"Operations (Aino Niemi) formally revisits decision brno-assembly before 2026-12-07, since weekly hours have stayed under 400 for four weeks. Brno restores US separator hours to at least 400/week by December through overtime and cross-training of the 10 remaining fitters. Tampere starts the fallback for US-SEP-2604 now, not only if hours stay under 400 into January.","cites":["decisions.csv#brno-assembly","brno_assembly_hours_weekly.csv#since-2026-09","headcount_monthly.csv#Brno","us_separator_orders_open.csv#US-SEP-2604","assumptions.csv#brno-hours"],"why":"The tripwire is crossed and the fitter base is shrinking (11 then 10 fitters). Waiting until January risks the 2027-01-15 ship date on a EUR 496k order that is already in assembly.","early_signal":"Weekly Brno US-order hours: a week at or above 400 h with 10+ fitters, and whether the 2026-12-07 revisit confirms or moves the US assembly split.","lever_effects":[{"lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","change":25.0}]}],"world_update":"Split budget is set: EUR 3.5M SEA, EUR 2.5M US defence. Brno is at 376 h/week with 10 fitters, below the 400 h tripwire. The US-EU duty sits at 10%. Four US separator accounts await written price protection. SEA buyers hold 2027 orders pending named local service staff.","surprise":"","surprise_detail":{"event":"","plausible_because":"","cites":[]},"chains":[{"steps":["operations","harbor_ridge","us_customers","us_volume"],"description":"Brno hours drive US delivery. Harbor Ridge's push and released Brindlemoor and Hazelwick orders need assembly capacity, so Brno hours cap the whole US defence.","cites":["brno_assembly_hours_weekly.csv#since-2026-09","decisions.csv#brno-assembly","harbor_ridge_reaction","us_separator_orders_open.csv#US-SEP-2603"]},{"steps":["sea_customers","sea_competitor","sea_volume"],"description":"SEA buyers hold orders pending local service proof. The HCMC rival meets the same buyers with named staff, so held volume moves to the competitor.","cites":["events_log.csv#2026-02-01-11","sea_customers_reaction","sea_competitor_reaction"]},{"steps":["sales_org","sea_customers","sea_volume"],"description":"Sales shifts effort to the US and keeps SEA staffing flat. That leaves buyers without named service staff, extending the hold to March.","cites":["incentive_plan_2027.csv#Southeast Asia quotas","incentive_plan_2027.csv#Sales leadership bonus","sales_org_reaction"]},{"steps":["us_competitor","harbor_ridge","us_service_renewal_rate_pct"],"description":"Tallgrass offers 8-week lead times and direct calls to the same four accounts Vireon protects on price. Renewals weaken as buyers gain alternatives.","cites":["events_log.csv#2026-05-14-13","us_pipeline_deals.csv#summary","us_competitor_reaction"]},{"steps":["trade_policy","harbor_ridge","us_win_rate_pct"],"description":"Holding the 10% duty narrows the price gap with local makers. That supports joint quoting on price-lost bids.","cites":["instruments.csv#tariff-rate","spearhead_market_comparison.csv#Lost deals with price as the reason","trade_policy_reaction"]}],"round_waterfall":[{"actor_id":"us_competitor","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":0.0},{"actor_id":"sea_competitor","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":0.0},{"actor_id":"us_customers","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":0.0},{"actor_id":"sea_customers","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-423417.55},{"actor_id":"sales_org","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":0.0},{"actor_id":"operations","lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","eur":-38646.99}],"euro_vs_hold":4984328.76,"options":[{"response":"Stay the course: keep the EUR 3.5M SEA / EUR 2.5M US split and price protection for the four open separator accounts.","pros":"Keeps Harbor Ridge's conditional US push alive and protects the 31% margin on US separators at 5% net price, with no new spend moves before the Brno check.","cons":"Brno is at 376 h/week against the 400 h tripwire, and 42.9% of lost deals are on price. US defence may not deliver with 10 fitters."},{"response":"Shift EUR 1.0M from US defence to Southeast Asia (SEA 4.5, US 1.5).","pros":"Puts money where SEA buyers are holding 2027 orders pending local service staff, which the HCMC service centre can target.","cons":"Weakens Harbor Ridge's conditional effort and the price-protection commitment. The shrinking US base and 84.2% renewal rate are put at more risk."},{"response":"Shift EUR 1.0M from SEA to US defence (SEA 2.5, US 3.5).","pros":"Adds money to the base where 42.9% of lost deals are on price and four separator accounts await price protection.","cons":"Brno hours cap US delivery under 400 h/week, so extra spend may not convert. The tariff instrument is now at 10%, with end probability at 27%, and SEA holds stay open."}]}],"outcome":{"rows":[{"actor_id":"vireon_move","lever":"sea_spend_eur_m","lever_label":"Spend in Southeast Asia","eur":501650.32},{"actor_id":"vireon_move","lever":"us_spend_eur_m","lever_label":"Spend in the US","eur":-1382653.97},{"actor_id":"harbor_ridge","lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","eur":1898912.28},{"actor_id":"us_competitor","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":-1350709.31},{"actor_id":"sea_competitor","lever":"sea_price_vs_local","lever_label":"Southeast Asia price versus local makers","eur":-471830.92},{"actor_id":"us_customers","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":-345031.88},{"actor_id":"us_customers","lever":"us_volume_change_pct","lever_label":"US volume","eur":-576672.7},{"actor_id":"sea_customers","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-1250726.65},{"actor_id":"sales_org","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":918689.21},{"actor_id":"sales_org","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":79357.33},{"actor_id":"sales_org","lever":"sales_effort_sea_index","lever_label":"Southeast Asia sales effort","eur":-382179.22},{"actor_id":"operations","lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","eur":156222.54},{"actor_id":"vireon","lever":"us_price_protection_accounts","lever_label":"US accounts given price protection","eur":0.0},{"actor_id":"harbor_ridge","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":828531.23},{"actor_id":"sea_competitor","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-319468.47}],"move_sum_eur":-1695910.21,"total_vs_no_move_eur":-1695910.24,"hold_baseline_eur":-6680239.0,"hold_rows":[{"actor_id":"harbor_ridge","lever":"hr_effort_index","lever_label":"Harbor Ridge selling effort","eur":-1848386.61},{"actor_id":"us_competitor","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":-2185237.18},{"actor_id":"us_customers","lever":"us_service_renewal_rate_pct","lever_label":"US service renewals","eur":-321310.94},{"actor_id":"us_customers","lever":"us_volume_change_pct","lever_label":"US volume","eur":-843489.35},{"actor_id":"sea_customers","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-1299487.1},{"actor_id":"sales_org","lever":"sales_effort_sea_index","lever_label":"Southeast Asia sales effort","eur":0.0},{"actor_id":"vireon","lever":"us_price_protection_accounts","lever_label":"US accounts given price protection","eur":0.0},{"actor_id":"sea_competitor","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":-366270.37},{"actor_id":"sales_org","lever":"us_win_rate_pct","lever_label":"US win rate on deals","eur":183942.54},{"actor_id":"sales_org","lever":"sea_volume_change_pct","lever_label":"Southeast Asia volume","eur":0.0},{"actor_id":"operations","lever":"brno_us_hours_week","lever_label":"Brno hours on US orders","eur":0.0}],"hold_source":"eng-hold-s1","reconciles":true,"vs_hold_eur":4984328.76,"per_round":[2884499.02,4046199.19,4984328.76],"findings":[{"finding":"Brno US separator hours are 376 a week against the 400 needed, with fitters down from 12 to 10. The tripwire is crossed, yet the Brno decision still reads armed. Price protection and lead-time selling are not credible until assembly recovers.","kind":"weakness","euro_impact":"high"},{"finding":"Price protection holds the four open US separator accounts near 31% margin at 5% duty versus about 18% at 15%. The duty now sits at 10%, so the protection is worth most if that rate holds. A tariff reversal would erase the gain.","kind":"opportunity","euro_impact":"high"},{"finding":"SEA buyers hold 2027 orders until named local service staff and references are shown per country. The regional rival's Ho Chi Minh City service centre is the differentiator, since price is at par. The plan does not yet fund or name that staff, and the application engineering line is the fastest fix.","kind":"interaction","euro_impact":"high"},{"finding":"The SEA budget conflicts with the sales plan. Sales expansion is funded while Q1 hiring is frozen, new SEA hires earn no commission for six months, and SEA quotas have no accelerator. The bonus is 60% US-weighted, and the accelerator applies only to North America.","kind":"weakness","euro_impact":"high"},{"finding":"Service renewals are conditioned on discounts, which contradicts renewing at list price. Three US contracts lapsed after discount requests, and the discount-only stance risks further lapses.","kind":"weakness","euro_impact":"medium"}]}}; // FIXTURE-PLACEHOLDER (data shaped like web/contract.md, built from runs/live-typed-split-s1)
+
+const NS = "http://www.w3.org/2000/svg";
+const MINUS = "−", NEAR0 = 50000, TOTAL = 3;
+const $ = id => document.getElementById(id);
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function add(p, ...kids) { for (const k of kids) { if (k == null || k === false) continue; p.appendChild(typeof k === "string" ? document.createTextNode(k) : k); } return p; }
+function sv(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function cut(s, n) { s = String(s || "").trim(); if (s.length <= n) return s; let c = s.slice(0, n); const i = c.lastIndexOf(" "); if (i > n * 0.5) c = c.slice(0, i); return c.replace(/[\s,;:.\-]+$/, "") + "…"; }
+
+/* ---------- euros ---------- */
+const near0 = x => Math.abs(x) < NEAR0;
+function fm(x) { return near0(x) ? "≈ €0" : (x < 0 ? MINUS : "+") + "€" + (Math.abs(x) / 1e6).toFixed(1) + "m"; }
+const ecls = x => near0(x) ? "zero" : x < 0 ? "loss" : "gain";
+function eur(x, cls) { return el("span", "eur " + ecls(x) + (cls ? " " + cls : ""), fm(x)); }
+const ink = x => (x < 0 ? "var(--loss)" : "var(--gain)");
+
+/* ---------- lanes (brief 6.1) ---------- */
+const LANES = [["Outside", [["harbor_ridge", "Harbor Ridge"], ["us_competitor", "US rivals"], ["sea_competitor", "SEA rivals"], ["us_customers", "US customers"], ["sea_customers", "SEA customers"], ["trade_policy", "Trade policy"]]],
+  ["Inside", [["sales_org", "Sales organisation"], ["operations", "Operations, Brno"]]]];
+const ACTORS = LANES.flatMap(g => g[1]).map(a => a[0]);
+const SHORT = Object.fromEntries(LANES.flatMap(g => g[1]));
+const LANE_IDS = new Set([...ACTORS, "vireon"]);
+const isVir = id => id === "vireon" || id === "vireon_move";
+const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ({1: "st", 2: "nd", 3: "rd"}[n % 10] || "th"));
+const mmss = s => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
+
+/* ---------- state ---------- */
+const S = {cfg: null, decide: null, dstate: "loading", game: null, pickMove: null, sel: null, choice: 0, choiceFor: -1, own: "",
+  busy: false, t0: 0, err: null, lastBody: null, seen: 0, reveal: null, fails: 0, pollT: null, revT: null, tickT: null, mobile: false, abSig: ""};
+
+const rounds = () => (S.game && S.game.rounds) || [];
+const moveCfg = id => S.cfg && S.cfg.moves.find(m => m.id === id);
+const moveDecide = id => S.decide && S.decide.moves.find(m => m.id === id);
+const moveShort = id => (moveDecide(id) && moveDecide(id).short_title) || (moveCfg(id) && moveCfg(id).title) || id;
+const isReplayOnly = () => S.cfg && !S.cfg.live;
+function rowsFor(round, actor) { return (round.round_waterfall || []).filter(w => actor === "vireon" ? isVir(w.actor_id) : w.actor_id === actor); }
+const sumRows = rows => rows.reduce((a, w) => a + (+w.eur || 0), 0);
+const reactionOf = (round, actor) => (round.reactions || []).find(x => x.actor_id === actor);
+function respText(i) { // the response given before round i+1 (i is 1-based)
+  const g = S.game; if (!g) return "";
+  if (g.mode === "replay" && g.replay_picks) {
+    const k = g.replay_picks[Math.min(i - 1, g.replay_picks.length - 1)];
+    const o = g.rounds[i - 1] && g.rounds[i - 1].options && g.rounds[i - 1].options[k - 1];
+    if (o) return o.response;
+  }
+  return g.responses[i - 1] || "";
+}
+function vireonText(c) { return c === 1 ? ((moveCfg(S.game.move) || {}).title || S.game.move) : respText(c - 1); }
+function gist(x) {
+  const le = (x && x.lever_effects) || [];
+  if (!le.length) return {text: "No priced effect", more: 0};
+  const a = le[0].change > 0 ? " ↑" : le[0].change < 0 ? " ↓" : "";
+  return {text: (le[0].lever_label || le[0].lever) + a, more: le.length - 1};
+}
+function ordActors(round) { return ACTORS.filter(a => reactionOf(round, a) || rowsFor(round, a).length); }
+
+/* ---------- api (real or fixture) ---------- */
+async function api(path, body) {
+  if (FX) return fxApi(path, body);
+  try {
+    const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+    let j = {}; try { j = await r.json(); } catch (e) { /* not json */ }
+    return {ok: r.ok, status: r.status, j};
+  } catch (e) { return {ok: false, status: 0, j: {error: "The server did not answer."}}; }
+}
+
+/* ---------- chart pieces ---------- */
+function axisOf(moves) {
+  const v = [0]; moves.forEach(m => v.push(...m.per_play_eur));
+  const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.04 || 1;
+  return {min: lo - pad, max: hi + pad};
+}
+function dotStrip(m, ax, w, label) {
+  const H = 22, top = label ? 16 : 0, pad = 8, x = v => pad + (v - ax.min) / (ax.max - ax.min) * (w - 2 * pad);
+  const s = sv("svg", {width: w, height: H + top, viewBox: `0 0 ${w} ${H + top}`, role: "img", class: "strip", style: "max-width:100%;height:auto"});
+  sv("title", {}, s).textContent = m.short_title + ": " + m.per_play_eur.map(fm).join(", ");
+  sv("line", {x1: x(0), x2: x(0), y1: top, y2: top + H, stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "3 3"}, s);
+  if (label) {
+    const t = sv("text", {x: Math.min(Math.max(x(0), 44), w - 44), y: 12, "text-anchor": "middle", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s);
+    t.textContent = "doing nothing";
+  }
+  m.per_play_eur.forEach(v => sv("circle", {cx: x(v), cy: top + 11, r: 4, fill: v > 0 ? "var(--gain)" : "var(--loss)", stroke: "#fff", "stroke-width": 0.75}, s));
+  sv("line", {x1: x(m.mean_eur), x2: x(m.mean_eur), y1: top + 2, y2: top + H - 2, stroke: "var(--ink)", "stroke-width": 2}, s);
+  return s;
+}
+function mean(m) { return m.mean_eur; }
+function srcAttr(node, path) { const s = S.decide && S.decide.sources && S.decide.sources[path]; if (s) node.setAttribute("data-src", s); return node; }
+
+/* ---------- decide panel (6.2) ---------- */
+function lowerFirst(t) { t = String(t || ""); return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t; }
+const WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten"};
+function renderDecide() {
+  const box = $("decide"); box.textContent = "";
+  const d = S.decide;
+  if (S.dstate === "loading") { add(box, el("h1", null, "Loading the comparison…")); return; }
+  if (!d) {
+    add(box, el("h1", null, "Comparison unavailable"));
+    const p = el("p", "head2"); const a = el("a", null, "Open the playbook"); a.href = "/playbook"; add(p, a); add(box, p); return;
+  }
+  const h = d.headline, n = h.n;
+  const h1 = el("h1");
+  add(h1, "Best move found: " + lowerFirst(h.best_title) + ": ");
+  add(h1, srcAttr(eur(h.best_mean_eur), "headline.best_mean_eur"), " vs doing nothing, ahead in " + h.best_n_positive + " of " + n + " plays.");
+  add(box, h1);
+  const p2 = el("p", "head2");
+  add(p2, "The proposal (" + lowerFirst(String(h.proposal_title).replace(/\s*\(the proposal\)\s*/i, "")) + "): ", srcAttr(eur(h.proposal_mean_eur), "headline.proposal_mean_eur"), ", " + h.proposal_n_positive + " of " + n + ".");
+  add(box, p2);
+  add(box, el("p", "rec", n + " plays per move, recorded " + d.recorded_date));
+  const moves = d.moves.slice().sort((a, b) => b.mean_eur - a.mean_eur), ax = axisOf(moves);
+  const nm = moves.length;
+  add(box, el("h2", null, (WORDS[nm] || nm) + " moves, " + (WORDS[n] || n).toLowerCase() + " plays each"));
+  moves.forEach((m, i) => {
+    const can = !S.game && canPick(m.id), on = !S.game && S.pickMove === m.id;
+    const r = el("div", "mrow" + (on ? " on" : "") + (can ? "" : " off"));
+    const t = el("div", "t"); add(t, el("b", null, m.short_title), srcAttr(eur(m.mean_eur), "moves." + m.id + ".mean_eur")); add(r, t);
+    add(r, dotStrip(m, ax, 260, i === 0));
+    add(r, el("div", "cap", m.n_positive + " of " + m.n + " beat doing nothing"));
+    if (can) r.onclick = () => { S.pickMove = m.id; render(); };
+    add(box, r);
+  });
+  add(box, el("h2", null, "The plan"), el("p", "plan", d.plan_sentence));
+  add(box, el("h2", null, "Trigger"));
+  const tg = el("div", "trig"); add(tg, el("span", "tag sig", "Trigger"), " ", d.trigger); add(box, tg);
+  add(box, el("h2", null, "Signals to watch"));
+  const sg = el("div", "sig");
+  d.signals.forEach(x => { const r = el("div"); add(r, x.name, el("br"), el("span", "chip", x.file)); add(sg, r); });
+  add(box, sg);
+  const a = el("a", null, "The full playbook "); a.href = "/playbook";
+  const ar = sv("svg", {width: 14, height: 10, viewBox: "0 0 14 10", "aria-hidden": "true"}); sv("path", {d: "M0 5H12M8 1L12 5L8 9", fill: "none", stroke: "currentColor", "stroke-width": 1.6}, ar);
+  a.appendChild(ar); add(box, el("p", null), a); box.lastChild.previousSibling; box.removeChild(box.lastChild); box.lastChild.appendChild(a);
+}
+function canPick(id) { return !!moveCfg(id) && (!isReplayOnly() || id === S.cfg.replay.move); }
+
+/* ---------- top bar ---------- */
+function renderTop() {
+  const g = S.game;
+  $("movetitle").textContent = g ? moveShort(g.move) : "";
+  const replay = g ? g.mode === "replay" : isReplayOnly();
+  const chip = $("modechip"); chip.textContent = replay ? "Replay: recorded game, not live" : "Live"; chip.className = replay ? "replay" : "";
+  let rp = "";
+  if (g) {
+    if (g.finished) rp = "Finished";
+    else if (phase() === "busy") rp = g.rounds_done >= TOTAL ? "Finishing…" : "Round " + (g.rounds_done + 1) + " of " + TOTAL;
+    else rp = "Round " + Math.max(1, g.rounds_done) + " of " + TOTAL;
+  }
+  $("roundprog").textContent = rp;
+}
+
+/* ---------- phase ---------- */
+function phase() {
+  const g = S.game;
+  if (!g) return S.err ? "pickererr" : "picker";
+  if (S.err) return "error";
+  if (S.busy || g.status === "queued" || g.status === "running" || S.reveal) return "busy";
+  if (g.finished && g.outcome) return "outcome";
+  if (g.rounds_done > 0) return "choose";
+  return "busy";
+}
+
+/* ---------- picker ---------- */
+function renderPicker(area) {
+  const box = el("div", "picker");
+  add(box, el("h2", null, "Which move do you want to test?"));
+  const moves = (S.cfg && S.cfg.moves) || [], ax = S.decide ? axisOf(S.decide.moves) : null;
+  const list = el("div");
+  moves.forEach(m => {
+    const can = canPick(m.id), on = S.pickMove === m.id;
+    const r = el("div", "pick" + (on ? " on" : "") + (can ? "" : " off"));
+    const inp = el("input"); inp.type = "radio"; inp.name = "mv"; inp.checked = on; inp.disabled = !can; inp.setAttribute("aria-label", m.title);
+    const nm = el("div", "nm", m.title);
+    const dm = moveDecide(m.id);
+    const proposal = S.decide && S.decide.headline.proposal_move === m.id;
+    if (!can) add(nm, el("div", "sub", "Live play only"));
+    else if (proposal && !isReplayOnly()) add(nm, el("div", "sub", "The proposal on the table"));
+    else if (isReplayOnly() && can) add(nm, el("div", "sub", "The recorded game"));
+    add(r, inp, nm);
+    const st = el("div", "strip");
+    if (dm && ax) st.appendChild(dotStrip(dm, ax, 260, false));
+    add(r, st);
+    const me = el("div", "mean"); if (dm) add(me, eur(dm.mean_eur)); add(r, me);
+    if (can) r.onclick = () => { S.pickMove = m.id; render(); };
+    add(list, r);
+  });
+  add(box, list);
+  area.appendChild(box);
+}
+
+/* ---------- board ---------- */
+const rowH = () => parseInt(getComputedStyle(document.documentElement).getPropertyValue("--row")) || 56;
+function revealing(c) { return !!S.reveal && S.reveal.round === c; }
+function inProgress(c) { const g = S.game; return phase() === "busy" && c === g.rounds_done + 1 && c <= TOTAL; }
+function shown(c, idx) { return !revealing(c) || idx < S.reveal.k; }
+
+function cellNode(c, actor, idx, r) {
+  const g = S.game, round = r, nm = SHORT[actor] || actor;
+  const d = el("div", "cell"); d.dataset.c = c; d.dataset.a = actor;
+  if (!round) { if (inProgress(c)) { d.className += " wait"; d.textContent = nm + " is deciding…"; } else d.className += " empty"; return d; }
+  if (!shown(c, idx)) { d.className += " wait"; d.textContent = nm + " is deciding…"; return d; }
+  const x = reactionOf(round, actor);
+  const sum = sumRows(rowsFor(round, actor));
+  const gi = gist(x);
+  const l1 = el("div", "gist", gi.text); if (gi.more > 0) add(l1, el("span", "more", "+" + gi.more + " more"));
+  add(d, l1, eur(sum, "ce"));
+  if (S.sel && S.sel.k === "cell" && S.sel.round === c && S.sel.actor === actor) d.className += " sel";
+  d.onclick = () => select({k: "cell", round: c, actor});
+  return d;
+}
+function vireonCell(c, round) {
+  const g = S.game, d = el("div", "cell slim"); d.dataset.c = c; d.dataset.a = "vireon";
+  const known = c === 1 || g.responses.length >= c - 1;
+  if (!known) { d.className += " empty"; return d; }
+  if (!round && !inProgress(c)) { d.className += " empty"; return d; }
+  const t = vireonText(c);
+  const l = el("div", "gist"); l.appendChild(el("span", "txt", cut(t, 50)));
+  d.appendChild(l);
+  if (round) { const rows = rowsFor(round, "vireon"); if (rows.length && shown(c, 8)) add(d, eur(sumRows(rows), "ce")); }
+  if (S.sel && S.sel.k === "vireon" && S.sel.round === c) d.className += " sel";
+  d.onclick = () => select({k: "vireon", round: c});
+  return d;
+}
+function surpriseCell(c, round) {
+  const d = el("div", "cell slim"); d.dataset.c = c; d.dataset.a = "surprise";
+  if (!round) { if (inProgress(c)) { d.className += " wait"; d.textContent = "Game master is deciding…"; } else d.className += " empty"; return d; }
+  if (!shown(c, 9)) { d.className += " wait"; d.textContent = "Game master is deciding…"; return d; }
+  const ev = (round.surprise_detail && round.surprise_detail.event) || round.surprise;
+  if (!ev) { d.className += " empty"; add(d, el("span", "muted txt", "None this round")); return d; }
+  const l = el("div", "gist"); add(l, el("span", "tag sig", "Surprise"), " ", el("span", "txt", cut(ev, 60))); d.appendChild(l);
+  if (S.sel && S.sel.k === "surprise" && S.sel.round === c) d.className += " sel";
+  d.onclick = () => select({k: "surprise", round: c});
+  return d;
+}
+function totalSums() {
+  const t = {};
+  // PARALLAX-QUESTION: outcome.rows has the company-response rows (actor vireon) only summed over all rounds; no per-round split, so they go in the Vireon total only.
+  const o = S.game && S.game.outcome; if (o) (o.rows || []).forEach(w => { if (w.actor_id === "vireon") t.vireon = (t.vireon || 0) + (+w.eur || 0); });
+  rounds().forEach(r => (r.round_waterfall || []).forEach(w => { const a = isVir(w.actor_id) ? "vireon" : w.actor_id; t[a] = (t[a] || 0) + (+w.eur || 0); }));
+  return t;
+}
+function totalCell(actor, sums, mx) {
+  const d = el("div", "tcell"); const v = sums[actor];
+  if (v == null || !rounds().length) { return d; }
+  const H = rowH(), W = 120, z = 60, len = Math.min(54, Math.abs(v) / mx * 54);
+  const s = sv("svg", {width: W, height: H, viewBox: `0 0 ${W} ${H}`}, d);
+  sv("title", {}, s).textContent = (SHORT[actor] || "Vireon") + " over the rounds played: " + fm(v);
+  if (!near0(v)) {
+    const x0 = v >= 0 ? z : z - len, fill = ink(v);
+    sv("rect", {x: x0, y: 8, width: Math.max(len, 1), height: 14, fill}, s);
+    sv("rect", {x: x0, y: 8, width: Math.max(len, 1), height: 14, fill: "url(#hatch)"}, s);
+  }
+  sv("line", {x1: z, x2: z, y1: 4, y2: 26, stroke: "var(--line)", "stroke-width": 1}, s);
+  const tip = near0(v) ? z : v >= 0 ? z + len : z - len;
+  const lab = sv("text", {x: Math.min(Math.max(tip, 24), W - 24), y: H - 10, "text-anchor": "middle", class: "lbl", fill: near0(v) ? "var(--ink3)" : ink(v)}, s);
+  lab.textContent = fm(v);
+  if (S.sel && S.sel.k === "total" && S.sel.actor === actor) d.className += " sel";
+  d.onclick = () => select({k: "total", actor});
+  return d;
+}
+
+function renderBoard(area) {
+  const g = S.game, board = el("div", "board"); board.id = "board";
+  const R = rounds();
+  add(board, el("div", "bh corner"));
+  for (let c = 1; c <= TOTAL; c++) {
+    const r = R[c - 1], h = el("div", "bh"); h.dataset.c = c;
+    if (inProgress(c)) {
+      const q = g.status === "queued" && g.queue_position > 0;
+      h.textContent = "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000));
+    } else if (r && !revealing(c)) {
+      h.textContent = "Round " + c;
+      const n = ordActors(r).filter(a => near0(sumRows(rowsFor(r, a)))).length + (ACTORS.length - ordActors(r).length);
+      if (n > 0) add(h, el("span", "sub", n + " of " + ACTORS.length + " with no priced effect"));
+      if (S.sel && S.sel.k === "round" && S.sel.round === c) h.className += " sel";
+      h.onclick = () => select({k: "round", round: c});
+    } else { h.textContent = "Round " + c; add(h, el("span", "sub", r ? "" : "to play")); h.style.cursor = "default"; }
+    add(board, h);
+  }
+  add(board, (() => { const h = el("div", "bh tot", "Total"); add(h, el("span", "sub", "all rounds")); return h; })());
+  const sums = totalSums(), mx = Math.max(1e6, ...Object.values(sums).map(Math.abs));
+  let idx = 0;
+  const lane = (name, side, slim) => { const l = el("div", "lane" + (slim ? " slim" : "")); add(l, el("b", null, name)); if (side) add(l, el("span", "side", side)); return l; };
+  LANES.forEach(([gname, acts]) => {
+    add(board, el("div", "grp", gname));
+    acts.forEach(([id, short]) => {
+      let side = ""; for (const r of R) { const x = reactionOf(r, id); if (x && x.side) { side = x.side; break; } }
+      add(board, lane(short, side));
+      for (let c = 1; c <= TOTAL; c++) add(board, cellNode(c, id, ACTORS.indexOf(id), R[c - 1]));
+      add(board, totalCell(id, sums, mx));
+    });
+  });
+  add(board, lane("Vireon (you)", "your move and responses", true));
+  for (let c = 1; c <= TOTAL; c++) add(board, vireonCell(c, R[c - 1]));
+  add(board, totalCell("vireon", sums, mx));
+  add(board, lane("Surprise (game master)", "", true));
+  for (let c = 1; c <= TOTAL; c++) add(board, surpriseCell(c, R[c - 1]));
+  add(board, el("div", "tcell"));
+  add(board, el("div", "trow lab", "Euros vs doing nothing, after the round"));
+  for (let c = 1; c <= TOTAL; c++) {
+    const r = R[c - 1], t = el("div", "trow v");
+    if (r && r.euro_vs_hold != null && !revealing(c)) add(t, eur(r.euro_vs_hold));
+    add(board, t);
+  }
+  add(board, el("div", "trow"));
+  area.appendChild(board);
+}
+
+function renderMobileBoard(area) {
+  const g = S.game, R = rounds(), wrap = el("div");
+  const row = (nm, c2, node, onclick, sel) => { const m = el("div", "mr" + (sel ? " sel" : "")); add(m, el("div", "nm", nm), node); if (onclick) m.onclick = onclick; return m; };
+  for (let c = 1; c <= TOTAL; c++) {
+    const r = R[c - 1], card = el("section", "rcard");
+    const h = el("h3");
+    if (inProgress(c)) {
+      const q = g.status === "queued" && g.queue_position > 0;
+      h.textContent = "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000));
+    } else {
+      h.textContent = "Round " + c; if (r && !revealing(c)) { add(h, "  "); add(h, eur(r.euro_vs_hold || 0)); h.onclick = () => select({k: "round", round: c}); }
+    }
+    add(card, h);
+    if (r || inProgress(c)) {
+      ACTORS.forEach((a, i) => {
+        const nm = SHORT[a];
+        if (!r || !shown(c, i)) { add(card, row(nm, c, el("div", "g muted", nm + " is deciding…"))); return; }
+        const x = reactionOf(r, a), gi = gist(x), sum = sumRows(rowsFor(r, a));
+        const body = el("div", "g"); add(body, gi.text, gi.more > 0 ? " +" + gi.more + " more" : "", el("br"), eur(sum, "ce"));
+        add(card, row(nm, c, body, () => select({k: "cell", round: c, actor: a}), S.sel && S.sel.k === "cell" && S.sel.round === c && S.sel.actor === a));
+      });
+      const vt = (c === 1 || g.responses.length >= c - 1) ? vireonText(c) : "";
+      if (vt) { const b = el("div", "g"); b.textContent = cut(vt, 50); if (r) { const vr = rowsFor(r, "vireon"); if (vr.length) add(b, el("br"), eur(sumRows(vr), "ce")); } add(card, row("Vireon (you)", c, b, () => select({k: "vireon", round: c}), S.sel && S.sel.k === "vireon" && S.sel.round === c)); }
+      if (r && ((r.surprise_detail && r.surprise_detail.event) || r.surprise) && shown(c, 9)) { const b = el("div", "g"); add(b, el("span", "tag sig", "Surprise"), " ", cut(r.surprise, 60)); add(card, row("Surprise (game master)", c, b, () => select({k: "surprise", round: c}), S.sel && S.sel.k === "surprise" && S.sel.round === c)); }
+    } else add(card, row("", c, el("div", "g muted", "to play")));
+    add(wrap, card);
+  }
+  const sums = totalSums(), card = el("section", "rcard"); add(card, el("h3", null, "Total over the rounds played"));
+  const mx = Math.max(1e6, ...Object.values(sums).map(Math.abs));
+  ACTORS.concat(["vireon"]).forEach(a => { if (sums[a] == null) return; const b = el("div", "g"); b.appendChild(eur(sums[a], "ce")); const m = row(a === "vireon" ? "Vireon (you)" : SHORT[a], 0, b, () => select({k: "total", actor: a}), S.sel && S.sel.k === "total" && S.sel.actor === a); add(card, m); });
+  add(wrap, card);
+  area.appendChild(wrap);
+}
+
+/* chain connectors (brief 6.1): SVG paths in each round column's left gutter */
+function chainsFor(round, actor) { return (round.chains || []).filter(ch => ch.steps.includes(actor)); }
+function drawChains() {
+  const board = $("board"); if (!board || S.mobile) return;
+  const old = board.querySelector("svg.chains"); if (old) old.remove();
+  const br = board.getBoundingClientRect();
+  const s = sv("svg", {class: "chains", width: board.scrollWidth, height: board.scrollHeight});
+  const defs = sv("defs", {}, s);
+  [["ar0", "var(--ink3)"], ["ar1", "var(--accent)"]].forEach(([id, col]) => {
+    const m = sv("marker", {id, markerWidth: 7, markerHeight: 7, refX: 6, refY: 3.5, orient: "auto", markerUnits: "userSpaceOnUse"}, defs);
+    sv("path", {d: "M0 0L7 3.5L0 7z", fill: col}, m);
+  });
+  const sel = S.sel;
+  const items = [];
+  rounds().forEach((r, ri) => {
+    const c = ri + 1; if (revealing(c)) return;
+    (r.chains || []).forEach((ch, i) => {
+      const steps = ch.steps.filter((a, k) => LANE_IDS.has(a) && ch.steps.indexOf(a) === k);
+      if (steps.length < 2) return;
+      const pts = steps.map(a => { const n = board.querySelector(`.cell[data-c="${c}"][data-a="${a}"]`); if (!n) return null; const b = n.getBoundingClientRect(); return {x: b.left - br.left, y: b.top - br.top + b.height / 2}; });
+      if (pts.some(p => !p)) return;
+      const on = !!sel && ((sel.k === "cell" && sel.round === c && steps.includes(sel.actor)) || (sel.k === "vireon" && sel.round === c && steps.includes("vireon")));
+      items.push({pts, i, on});
+    });
+  });
+  items.sort((a, b) => a.on - b.on).forEach(({pts, i, on}) => {
+    const x = pts[0].x + 3 + i * 3, xl = pts[0].x + 19;
+    let d = `M${xl} ${pts[0].y}H${x}V${pts[pts.length - 1].y}H${xl}`;
+    for (let k = 1; k < pts.length - 1; k++) d += `M${x} ${pts[k].y}H${xl}`;
+    sv("path", {d, fill: "none", stroke: on ? "var(--accent)" : "var(--ink3)", "stroke-width": on ? 2 : 1.5, "marker-end": `url(#${on ? "ar1" : "ar0"})`}, s);
+  });
+  board.appendChild(s);
+}
+
+/* ---------- rail ---------- */
+function railValues() {
+  const g = S.game; if (!g) return [];
+  if (g.outcome && g.outcome.per_round && g.outcome.per_round.length) return g.outcome.per_round;
+  return g.rounds.filter(r => r.euro_vs_hold != null).map(r => r.euro_vs_hold);
+}
+function renderRail() {
+  const vals = railValues(), has = vals.length > 0, last = has ? vals[vals.length - 1] : 0;
+  const bn = $("bignum"); bn.textContent = ""; bn.className = has ? "" : "zero";
+  if (has) add(bn, eur(last)); else bn.textContent = "≈ €0";
+  $("caption").textContent = (has ? "" : "No move played yet. ") + "vs doing nothing · 24-month gross margin · computed by the ledger";
+  const sw = $("swing"); sw.textContent = "";
+  const W = 280, Hh = 90, L = 10, Rr = 58, T = 14, B = 62, pts = [0].concat(vals);
+  const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), span = (hi - lo) || 1e6;
+  const y = v => B - (v - (lo - span * 0.3)) / (span * 1.4) * (B - T);
+  const x = i => L + i * (W - L - Rr) / 3;
+  const s = sv("svg", {width: W, height: Hh, viewBox: `0 0 ${W} ${Hh}`, role: "img"}, sw);
+  sv("title", {}, s).textContent = has ? "Result vs doing nothing after each round: " + vals.map(fm).join(", ") : "No rounds played yet";
+  sv("line", {x1: L, x2: W, y1: y(0), y2: y(0), stroke: "var(--line)", "stroke-width": 1, "stroke-dasharray": "4 3"}, s);
+  const dn = sv("text", {x: W, y: y(0) + 14, "text-anchor": "end", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s); dn.textContent = "doing nothing";
+  if (has) {
+    sv("polyline", {points: pts.map((v, i) => x(i) + "," + y(v)).join(" "), fill: "none", stroke: "var(--ink)", "stroke-width": 2, "stroke-linejoin": "round"}, s);
+    sv("circle", {cx: x(0), cy: y(0), r: 3, fill: "var(--ink)"}, s);
+    const n = pts.length - 1;
+    sv("circle", {cx: x(n), cy: y(last), r: 6, fill: ink(last)}, s);
+    const t = sv("text", {x: x(n) + 10, y: y(last) + 5, "font-size": 14, "font-weight": 600, fill: near0(last) ? "var(--ink3)" : ink(last), "font-family": "var(--sans)"}, s); t.textContent = fm(last);
+  }
+  ["R0", "R1", "R2", "R3"].forEach((t, i) => { const e = sv("text", {x: x(i), y: 86, "text-anchor": "middle", "font-size": 13, fill: "var(--ink3)", "font-family": "var(--sans)"}, s); e.textContent = t; });
+  $("legend").textContent = "Hatched bars: simulated, not actual (computed by the ledger from AI-played reactions)";
+}
+
+/* ---------- drawer ---------- */
+function sec(d, label) { return add(d, el("div", "lbl", label)); }
+function chipsOf(d, cites) { const w = el("div"); (cites || []).forEach(k => add(w, el("span", "chip", k))); return add(d, w); }
+function euroLines(d, rows) {
+  const w = el("div", "rows");
+  if (!rows.length) add(w, el("div", null, "No priced effect this round."));
+  rows.forEach(r => { const l = el("div"); add(l, el("span", null, r.lever_label || r.lever), eur(+r.eur)); add(w, l); });
+  return add(d, w);
+}
+function select(sel) {
+  S.sel = (S.sel && JSON.stringify(S.sel) === JSON.stringify(sel)) ? S.sel : sel;
+  render();
+}
+function renderDrawer() {
+  const d = $("drawer"); d.textContent = ""; document.body.classList.toggle("dsheet", !!S.sel && S.mobile);
+  const s = S.sel, R = rounds();
+  if (!s) { add(d, el("p", "muted", "Click any reaction to see what it rests on.")); return; }
+  if (S.mobile) { const b = el("button", "link", "Close"); b.onclick = () => { S.sel = null; render(); }; b.style.float = "right"; add(d, b); }
+  if (s.k === "cell") {
+    const r = R[s.round - 1], x = r && reactionOf(r, s.actor); if (!r) return;
+    add(d, el("h3", null, ((x && x.actor_name) || SHORT[s.actor]) + " · Round " + s.round), el("span", "tag", "AI-generated reaction"));
+    if (x) {
+      add(d, el("p", null, x.reaction));
+      if (x.why) { const p = el("p"); add(p, el("b", null, "Why: "), x.why); add(d, p); }
+    }
+    sec(d, "Euros (computed by the ledger):"); euroLines(d, rowsFor(r, s.actor));
+    if (x && x.cites && x.cites.length) { sec(d, "Rests on:"); chipsOf(d, x.cites); }
+    if (x && x.early_signal) { sec(d, "Signal to watch:"); add(d, el("div", "sigbox", x.early_signal)); }
+    const ch = chainsFor(r, s.actor);
+    if (ch.length) { sec(d, "Triggers:"); ch.forEach(c => add(d, el("p", null, c.description))); }
+  } else if (s.k === "vireon") {
+    add(d, el("h3", null, "Vireon (you) · Round " + s.round));
+    const rep = S.game.mode === "replay" && s.round > 1;
+    add(d, el("span", "tag", s.round === 1 ? "Your move" : rep ? "Recorded response" : "Your response"));
+    add(d, el("p", null, vireonText(s.round)));
+    if (s.round === 1) { const m = moveCfg(S.game.move); if (m && m.text) add(d, el("p", null, m.text)); }
+    const r = R[s.round - 1]; if (r) { sec(d, "Euros (computed by the ledger):"); euroLines(d, rowsFor(r, "vireon")); }
+    const ch = r ? chainsFor(r, "vireon") : []; if (ch.length) { sec(d, "Triggers:"); ch.forEach(c => add(d, el("p", null, c.description))); }
+  } else if (s.k === "surprise") {
+    const r = R[s.round - 1]; if (!r) return; const sd = r.surprise_detail || {}; if (!(sd.event || r.surprise)) return;
+    add(d, el("h3", null, "Surprise (game master) · Round " + s.round), el("span", "tag sig", "Surprise"));
+    add(d, el("p", null, sd.event || r.surprise));
+    if (sd.plausible_because) { const p = el("p"); add(p, el("b", null, "Why it is plausible: "), sd.plausible_because); add(d, p); }
+    if (sd.cites && sd.cites.length) { sec(d, "Rests on:"); chipsOf(d, sd.cites); }
+    add(d, el("p", "muted", "A draw by the game master from the data, not a forecast."));
+  } else if (s.k === "round") {
+    const r = R[s.round - 1]; if (!r) return;
+    add(d, el("h3", null, "Round " + s.round + " · the world after the reactions"), el("span", "tag", "AI-generated reaction"));
+    add(d, el("p", null, r.world_update));
+    if (r.euro_vs_hold != null) { const p = el("p"); add(p, "After the round: ", eur(r.euro_vs_hold), " vs doing nothing (computed by the ledger)."); add(d, p); }
+  } else if (s.k === "total") {
+    const nm = s.actor === "vireon" ? "Vireon (you)" : SHORT[s.actor];
+    add(d, el("h3", null, nm + " · all rounds played"));
+    sec(d, "Euros (computed by the ledger):");
+    const w = el("div", "rows");
+    R.forEach((r, i) => rowsFor(r, s.actor).forEach(x => { const l = el("div"); add(l, el("span", null, "Round " + (i + 1) + ": " + (x.lever_label || x.lever)), eur(+x.eur)); add(w, l); }));
+    if (!w.childNodes.length) add(w, el("div", null, "No priced effect."));
+    add(d, w);
+    const t = totalSums()[s.actor]; if (t != null) { const p = el("p"); add(p, el("b", null, "Total: "), eur(t)); add(d, p); }
+  } else if (s.k === "finding") {
+    const o = S.game.outcome, f = o && o.findings[s.i]; if (!f) return;
+    add(d, el("h3", null, "What the debrief found"), el("span", "tag", f.kind || "Finding"));
+    add(d, el("p", null, f.finding));
+    if (f.euro_impact) add(d, el("p", "muted", "Euro impact: " + f.euro_impact));
+  }
+}
+
+/* ---------- action bar ---------- */
+function btn(label, cls, fn) { const b = el("button", "btn" + (cls ? " " + cls : ""), label); b.type = "button"; if (fn) b.onclick = fn; return b; }
+const recordedPick = () => { const g = S.game; return g && g.mode === "replay" && g.replay_picks ? g.replay_picks[Math.min(g.rounds_done - 1, g.replay_picks.length - 1)] : 0; };
+function abSignature() {
+  const g = S.game, p = phase();
+  return [p, g && g.id, g && g.rounds_done, g && g.finished, g && g.status, S.err && S.err.msg, S.pickMove, g && g.status === "queued" ? g.queue_position : "", p === "busy" ? "" : ""].join("|");
+}
+function renderActionBar() {
+  const sig = abSignature(); if (sig === S.abSig && phase() !== "busy") return; S.abSig = sig;
+  const bar = $("actionbar"); bar.textContent = "";
+  const g = S.game, p = phase();
+  if (p === "picker") {
+    const grid = el("div", "ab-grid"), left = el("div");
+    const note = isReplayOnly() ? "Live play is off here, so this plays the recorded game from stored model outputs." : "Live play: real model calls, about 1 minute per round.";
+    add(left, el("div", "muted", note));
+    const side = el("div", "ab-side"); const go = btn("Play round 1", "primary", () => startGame(isReplayOnly())); go.id = "primary"; add(side, go);
+    if (!isReplayOnly() && S.cfg) add(side, btn("Watch the recorded game", "", () => startGame(true)));
+    add(grid, left, side); bar.appendChild(grid);
+  } else if (p === "pickererr") {
+    const grid = el("div", "ab-grid"), left = el("div", "amberbox", S.err.msg); const side = el("div", "ab-side");
+    const go = btn("Watch the recorded game", "primary", () => startGame(true)); go.id = "primary"; add(side, go);
+    add(grid, left, side); bar.appendChild(grid);
+  } else if (p === "error") {
+    const grid = el("div", "ab-grid"), left = el("div", "amberbox", "This round failed: " + S.err.msg), side = el("div", "ab-side");
+    const go = btn(S.err.kind === "net" ? "Try again" : "Try the round again", "primary", retry); go.id = "primary"; add(side, go, btn("Watch the recorded game", "", () => startGame(true)));
+    add(grid, left, side); bar.appendChild(grid);
+  } else if (p === "busy") {
+    const row = el("div", "busy"), msg = el("div", "msg"), n = Math.min(g.rounds_done + 1, TOTAL);
+    const closing = g.rounds_done >= TOTAL;
+    if (g.status === "queued" && g.queue_position > 0) msg.textContent = ordinal(g.queue_position) + " in line · about 1 minute per round";
+    else if (g.mode === "replay") msg.textContent = closing ? "Finishing the game from stored model outputs." : "Replaying round " + n + " from stored model outputs.";
+    else msg.textContent = closing ? "Finishing the game and pricing the outcome." : "The world is answering round " + n + ". A round takes about a minute.";
+    const go = btn(closing ? "Finishing…" : "Round " + n + " is playing…", "primary"); go.disabled = true; go.id = "primary";
+    add(row, msg, go); bar.appendChild(row);
+  } else if (p === "choose") renderChooser(bar);
+  else if (p === "outcome") renderOutcomeBar(bar);
+}
+function renderChooser(bar) {
+  const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = g.options || [], rep = g.mode === "replay", rp = recordedPick();
+  if (S.choiceFor !== N + ":" + g.id) { S.choiceFor = N + ":" + g.id; S.choice = rep ? rp : 0; S.own = ""; }
+  const grid = el("div", "ab-grid"), left = el("div"), side = el("div", "ab-side");
+  add(left, el("h3", null, last ? "Your closing response, after round " + TOTAL : "Your response before round " + (N + 1)));
+  const rows = [];
+  opts.forEach((o, i) => {
+    const row = el("label", "opt"), inp = el("input"); inp.type = "radio"; inp.name = "resp"; inp.value = i + 1;
+    inp.onchange = () => { S.choice = i + 1; sync(); };
+    add(row, inp, el("span", "k", String(i + 1)), el("span", null, o.response));
+    if (rep && rp === i + 1) add(row, el("span", "tag recd", "Recorded response"));
+    row.dataset.v = i + 1; rows.push(row); add(left, row);
+  });
+  const own = el("div", "own"), oi = el("input"); oi.type = "radio"; oi.name = "resp"; oi.value = "own"; own.dataset.v = "own";
+  oi.onchange = () => { S.choice = "own"; sync(); };
+  const ti = el("input"); ti.type = "text"; ti.maxLength = (S.cfg && S.cfg.max_text) || 300; ti.placeholder = "Write your own"; ti.setAttribute("aria-label", "Write your own response"); ti.value = S.own;
+  const cnt = el("span", "cnt", ti.value.length + " / " + ti.maxLength);
+  ti.onfocus = () => { S.choice = "own"; sync(); };
+  ti.oninput = () => { S.own = ti.value; cnt.textContent = ti.value.length + " / " + ti.maxLength; sync(); };
+  add(own, oi, ti, cnt); add(left, own);
+  if (rep) add(left, el("div", "small muted", "Replay plays the recorded responses; live play uses yours."));
+  const go = btn(last ? "Finish the game" : "Play round " + (N + 1), "primary", () => submitResponse()); go.id = "primary";
+  add(side, go);
+  add(grid, left, side); bar.appendChild(grid);
+  function sync() {
+    rows.forEach(r => { const on = String(S.choice) === r.dataset.v; r.classList.toggle("on", on); r.querySelector("input").checked = on; });
+    own.classList.toggle("on", S.choice === "own"); oi.checked = S.choice === "own";
+    go.disabled = !(S.choice === "own" ? S.own.trim() : S.choice >= 1);
+  }
+  sync();
+}
+function submitResponse() {
+  if (phase() !== "choose") return;
+  const g = S.game, rep = g.mode === "replay";
+  let body = {};
+  if (!rep) { if (S.choice === "own") { if (!S.own.trim()) return; body = {free_text: S.own.trim()}; } else if (S.choice >= 1) body = {pick: S.choice}; else return; }
+  else if (!(S.choice === "own" ? S.own.trim() : S.choice >= 1)) return;
+  playRound(body);
+}
+function renderOutcomeBar(bar) {
+  const g = S.game, o = g.outcome, grid = el("div", "ab-grid"), left = el("div"), side = el("div", "ab-side");
+  const l1 = el("div", "res1"); add(l1, "Result: ", eur(o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur), " vs doing nothing over 24 months · one play, not a forecast"); add(left, l1);
+  const l2 = el("div", "res2");
+  if (o.hold_baseline_eur != null && o.vs_hold_eur != null) {
+    add(l2, "Move rows ", eur(o.move_sum_eur), " minus the doing-nothing baseline ", eur(o.hold_baseline_eur), " = ", eur(o.vs_hold_eur));
+    if (!o.reconciles) l2.appendChild(el("span", "amberbox", " The rows do not add up to the result; treat it with caution."));
+    add(l2, el("span", "small muted", "  (computed by the ledger)"));
+  } else add(l2, "The doing-nothing baseline is not available for this play, so the rows cannot be reconciled to the result.");
+  add(left, l2);
+  if (o.findings.length) {
+    add(left, el("h3", null, "What the debrief found"));
+    o.findings.slice(0, 5).forEach((f, i) => {
+      const r = el("div", "find" + (S.sel && S.sel.k === "finding" && S.sel.i === i ? " sel" : ""));
+      const tx = el("span", null, cut(f.finding, 140)); tx.title = f.finding; add(r, el("span", "tag", findingKind(f.kind)), tx);
+      r.onclick = () => select({k: "finding", i}); r.tabIndex = 0; r.onkeydown = e => { if (e.key === "Enter") { e.stopPropagation(); select({k: "finding", i}); } };
+      add(left, r);
+    });
+  }
+  const go = btn("Play again with other responses", "primary", () => startGame(g.mode === "replay", g.move)); go.id = "primary";
+  const a = el("a", "btn", "Open the playbook"); a.href = "/playbook";
+  add(side, go, btn("Test another move", "", () => { stopAll(); S.game = null; S.sel = null; S.err = null; S.pickMove = g.mode === "replay" ? S.pickMove : g.move; render(); }), a);
+  add(grid, left, side); bar.appendChild(grid);
+}
+function findingKind(k) { k = String(k || "").toLowerCase(); return k === "weakness" ? "Weakness" : k === "opportunity" ? "Opportunity" : k === "interaction" ? "Interaction" : (k ? k[0].toUpperCase() + k.slice(1) : "Finding"); }
+
+/* ---------- game flow ---------- */
+function stopAll() { clearInterval(S.pollT); clearInterval(S.revT); clearInterval(S.tickT); S.pollT = S.revT = S.tickT = null; S.reveal = null; S.busy = false; }
+async function startGame(replay, moveId) {
+  stopAll(); S.err = null; S.sel = null; S.game = null; S.seen = 0; S.busy = true; S.t0 = Date.now(); S.abSig = "";
+  const move = moveId || S.pickMove;
+  const body = replay ? {replay: true} : {move};
+  S.game = {id: "", move: replay ? S.cfg.replay.move : move, mode: replay ? "replay" : "live", status: "queued", rounds: [], rounds_done: 0, responses: [], options: [], queue_position: 0, replay_picks: replay ? S.cfg.replay.picks : null, finished: false, outcome: null};
+  render();
+  const r = await api("/api/game", body);
+  if (!r.ok) { S.game = null; S.busy = false; S.err = {kind: "start", status: r.status, msg: r.j.error || "Could not start the game.", canReplay: !!r.j.can_replay}; render(); return; }
+  S.game = r.j; S.pickMove = r.j.move;
+  playRound({});
+}
+async function playRound(body) {
+  stopAll(); S.err = null; S.busy = true; S.t0 = Date.now(); S.lastBody = body; S.abSig = ""; startTick(); render();
+  const r = await api("/api/game/" + S.game.id + "/round", body);
+  if (!r.ok) { S.busy = false; clearInterval(S.tickT); S.err = {kind: "round", msg: r.j.error || "The server did not answer."}; render(); return; }
+  ingest(r.j); startPoll(); render();
+}
+function startTick() { clearInterval(S.tickT); S.tickT = setInterval(() => { if (phase() === "busy" && !S.reveal) { renderBoardArea(); drawChains(); } }, 1000); }
+function startPoll() {
+  clearInterval(S.pollT);
+  S.pollT = setInterval(async () => {
+    if (!S.game || !S.game.id) return;
+    const r = await api("/api/game/" + S.game.id);
+    if (!r.ok) { if (++S.fails >= 3) { stopAll(); S.fails = 0; S.err = {kind: "net", msg: "The server did not answer."}; render(); } return; }
+    S.fails = 0; ingest(r.j);
+    if (r.j.status === "idle") { S.busy = false; clearInterval(S.pollT); clearInterval(S.tickT); S.pollT = S.tickT = null; }
+    render();
+  }, 1000);
+}
+function ingest(g) {
+  S.game = g;
+  if (g.rounds.length > S.seen) { S.seen = g.rounds.length; startReveal(g.rounds.length); }
+  if (g.error && g.status === "idle") { S.err = {kind: "round", msg: g.error}; S.busy = false; }
+}
+function startReveal(c) {
+  clearInterval(S.revT); S.reveal = {round: c, k: 0};
+  S.revT = setInterval(() => {
+    S.reveal.k++;
+    if (S.reveal.k >= 10) { clearInterval(S.revT); S.revT = null; S.reveal = null; render(); return; }
+    renderBoardArea(); drawChains();
+  }, 120);
+}
+function retry() {
+  const e = S.err; S.err = null;
+  if (e.kind === "start") return startGame(isReplayOnly());
+  if (e.kind === "net") { S.busy = true; startPoll(); render(); return; }
+  playRound(S.lastBody || {});
+}
+
+/* ---------- render ---------- */
+function renderBoardArea() {
+  const area = $("boardarea"), st = area.scrollTop; area.textContent = "";
+  if (!S.game) { if (S.mobile) { const ml = el("div", "modeline small", $("modechip").textContent); if (isReplayOnly()) ml.className += " replay"; area.appendChild(ml); } renderPicker(area); }
+  else if (S.mobile) { const ml = el("div", "modeline small", $("modechip").textContent); ml.className += S.game.mode === "replay" ? " replay" : ""; area.appendChild(ml); renderMobileBoard(area); }
+  else renderBoard(area);
+  area.scrollTop = st;
+}
+function render() {
+  renderTop(); renderBoardArea(); renderActionBar(); renderRail(); renderDrawer();
+  if (S.cfg && !S.game) renderDecide(); else if (S.cfg) markDecide();
+  requestAnimationFrame(drawChains);
+}
+function markDecide() { renderDecide(); }
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", e => {
+  const t = e.target, typing = t && (t.tagName === "INPUT" && t.type === "text" || t.tagName === "TEXTAREA");
+  if (e.key === "Escape") {
+    if (document.body.classList.contains("dopen")) { setDecide(false); return; }
+    if (typing) { t.blur(); return; }
+    if (phase() === "choose" && S.choice) { S.choice = 0; S.abSig = ""; renderActionBar(); return; }
+    if (S.sel) { S.sel = null; render(); }
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ((e.key === "1" || e.key === "2" || e.key === "3") && phase() === "choose") {
+    const inp = document.querySelector(`#actionbar input[type=radio][value="${e.key}"]`);
+    if (inp) { inp.checked = true; inp.dispatchEvent(new Event("change")); }
+    return;
+  }
+  if (e.key === "Enter" && t.tagName !== "BUTTON" && t.tagName !== "A") {
+    const b = $("primary"); if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  }
+});
+
+/* ---------- decide overlay / phone views ---------- */
+function setDecide(open) { document.body.classList.toggle("dopen", !!open); }
+function applyHash() {
+  const h = location.hash;
+  if (S.mobile) document.body.dataset.view = h === "#decide" ? "decide" : "play";
+  else document.body.dataset.view = "play";
+  if (!S.mobile && getComputedStyle($("dtab")).display !== "none") setDecide(h === "#decide");
+  else setDecide(false);
+}
+$("dtab").onclick = () => setDecide(!document.body.classList.contains("dopen"));
+$("decidelink").onclick = e => { if (!S.mobile) { e.preventDefault(); setDecide(!document.body.classList.contains("dopen")); } };
+addEventListener("hashchange", applyHash);
+document.addEventListener("click", e => { if (document.body.classList.contains("dopen") && !e.target.closest("#decide,#dtab,#decidelink")) setDecide(false); });
+const mq = matchMedia("(max-width:800px)");
+function onMq() { S.mobile = mq.matches; applyHash(); S.abSig = ""; if (S.cfg) render(); }
+mq.addEventListener("change", onMq);
+addEventListener("resize", () => requestAnimationFrame(drawChains));
+
+/* ---------- init ---------- */
+async function init() {
+  S.mobile = mq.matches; applyHash();
+  S.cfg = {moves: [], live: true, replay: {move: "split", picks: [2, 1, 1]}, max_text: 300};
+  render();
+  const [c, d] = await Promise.all([api("/api/config"), api("/api/decide")]);
+  if (c.ok) S.cfg = c.j;
+  S.decide = d.ok ? d.j : null; S.dstate = d.ok ? "ready" : "error";
+  const prop = S.decide && S.decide.headline.proposal_move;
+  S.pickMove = isReplayOnly() ? S.cfg.replay.move : (prop && moveCfg(prop) ? prop : (S.cfg.moves[0] || {}).id);
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawChains());
+}
+
+/* ---------- fixture API (only with ?fixture=1) ---------- */
+const fx = {g: null, failed: false, until: 0, pending: null};
+function fxDelay() { return Q.get("fast") === "1" ? 300 : 2500; }
+function fxState() {
+  const g = fx.g; if (!g) return null;
+  const now = Date.now();
+  if (g.status !== "idle" && now >= fx.until) {
+    if (g.status === "queued" && Q.get("queue")) { g.status = "running"; fx.until = now + fxDelay(); g.busyAt = now; }
+    else {
+      const n = g.rounds.length + 1;
+      if (Q.get("fail") === String(n) && !fx.failed) { fx.failed = true; g.error = "The model call timed out after 60 seconds."; g.status = "idle"; if (g.responses.length >= n) g.responses.pop(); return g; }
+      if (n > TOTAL) { g.finished = true; g.outcome = JSON.parse(JSON.stringify(FIXTURE.outcome)); g.status = "idle"; g.options = []; }
+      else { g.rounds.push(JSON.parse(JSON.stringify(FIXTURE.rounds[n - 1]))); g.rounds_done = n; g.status = "idle"; }
+    }
+  }
+  return g;
+}
+function fxPublic() {
+  const g = fxState(), now = Date.now(), awaiting = g.status === "idle" && !g.finished && g.rounds.length > 0;
+  return Object.assign({}, g, {rounds_done: g.rounds.length, options: awaiting ? g.rounds[g.rounds.length - 1].options : [], elapsed_s: g.status === "idle" ? 0 : (now - (g.busyAt || now)) / 1000, queue_position: g.status === "queued" ? +Q.get("queue") || 0 : 0});
+}
+async function fxApi(path, body) {
+  await new Promise(r => setTimeout(r, 40));
+  const ok = j => ({ok: true, status: 200, j: JSON.parse(JSON.stringify(j))});
+  if (path === "/api/config") return ok(Object.assign({}, FIXTURE.config, {live: Q.get("replay") !== "1"}));
+  if (path === "/api/decide") return Q.get("nodecide") === "1" ? {ok: false, status: 404, j: {error: "decide.json not built"}} : ok(FIXTURE.decide);
+  if (path === "/api/game") {
+    if (Q.get("limit") === "1" && !body.replay) return {ok: false, status: 429, j: {error: "Limit: 3 live games per hour per visitor. Try the replay.", can_replay: true}};
+    const rep = !!body.replay || Q.get("replay") === "1";
+    fx.failed = false;
+    fx.g = {id: "0123456789ab", move: rep ? "split" : body.move, seed: 1, mode: rep ? "replay" : "live", status: "idle", rounds: [], rounds_done: 0, total_rounds: TOTAL, options: [], responses: [], queue_position: 0, elapsed_s: 0, actors: FIXTURE.actors, outcome: null, error: "", finished: false, replay_picks: rep ? [2, 1, 1] : null};
+    return ok(fxPublic());
+  }
+  const m = path.match(/^\/api\/game\/([0-9a-f]{12})(\/round)?$/);
+  if (!m || !fx.g) return {ok: false, status: 404, j: {error: "no such game"}};
+  if (!m[2]) return ok(fxPublic());
+  const g = fxState();
+  if (g.status !== "idle") return {ok: false, status: 409, j: {error: "a round is already in progress"}};
+  const n = g.rounds.length;
+  if (n > 0) {
+    if (g.mode === "replay") g.responses.push("option " + g.replay_picks[Math.min(n - 1, 2)] + " (recorded)");
+    else if (body.free_text) g.responses.push(String(body.free_text).slice(0, 300));
+    else if (body.pick >= 1 && body.pick <= 3) g.responses.push(g.rounds[n - 1].options[body.pick - 1].response);
+    else return {ok: false, status: 400, j: {error: "pick an option or write a response"}};
+  }
+  g.error = ""; g.busyAt = Date.now();
+  g.status = Q.get("queue") && n === 0 ? "queued" : "running"; fx.until = Date.now() + fxDelay();
+  return {ok: true, status: 202, j: fxPublic()};
+}
+
+init();
+})();
