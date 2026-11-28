@@ -17,60 +17,69 @@
   "findings": [
    {
     "id": "F1",
-    "finding": "Tallgrass opened a second US plant with 8-week lead times while local makers raised list prices. Holding list price at renewal leaves customers a cheaper, faster alternative at the moment they choose to renew.",
-    "kind": "competitive threat",
+    "finding": "Renewal evidence is thin and inconsistent. The rationale cites 94% for the second quarter, but the ledger shows 93.8% for 2026-Q1. The decision was taken on 2026-06-30, so the Q2 figure may not be final. Cushion over the 90% tripwire is about 3.8 points.",
+    "kind": "evidence gap",
     "actors": [
-     "Tallgrass Pump Works",
-     "Keelson Metering",
-     "US lifecycle customers",
-     "Oskari Laine"
+     "Oskari Laine",
+     "Lifecycle service customers"
     ],
     "cites": [
-     "events_log.csv#2026-05-14-13",
-     "events_log.csv#2026-03-01-12",
-     "events_log.csv#2025-07-01-5"
+     "decisions.csv#renew-service-contracts",
+     "assumptions.csv#renewal-rate",
+     "us_service_renewals_quarterly.csv"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Vireon's US pump list already carries an 8% tariff surcharge, raised to 12% of list. Renewing at list price adds to a stacked price increase while US dosing share slipped from 2.0% to 1.9%.",
-    "kind": "pricing interaction",
+    "finding": "US net revenue of EUR 39.2M (Dec 2025 to Nov 2026) is the largest exposure. Service renewal share of it is not given, so the euro effect of a lost renewal cannot be sized from the pack.",
+    "kind": "exposure",
     "actors": [
-     "Vireon",
      "US customers",
      "Harbor Ridge"
     ],
     "cites": [
-     "events_log.csv#2025-06-01-4",
-     "events_log.csv#2025-10-01-8",
-     "dosing_pump_market_annual.csv#2025-3"
+     "revenue_margin_monthly.csv#dec25-nov26",
+     "company_profile.csv#United States"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "The 94% rationale rests on one quarter's renewal report. The ledger shows 93.8% for 2026-Q1, a 3.8-point margin over the 90% tripwire, and the sample size is not given.",
-    "kind": "evidence weakness",
+    "finding": "Tallgrass Pump Works opened a second US plant and offers 8-week lead times. Lifecycle customers may switch to a local supplier on service continuity or delivery.",
+    "kind": "competitor",
     "actors": [
-     "Oskari Laine",
-     "Mikko Saar"
+     "Tallgrass Pump Works",
+     "US customers",
+     "Oskari Laine"
     ],
     "cites": [
-     "decisions.csv#renew-service-contracts",
-     "LEDGER:service_renewals.renewal_rate_pct",
-     "assumptions.csv#renewal-rate"
+     "events_log.csv#2026-05-14-13"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F4",
-    "finding": "Harbor Ridge earns 23% commission on list value. Higher list-price renewals raise its payout while it may steer customers toward cheaper competitors. Its 3% growth rebate does not cover renewals.",
-    "kind": "channel interaction",
+    "finding": "US share is slipping: dosing pump share fell from 2.0% to 1.9% while the market grew 5.4%. Holding list price in a share-losing market raises the cost of any lost renewal.",
+    "kind": "market trend",
+    "actors": [
+     "Vireon",
+     "US pump market"
+    ],
+    "cites": [
+     "dosing_pump_market_annual.csv#2024-2",
+     "dosing_pump_market_annual.csv#2025-3"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F5",
+    "finding": "Harbor Ridge is paid 23% on list value plus a 3% growth rebate, and Vireon is importer of record at delivered-duty-paid list prices. Price discipline on list value therefore also sets distributor commission. Assumption: service contracts follow the same commission model.",
+    "kind": "channel economics",
     "actors": [
      "Harbor Ridge",
-     "Vireon sales",
-     "US customers"
+     "Vireon",
+     "Oskari Laine"
     ],
     "cites": [
      "company_profile.csv#Harbor Ridge commercial model",
@@ -79,79 +88,113 @@
     "euro_impact": "medium"
    },
    {
-    "id": "F5",
-    "finding": "Vireon is importer of record and invoices duty paid, so it carries tariff risk. Tariff end is priced at 24%, so list prices may look inflated to customers if tariffs fall.",
-    "kind": "regulatory exposure",
+    "id": "F6",
+    "finding": "Tariff reversal risk. Pump duty is 15.0% and the surcharge is 12% of list. A 24% end probability means a relief event could put pressure on the list-price premium, and the surcharge would need a clear removal rule.",
+    "kind": "regulatory",
     "actors": [
+     "US government",
      "Vireon",
-     "US regulators",
      "US customers"
     ],
     "cites": [
-     "company_profile.csv#Harbor Ridge commercial model",
-     "us_tariffs_end_probability_daily.csv#monthly",
-     "tariff_schedule.csv#United States-2"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F6",
-    "finding": "Service renewal revenue in euros is not given, so lapse exposure cannot be sized. US net revenue was EUR 39.2M for Dec 2025 to Nov 2026, and the service share is unknown.",
-    "kind": "sizing gap",
-    "actors": [
-     "Mikko Saar",
-     "Oskari Laine"
-    ],
-    "cites": [
-     "revenue_margin_monthly.csv#dec25-nov26",
-     "decisions.csv#renew-service-contracts"
+     "tariff_schedule.csv#United States-2",
+     "events_log.csv#2025-10-01-8",
+     "us_tariffs_end_probability_daily.csv#monthly"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F7",
-    "finding": "One lapse followed a discount request, and separator price protection requests are zero. Both are early signals of pushback that the single quarter cannot confirm.",
-    "kind": "early signal",
+    "finding": "Local US pump makers raised list prices about 1.5% in 2025 and about 2% in March 2026. This gives some cover for list-price renewals but does not cover a service-led switch.",
+    "kind": "competitor pricing",
     "actors": [
-     "US customers",
-     "Jonas Lehto"
+     "Tallgrass Pump Works",
+     "Keelson Metering"
     ],
     "cites": [
-     "LEDGER:service_renewals.lapsed_after_discount_request",
-     "LEDGER:us_separators_at_5pct.price_protection_requests"
+     "events_log.csv#2025-07-01-5",
+     "events_log.csv#2026-03-01-12"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "Discount-seeking already costs a renewal: one contract lapsed after a discount request. The sample is small, but it is a live signal of what a discount-free policy can cost.",
+    "kind": "customer signal",
+    "actors": [
+     "US customers",
+     "Oskari Laine"
+    ],
+    "cites": [
+     "us_service_renewals_quarterly.csv"
     ],
     "euro_impact": "low"
    },
    {
-    "id": "F8",
-    "finding": "US field service is remote. With no local presence, Vireon has little ability to counter a competitor's US plant on service responsiveness.",
-    "kind": "operational weakness",
+    "id": "F9",
+    "finding": "Interaction with US separator sales: two open US separator orders worth EUR 1.112M list (EUR 856k net, 31.1% margin). Assumption: service contracts attach to equipment, so a firm service price could slow equipment intake.",
+    "kind": "interaction",
     "actors": [
-     "US field service engineers",
-     "Aino Niemi"
+     "US separator buyers",
+     "Harbor Ridge"
     ],
     "cites": [
-     "sites.csv#United States",
-     "events_log.csv#2026-05-14-13"
+     "us_separator_orders_open.csv",
+     "tariff_schedule.csv#United States-3"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "The decision is reversible with medium stated impact, so a rollback is cheap. The 31-day instrument cadence gives roughly one reading per month, so a slow signal may arrive late.",
+    "kind": "reversibility",
+    "actors": [
+     "Oskari Laine",
+     "Elina Kallio"
+    ],
+    "cites": [
+     "decisions.csv#renew-service-contracts",
+     "instruments.csv#renewals"
+    ],
+    "euro_impact": "low"
+   },
+   {
+    "id": "F11",
+    "finding": "Governance: the pack lists one owner, and there is no recorded sign-off from the CFO or CCO on a US-wide list-price stance.",
+    "kind": "governance",
+    "actors": [
+     "Mikko Saar",
+     "Jonas Lehto",
+     "Oskari Laine"
+    ],
+    "cites": [
+     "people.csv#oskari",
+     "people.csv#mikko",
+     "people.csv#jonas"
     ],
     "euro_impact": "low"
    }
   ],
   "decision_points": [
    {
-    "decide": "Keep list-price renewals or add a targeted, time-limited renewal offer for at-risk accounts",
-    "by": "Next quarterly service renewal report (31-day cadence)",
-    "on_signal": "Renewal rate falls toward 90% or a lapse is tied to Tallgrass or Keelson pricing"
+    "decide": "Confirm the Q2 renewal figure and whether 94% or 93.8% is the true basis for the list-price stance.",
+    "by": "2026-07-31",
+    "on_signal": "Confirmed renewal rate below 94%, or a revised figure closer to 90%."
    },
    {
-    "decide": "Revisit US pump surcharge and stacked list pricing alongside renewal terms",
-    "by": "Next pricing review after the 2026 Q3 renewal report",
-    "on_signal": "Tariff-end probability moves materially from 24% or US dosing share drops further"
+    "decide": "Activate a targeted, non-list renewal option for at-risk accounts.",
+    "by": "First 31-day instrument reading after 2026-06-30",
+    "on_signal": "Renewal rate falls into the weakened band (80 to 90%)."
    },
    {
-    "decide": "Reset Harbor Ridge renewal terms or commission basis",
-    "by": "Before the next Harbor Ridge commercial review",
-    "on_signal": "Distributor steers renewals to competitors or renewal payouts rise with list price"
+    "decide": "Revisit the surcharge and list-price stance if the US tariff ends.",
+    "by": "On announcement of any US tariff end on EU goods",
+    "on_signal": "Official announcement that US tariffs on EU goods end."
+   },
+   {
+    "decide": "Respond to Tallgrass lead-time pressure on service and delivery.",
+    "by": "Next quarterly service renewal report",
+    "on_signal": "Lifecycle customers cite Tallgrass lead times or switch."
    }
   ],
   "tripwires": [
@@ -164,27 +207,21 @@
     "revisit_when": "Fewer than 90% renew"
    },
    {
-    "question": "Are US renewal lapses linked to competitor pricing or lead times?",
-    "look_at": "Lapse reasons logged in the service renewal report and Tallgrass/Keelson price moves",
-    "holding": "No lapses cite competitor pricing or lead times",
-    "weakened": "Lapses cite competitor pricing in a minority of cases",
-    "not_holding": "Lapses cite competitor pricing or lead times as the main reason",
-    "revisit_when": "Any renewal lapse cites Tallgrass or Keelson pricing or lead times"
+    "question": "Has the US government announced an end to tariffs on EU goods?",
+    "look_at": "Official US trade announcements and the tariff schedule",
+    "holding": "No announcement; 15.0% duty on EU dosing pumps stays in force",
+    "weakened": "Public signal of relief without a formal change",
+    "not_holding": "Formal announcement that tariffs on EU goods end",
+    "revisit_when": "Any formal end announcement"
    }
   ],
   "strengthen": [
-   "Confirm the renewal figure (93.8% for 2026-Q1 versus 94% for the second quarter) and sample size before relying on the 90% threshold.",
-   "Size service renewal revenue in euros so lapse exposure is quantified.",
-   "Pre-agree a time-limited, reversible retention offer for at-risk accounts, triggered only by the 90% tripwire.",
-   "Align Harbor Ridge commission terms with renewal retention so the distributor does not benefit from lapses.",
-   "Tie list-price holds to the tariff schedule, with a review if tariffs end."
-  ],
-  "assumptions": [
-   "Renewal rate of 93.8% (ledger) is the same metric as the 94% in the decision rationale.",
-   "Service contract count and euro value are not in the facts.",
-   "Harbor Ridge commission applies to service contracts as well as pumps.",
-   "Tallgrass's second plant is causing lapses; not measured in the facts.",
-   "The 24% tariff-end probability is a prediction-market reading, not a forecast."
+   "Reconcile the Q2 renewal figure with the Q1 ledger figure before the decision is relied on in the board pack.",
+   "Pre-agree a fallback option for at-risk accounts so a discount can be used without reopening the policy.",
+   "Add a removal rule for the 12% US surcharge tied to any tariff relief.",
+   "Check Harbor Ridge commission and rebate impact on list-price renewals before the first monthly reading.",
+   "Track US separator order intake alongside service renewals to catch any attach-rate effect.",
+   "Assign CFO and CCO sign-off on the US pricing stance to share ownership."
   ]
  },
  "view": "leadership",

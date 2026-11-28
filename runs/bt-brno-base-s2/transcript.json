@@ -17,64 +17,86 @@
   "findings": [
    {
     "id": "F1",
-    "finding": "A tariff step to 10% adds about EUR 185k duty on the open US orders (5 points on EUR 3.7M list), cutting margin from EUR 877k to about EUR 692k. This would breach the hold-prices assumption.",
-    "kind": "risk",
+    "finding": "Hold-US-prices absorbs a 5% tariff. Duty on the seven open orders totals EUR 185,000, about 21% of the EUR 876,729 margin. The assumption that the tariff stays below 10% is load-bearing, and the 10% tripwire has no reading yet.",
+    "kind": "weakness",
     "actors": [
-     "Vireon (importer of record)",
+     "Vireon",
+     "US government",
      "Jonas Lehto",
-     "Mikko Saar",
-     "US government"
+     "Mikko Saar"
     ],
     "cites": [
      "us_separator_orders_open.csv#US-SEP-2601",
+     "us_separator_orders_open.csv#US-SEP-2607",
+     "events_log.csv#2026-07-06-15",
      "tariff_schedule.csv#United States-4",
      "instrument_readings.csv#tariff-rate-1",
-     "assumptions.csv#us-tariff"
+     "assumptions.csv#us-tariff",
+     "company_profile.csv#Harbor Ridge commercial model"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Brno capacity is unverified. The weekly hours series is blank, no reading exists for brno-assembly-hours, and the seven open orders plan 5,160 hours. The 400-hour assumption has no evidence.",
-    "kind": "unverified assumption",
+    "finding": "The Brno move rests on at least 400 assembly hours a week, but no weekly reading exists. The seven open orders plan 5,160 hours, and Brno headcount fell from 377 to 375 with leavers exceeding hires in July.",
+    "kind": "weakness",
     "actors": [
      "Aino Niemi",
      "Brno plant"
     ],
     "cites": [
      "brno_assembly_hours_weekly.csv#since-2026-09",
-     "instruments.csv#brno-assembly-hours",
-     "us_separator_orders_open.csv#US-SEP-2601",
-     "assumptions.csv#brno-hours"
+     "assumptions.csv#brno-hours",
+     "instrument_drift",
+     "headcount_monthly.csv#Brno",
+     "us_separator_orders_open.csv#US-SEP-2603"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "Price drives losses. Lost-on-price share runs 40 to 50% monthly (trailing 44.6%), and Tallgrass opened a second US plant with 8-week lead times. A Brno move could lengthen lead times and worsen losses.",
-    "kind": "competitor interaction",
+    "finding": "Moving assembly to Brno may not change the tariff position. Separators are classed as EU-made in both locations, but the facts do not show whether assembly site affects origin treatment.",
+    "kind": "interaction",
+    "actors": [
+     "US customs",
+     "Aino Niemi",
+     "Mikko Saar"
+    ],
+    "cites": [
+     "tariff_schedule.csv#United States-4",
+     "sites.csv#Czechia",
+     "decisions.csv#brno-assembly"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F4",
+    "finding": "Price drives lost US deals: 44.6% trailing-12-month and 40% in August, against 78 of 207 losses on price. Separators sit at par (101.1), so price may not be the separator issue, but Tallgrass offers 8-week lead times.",
+    "kind": "weakness",
     "actors": [
      "Tallgrass Pump Works",
-     "Keelson Metering",
      "Bramwell Fluid Controls",
-     "Sales"
+     "Keelson Metering",
+     "Harbor Ridge"
     ],
     "cites": [
      "us_lost_deals_price_share_monthly.csv#last8",
-     "events_log.csv#2026-05-14-13",
-     "us_pipeline_deals.csv#summary"
+     "us_pipeline_deals.csv#summary",
+     "price_position_monthly.csv#latest",
+     "events_log.csv#2026-05-14-13"
     ],
     "euro_impact": "high"
    },
    {
-    "id": "F4",
-    "finding": "The ledger reports zero renewals lapsed after a discount request, but contract records show three 2026 lapses after discount requests (EUR 140k, 81k and 59k a year, about EUR 280k). The renewal-at-list-price decision rests on a understated base.",
-    "kind": "data conflict",
+    "id": "F5",
+    "finding": "Renewals are stable at 94.4%, but Q4 2025 fell to 90.5%. Three 2026 lapses followed discount requests, worth EUR 280,000 a year. The renew-at-list decision is tested near its 90% tripwire.",
+    "kind": "risk",
     "actors": [
      "Oskari Laine",
-     "Lifecycle service team"
+     "US service customers"
     ],
     "cites": [
+     "us_service_renewals_quarterly.csv#all",
      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
@@ -83,156 +105,128 @@
     "euro_impact": "medium"
    },
    {
-    "id": "F5",
-    "finding": "Harbor Ridge is weakening. Volume growth was negative in five of six months, rebates are zero, and August commission fell to EUR 1.12M. Open-order commission is about EUR 851k at 23% of list, which strains the channel's economics.",
-    "kind": "channel weakness",
+    "id": "F6",
+    "finding": "Harbor Ridge takes 23% commission on list value (EUR 851,000 on the open book) with zero rebate. US volume growth was negative in five of six recent months, so the channel adds cost without growth.",
+    "kind": "weakness",
     "actors": [
      "Harbor Ridge",
      "Jonas Lehto"
     ],
     "cites": [
      "harbor_ridge_monthly.csv#last6",
-     "company_profile.csv#Harbor Ridge commercial model",
-     "us_separator_orders_open.csv#US-SEP-2601"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F6",
-    "finding": "Brno headcount is drifting down (377 to 375) with 4 to 5 leavers a month against 2 to 5 hires. Staffing is thin for a shift to US work, and the US hiring freeze limits backfill options in the US.",
-    "kind": "people risk",
-    "actors": [
-     "Brno plant",
-     "HR",
-     "Aino Niemi"
-    ],
-    "cites": [
-     "headcount_monthly.csv#Brno",
-     "headcount_monthly.csv#US field service (remote)",
-     "events_log.csv#2025-10-01-9"
+     "company_profile.csv#United States",
+     "company_profile.csv#Harbor Ridge commercial model"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F7",
-    "finding": "The move assumes Brno assembly keeps the tariff exposure unchanged, but the facts do not show how the separator carve-out treats the assembly site. The EU-made tariff and origin treatment is unknown.",
-    "kind": "unverified assumption",
+    "finding": "Field service has shrunk to 27 engineers under a US hiring freeze, while renewals depend on that service capacity. Service gaps could feed lapses.",
+    "kind": "interaction",
     "actors": [
-     "Mikko Saar",
-     "Trade compliance",
-     "Aino Niemi"
+     "Oskari Laine",
+     "US field service",
+     "HR"
     ],
     "cites": [
-     "tariff_schedule.csv#United States-3",
-     "tariff_schedule.csv#United States-4",
-     "decisions.csv#brno-assembly"
+     "headcount_monthly.csv#US field service (remote)",
+     "events_log.csv#2025-10-01-9",
+     "sites.csv#United States"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F8",
-    "finding": "Separators are priced at par (101.1, no surcharge), and local makers raised list prices about 2% in March. This gives headroom to pass some tariff cost through without leaving the market, unlike dosing pumps already at 110.",
+    "finding": "Pumps carry a 12% US surcharge while separators carry none. Separators absorb the 5% tariff in the margin, and local rivals raised list prices in 2025 and 2026, so there may be room to pass the tariff through.",
     "kind": "opportunity",
     "actors": [
      "Jonas Lehto",
-     "Local US pump makers"
+     "Tallgrass Pump Works",
+     "Keelson Metering"
     ],
     "cites": [
      "price_position_monthly.csv#latest",
+     "events_log.csv#2025-10-01-8",
      "events_log.csv#2026-03-01-12",
-     "events_log.csv#2025-10-01-8"
+     "events_log.csv#2025-07-01-5"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F9",
-    "finding": "Service renewals are at 94.4% and above the 90% line, but 2025-Q4 was 90.5%. The renewal rate sits close to its tripwire, and discount lapses show price sensitivity.",
-    "kind": "risk",
+    "finding": "The tariff-end prediction market (25%) is not a registered instrument, so its drift has no recorded reading or tripwire outcome. It should not support the hold-prices call.",
+    "kind": "weakness",
     "actors": [
-     "Oskari Laine",
-     "US customers"
+     "Mikko Saar"
     ],
     "cites": [
-     "us_service_renewals_quarterly.csv#all",
-     "decisions.csv#renew-service-contracts"
+     "instrument_drift",
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "instruments.csv#tariff-rate"
     ],
     "euro_impact": "low"
    },
    {
     "id": "F10",
-    "finding": "The 'tariff ends' prediction market (25%) is not a tracked instrument. The recorded value is null, so the drift is unmeasured and the decision has no tripwire.",
-    "kind": "instrument drift",
+    "finding": "Competitor capacity is growing. Tallgrass opened a second US plant, and the Brno plan has no stated effect on lead times, so the move could widen the lead-time gap.",
+    "kind": "risk",
     "actors": [
-     "Mikko Saar"
+     "Tallgrass Pump Works",
+     "Aino Niemi"
     ],
     "cites": [
-     "us_tariffs_end_probability_daily.csv#monthly",
-     "instrument_drift"
+     "events_log.csv#2026-05-14-13",
+     "us_pipeline_deals.csv#summary",
+     "decisions.csv#brno-assembly"
     ],
-    "euro_impact": "low"
+    "euro_impact": "medium"
    },
    {
     "id": "F11",
-    "finding": "The Brno move and the hold-prices decision interact. Holding prices assumes the tariff stays under 10%, while Brno adds no price relief. If Brno cost rises, the margin absorbs both.",
-    "kind": "interaction",
+    "finding": "The open book is 7 orders worth EUR 3.7M at list. Expected outcome of 'every US order this quarter' is not tested against the 5,160 planned hours or Brno capacity.",
+    "kind": "weakness",
     "actors": [
-     "Jonas Lehto",
-     "Aino Niemi",
-     "Mikko Saar"
+     "Aino Niemi"
     ],
     "cites": [
-     "decisions.csv#hold-us-prices",
-     "decisions.csv#brno-assembly",
-     "assumptions.csv#us-tariff"
+     "us_separator_orders_open.csv#US-SEP-2602",
+     "us_separator_orders_open.csv#US-SEP-2606",
+     "decisions.csv#brno-assembly"
     ],
-    "euro_impact": "low"
+    "euro_impact": "medium"
    },
    {
     "id": "F12",
-    "finding": "US margin is 30.8% at a 5% duty, with zero price-protection requests so far. This gives a current buffer, but the buffer depends on the 5% rate holding.",
-    "kind": "strength",
+    "finding": "Tampere is the alternative assembly site, but the facts give no cost or capacity data for it, so the choice cannot be compared.",
+    "kind": "weakness",
     "actors": [
-     "Vireon"
+     "Aino Niemi"
     ],
     "cites": [
-     "us_separator_orders_open.csv#US-SEP-2601",
-     "instrument_readings.csv#tariff-rate-1"
+     "headcount_monthly.csv#Tampere",
+     "decisions.csv#brno-assembly"
     ],
     "euro_impact": "low"
    }
   ],
-  "assumptions": [
-   "Brno assembly keeps the same US duty treatment as Tampere (not stated in facts).",
-   "Planned hours span one quarter (timing not stated).",
-   "Margin at 10% duty is derived: 877k minus 185k (5 points on 3.7M list), no other cost change.",
-   "Tallgrass lead time is not benchmarked against Brno lead time (no Brno lead-time data)."
-  ],
   "decision_points": [
    {
-    "decide": "Confirm Brno hour capacity before committing all US separator orders",
-    "by": "2026-09-30",
-    "on_signal": "Brno weekly series shows 400 or more hours for US orders; otherwise keep Tampere for the affected orders"
+    "decide": "Whether to add a tariff surcharge to US separator invoices",
+    "by": "2026-10-01",
+    "on_signal": "Tariff rate reads 10% or more, or the tariff is set to rise above 5%"
    },
    {
-    "decide": "Pass through tariff cost or raise list prices if duty moves toward 10%",
+    "decide": "Whether to keep Brno as the US assembly site",
+    "by": "2026-10-01",
+    "on_signal": "First weekly Brno hours reading shows fewer than 400 hours"
+   },
+   {
+    "decide": "Whether to change renewal discount policy",
     "by": "2026-10-31",
-    "on_signal": "Tariff reading reaches 10% or the weakened band (10 to 15)"
-   },
-   {
-    "decide": "Renewal discount policy for at-risk US contracts",
-    "by": "2026-10-15",
-    "on_signal": "Renewal rate falls below 90% or another discount-request lapse appears"
+    "on_signal": "Renewal rate falls below 90%"
    }
   ],
   "tripwires": [
-   {
-    "question": "How many assembly hours a week does the Brno plant give to US orders?",
-    "look_at": "The Brno weekly staffing plan",
-    "holding": "400 or more",
-    "weakened": "300 to 400",
-    "not_holding": "below 300",
-    "revisit_when": "Below 400 hours a week"
-   },
    {
     "question": "What tariff does the US charge on EU process equipment?",
     "look_at": "The US trade bulletin",
@@ -242,29 +236,34 @@
     "revisit_when": "Tariff reaches 10%"
    },
    {
+    "question": "How many assembly hours a week does the Brno plant give to US orders?",
+    "look_at": "The Brno weekly staffing plan",
+    "holding": "400 or more",
+    "weakened": "300 to 400",
+    "not_holding": "below 300",
+    "revisit_when": "Below 400 hours a week"
+   },
+   {
     "question": "What share of US lifecycle service contracts renewed at list price?",
     "look_at": "The quarterly service renewal report",
     "holding": "90 or more",
     "weakened": "80 to 90",
     "not_holding": "below 80",
     "revisit_when": "Fewer than 90% renew"
-   },
-   {
-    "question": "What share of lost US deals is lost on price?",
-    "look_at": "US lost deals price share, monthly",
-    "holding": "below 40",
-    "weakened": "40 to 50",
-    "not_holding": "above 50",
-    "revisit_when": "Monthly share above 50% for two months"
    }
   ],
   "strengthen": [
-   "Obtain and record the Brno weekly hours before the first Brno-assembled US shipment; fill the blank series.",
-   "Reconcile the renewal record: count discount-request lapses and restate the ledger figure.",
-   "Confirm with trade compliance whether Brno assembly changes US duty treatment before relying on it.",
-   "Set a pass-through trigger at 10% duty, using the separator price headroom.",
-   "Track the lost-on-price share and Brno lead time against Tallgrass's 8-week benchmark.",
-   "Put Brno retention and hiring in the staffing plan to offset monthly leavers."
+   "Start recording Brno weekly hours now, since the data series is blank. Set the first reading before the move is judged.",
+   "Confirm with customs whether Brno assembly changes US origin or duty treatment before relying on the Brno move.",
+   "Prepare a tariff surcharge option for separators, mirroring the pump surcharge, for use if the tariff reaches 10%.",
+   "Set the tariff-end prediction market aside as a registered instrument, or drop it from the hold-prices case."
+  ],
+  "assumptions": [
+   "Duty at 5% equals 5% of list value, as the per-order duty figures imply.",
+   "The margin figure already includes duty at 5%.",
+   "Brno assembly does not change the EU-made origin status for the US tariff; the facts do not confirm this.",
+   "Tampere capacity and cost are not in the facts and are assumed not to be a binding constraint.",
+   "The 2026-Q3 service lapses are assumed to be final in the renewal data."
   ]
  },
  "view": "god",

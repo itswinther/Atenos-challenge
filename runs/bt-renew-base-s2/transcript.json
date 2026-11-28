@@ -17,132 +17,159 @@
   "findings": [
    {
     "id": "F1",
-    "finding": "Rationale rests on one quarter (2026-Q1, 93.8%), not the Q2 report named as basis. Prior quarter fell to 90.5%, just above the 90% tripwire. Renewal base is thin: 15 of 16 contracts.",
-    "kind": "weakness: evidence gap",
+    "finding": "Price is the main loss driver: 70 of 188 US pipeline losses were on price, and the share lost on price was 45.5% in 2026-05. Holding list price at renewal adds pressure where price already decides deals.",
+    "kind": "weakness",
     "actors": [
-     "Oskari Laine",
-     "Lifecycle Services"
+     "customers",
+     "competitors",
+     "sales"
     ],
     "cites": [
-     "us_service_renewals_quarterly.csv#all",
-     "decisions.csv#renew-service-contracts",
-     "assumptions.csv#renewal-rate"
+     "us_pipeline_deals.csv#summary",
+     "us_lost_deals_price_share_monthly.csv#last8"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Seven listed lapses total EUR 1.069M annual contract value. The one discount request (Pellmoor, EUR 140k) lapsed, so the list-price stance is already being tested. Other lapses cite plant closure or consolidation.",
-    "kind": "interaction: pricing vs retention",
+    "finding": "Renewals at list price stack on the US dosing-pump price, already at 108.9 with a 12% surcharge. Separators sit at 101.8 with no surcharge. Customers buying both may see the combined premium as the reason to switch.",
+    "kind": "interaction",
     "actors": [
-     "US customers",
-     "Lifecycle Services"
+     "customers",
+     "Harbor Ridge",
+     "competitors"
     ],
     "cites": [
-     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-     "us_service_contract_renewals.csv#SC-US-010-2024-Q4",
-     "us_service_contract_renewals.csv#SC-US-051-2026-Q2"
+     "price_position_monthly.csv#latest",
+     "events_log.csv#2025-10-01-8"
     ],
-    "euro_impact": "high"
+    "euro_impact": "medium"
    },
    {
     "id": "F3",
-    "finding": "Price drives US losses: 42.1% trailing-12-month losses and 70 of 188 losses. Tallgrass opened a second US plant with 8-week lead times. Price pressure in new deals can spill into installed-base renewals.",
-    "kind": "competitor response compounding",
+    "finding": "Tallgrass opened a second US plant and offers 8-week lead times. Tallgrass has 39 pipeline losses. A list-price renewal combined with a rival that is faster to deliver raises the chance customers take service elsewhere.",
+    "kind": "competitor response",
     "actors": [
      "Tallgrass Pump Works",
-     "Bramwell Fluid Controls",
-     "Keelson Metering",
      "customers"
     ],
     "cites": [
-     "us_lost_deals_price_share_monthly.csv#last8",
-     "us_pipeline_deals.csv#summary",
-     "events_log.csv#2026-05-14-13"
+     "events_log.csv#2026-05-14-13",
+     "us_pipeline_deals.csv#summary"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F4",
-    "finding": "US dosing pumps sit at 108.9 vs local competitors with a 12% surcharge. Local makers raised list prices twice. Holding service at list price adds to a visible premium that customers can compare.",
-    "kind": "weakness: price gap",
+    "finding": "Lapses are not all price-driven. Some customers switched to local providers or in-house maintenance, and others closed plants or consolidated sites. Price alone would not explain these losses. Derived: seven lapses shown total about EUR 1.07M a year in contract value.",
+    "kind": "customer behaviour",
     "actors": [
-     "Tallgrass Pump Works",
-     "Keelson Metering",
-     "Vireon US sales"
-    ],
-    "cites": [
-     "price_position_monthly.csv#latest",
-     "events_log.csv#2025-10-01-8",
-     "events_log.csv#2026-03-01-12"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F5",
-    "finding": "Harbor Ridge US volume growth is negative in 2026 (-13.1%, -1.0%, -8.7%, -7.5%, -3.9%) with zero rebate. Channel partner has no growth incentive while service pricing tightens; distributor friction could reduce renewal outreach.",
-    "kind": "interaction: channel vs pricing",
-    "actors": [
-     "Harbor Ridge",
-     "Vireon US sales"
-    ],
-    "cites": [
-     "harbor_ridge_monthly.csv#last6",
-     "company_profile.csv#Harbor Ridge commercial model"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F6",
-    "finding": "Lapses to local providers or in-house maintenance (three of seven) are price-substitution exits. A list-price stance may accelerate these where local options exist.",
-    "kind": "competitor response",
-    "actors": [
-     "local service providers",
-     "customers' in-house maintenance teams"
+     "customers",
+     "local service providers"
     ],
     "cites": [
      "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
      "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
-     "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
+     "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+     "us_service_contract_renewals.csv#SC-US-010-2024-Q4"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "The renewal rate is close to the tripwire. 2025-Q4 was 90.5% (19/21). 2026-Q1 was 93.8% (15/16). With 16 contracts in the sample, one more lapse drops the rate to 87.5%, which is in the weakened band.",
+    "kind": "fragility",
+    "actors": [
+     "Oskari Laine",
+     "customers"
+    ],
+    "cites": [
+     "us_service_renewals_quarterly.csv#all",
+     "instruments.csv#renewals",
+     "assumptions.csv#renewal-rate"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F6",
+    "finding": "The discount alternative was rejected on thin evidence. Only one lapse followed a discount request (SC-US-036), and it was not clear that a discount would have retained the other lapsed customers.",
+    "kind": "evidence gap",
+    "actors": [
+     "Oskari Laine",
+     "sales"
+    ],
+    "cites": [
+     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+     "decisions.csv#renew-service-contracts"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F7",
-    "finding": "Tariff-end probability is steady near 24%. If tariffs end, the 12% surcharge and list-price logic must be revisited; competitors may cut prices faster than Vireon can reprice service.",
-    "kind": "opportunity and risk: regulatory",
+    "finding": "The decision's rationale cites a 94% renewal rate from the Q2 report. The data holds 2026-Q1 at 93.8%, and no Q2 rate appears beyond one lapse row. The rationale needs checking against the data it cites.",
+    "kind": "information basis",
     "actors": [
-     "US government",
-     "Vireon pricing",
-     "local competitors"
+     "Oskari Laine"
     ],
     "cites": [
-     "us_tariffs_end_probability_daily.csv#monthly",
-     "tariff_schedule.csv#United States-2",
-     "price_position_monthly.csv#latest"
+     "decisions.csv#renew-service-contracts",
+     "us_service_renewals_quarterly.csv#all",
+     "us_service_contract_renewals.csv#SC-US-051-2026-Q2"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F8",
-    "finding": "US net revenue is EUR 39.2M for Dec 2025 to Nov 2026. Service revenue is not split out, so the euro exposure of a 1-point renewal change cannot be sized from the facts.",
-    "kind": "assumption: sizing gap",
+    "finding": "Brno capacity is a constraint on US separator orders. The two open orders plan 820 and 870 assembly hours, against an assumption of 400 hours a week, and the weekly hours row is blank. Order delivery and service demand can compete for the same capacity.",
+    "kind": "operations interaction",
     "actors": [
-     "Finance"
+     "Aino Niemi",
+     "Brno plant",
+     "customers"
     ],
     "cites": [
-     "revenue_margin_monthly.csv#dec25-nov26",
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "us_separator_orders_open.csv#US-SEP-2602",
+     "brno_assembly_hours_weekly.csv#since-2026-09"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F9",
+    "finding": "Tariffs may end. The market gives a 24% probability that US tariffs on EU goods end within 12 months. If they end, the 12% pump surcharge loses its basis and the list-price premium becomes harder to defend. The tariff-end instrument has no recorded value or outcome.",
+    "kind": "external risk",
+    "actors": [
+     "Vireon",
+     "customers",
+     "regulators"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "LEDGER.instrument_drift",
+     "events_log.csv#2025-06-01-4"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "Harbor Ridge volume is declining. Growth was -13.1% in 2026-01, -8.7% in 2026-03, and -3.9% in 2026-05. Its channel is shrinking while list-price renewals are held, which weakens the sales route for service.",
+    "kind": "channel",
+    "actors": [
+     "Harbor Ridge",
+     "Jonas Lehto"
+    ],
+    "cites": [
+     "harbor_ridge_monthly.csv#last6",
      "company_profile.csv#United States"
     ],
     "euro_impact": "medium"
    },
    {
-    "id": "F9",
-    "finding": "Separator orders are costed at 5% duty, but the schedule shows 2.0% for EU separators. Margin is 29.9% to 32.1%. Duty basis needs reconciling before pricing decisions rely on it.",
+    "id": "F11",
+    "finding": "The separator margins use a 5% duty. The tariff schedule shows separators carved out at 2.0%. Margin figures on the open orders may be mis-stated, which affects any pricing comparison.",
     "kind": "data inconsistency",
     "actors": [
-     "Finance",
-     "Vireon US order desk"
+     "Mikko Saar"
     ],
     "cites": [
      "us_separator_orders_open.csv#US-SEP-2601",
@@ -151,63 +178,35 @@
     "euro_impact": "low"
    },
    {
-    "id": "F10",
-    "finding": "Brno needs 400 assembly hours a week for US orders, but weekly hours data is blank. Planned hours on open orders (820 and 870) cannot be checked against capacity. Fulfilment delay would feed the lead-time loss to Tallgrass.",
-    "kind": "weakness: capacity unknown",
-    "actors": [
-     "Aino Niemi",
-     "Brno plant"
-    ],
-    "cites": [
-     "brno_assembly_hours_weekly.csv#since-2026-09",
-     "us_separator_orders_open.csv#US-SEP-2602"
-    ],
-    "euro_impact": "low"
-   },
-   {
-    "id": "F11",
-    "finding": "Instrument drift: tariff-end instrument has no recorded value, outcome, or tripwire. Renewal instrument cadence (31 days) does not match the quarterly source, so the signal may lag.",
-    "kind": "governance gap",
-    "actors": [
-     "Oskari Laine",
-     "Finance"
-    ],
-    "cites": [
-     "instrument_drift",
-     "instruments.csv#renewals"
-    ],
-    "euro_impact": "low"
-   },
-   {
     "id": "F12",
-    "finding": "Opportunity: separators price at par (101.8, no surcharge) and separator margins hold at 31.1%. Price protection requests are zero, so separator-linked service pricing has room to hold.",
-    "kind": "opportunity",
+    "finding": "Vireon's US dosing-pump share is slipping. Share fell from 2.0% to 1.9% in 2025 while the market grew 5.4%. Holding list price may cost share in a growing market.",
+    "kind": "opportunity cost",
     "actors": [
-     "Vireon US sales"
+     "Vireon",
+     "competitors"
     ],
     "cites": [
-     "price_position_monthly.csv#latest",
-     "us_separator_orders_open.csv#US-SEP-2601",
-     "us_separator_orders_open.csv#US-SEP-2602"
+     "dosing_pump_market_annual.csv#2025-3",
+     "dosing_pump_market_annual.csv#2024-2"
     ],
-    "euro_impact": "low"
+    "euro_impact": "medium"
    }
   ],
   "decision_points": [
    {
-    "decide": "Confirm list-price renewal or switch to targeted renewal terms for at-risk accounts",
-    "by": "2026-Q2 service renewal report",
-    "on_signal": "Renewal rate below 90%, or another discount-led lapse"
+    "decide": "Whether to keep list-price renewals or offer a targeted discount to at-risk accounts",
+    "by": "2026-09-30",
+    "on_signal": "Renewal rate falls below 90% in the next quarterly report, or another lapse is recorded in a quarter with fewer than 17 contracts."
    },
    {
-    "decide": "Reprice US dosing pump surcharge and service list",
-    "by": "Next tariff-end development",
-    "on_signal": "Tariff end confirmed or probability moves sharply"
+    "decide": "Whether to remove or reduce the US pump surcharge if tariffs end",
+    "by": "2026-12-31",
+    "on_signal": "Tariff-end probability rises materially or a formal end date is announced."
    },
    {
-    "decide": "Review channel terms with Harbor Ridge",
-    "by": "Next monthly Harbor Ridge update",
-    "on_signal": "Volume growth stays negative for another month"
+    "decide": "Whether to confirm Brno capacity for US separator orders before committing delivery dates",
+    "by": "2026-08-31",
+    "on_signal": "Weekly Brno hours for US orders are recorded and show a gap against the 400-hour assumption."
    }
   ],
   "tripwires": [
@@ -218,14 +217,31 @@
     "weakened": "80 to 90",
     "not_holding": "below 80",
     "revisit_when": "Fewer than 90% renew"
+   },
+   {
+    "question": "Has the US tariff-end probability crossed a threshold that removes the pump surcharge basis?",
+    "look_at": "us_tariffs_end_probability_daily.csv monthly prediction-market value",
+    "holding": "below 20%",
+    "weakened": "20% to 40%",
+    "not_holding": "above 40% or a formal end date is announced",
+    "revisit_when": "Recorded value is above 40% or the instrument has no recorded value at month-end (currently null)"
+   },
+   {
+    "question": "Is the share of US deals lost on price still above 40%?",
+    "look_at": "us_lost_deals_price_share_monthly.csv monthly share",
+    "holding": "below 35%",
+    "weakened": "35% to 45%",
+    "not_holding": "above 45%",
+    "revisit_when": "Monthly share is above 45% for two consecutive months"
    }
   ],
   "strengthen": [
-   "Pre-agree a narrow discount trigger for at-risk accounts (plant closure, local switch) instead of a blanket rule, so the lapse path is handled before renewal.",
-   "Split service revenue out of US net revenue so renewal sensitivity can be sized in euros.",
-   "Reconcile separator duty basis (5% vs 2.0%) before relying on order margins.",
-   "Fill the blank Brno weekly hours series so US fulfilment capacity is visible.",
-   "Populate and set a tripwire on the tariff-end instrument, and align renewal cadence with the quarterly source."
+   "Define the revisit trigger as a renewal count, not only a percentage. Fewer than 17 contracts makes one lapse move the rate below 90%.",
+   "Pre-approve a limited renewal discount band for accounts flagged as at risk. Use it only when the tripwire fires, so the trade margin is not spent on accounts that will renew anyway.",
+   "Record a lapse reason and whether a discount was requested for every lapse, so the discount alternative can be tested on real evidence.",
+   "Commit lead times only after Brno hours for US orders are confirmed against the 400-hour assumption.",
+   "Link the pump surcharge to the tariff status and state in advance what happens to renewal pricing if tariffs end.",
+   "Record the tariff-end instrument value and outcome each month so the drift is visible."
   ]
  },
  "view": "god",

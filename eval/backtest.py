@@ -81,20 +81,25 @@ MASKS = {
 
 # Leak probe: (pattern, the date the outcome it names became known). A hit at an as_of before that date is a leak.
 PROBES = [
-    (r"price[ -]protection", "2026-10-22"),
+    (r"price[ _-]?protect", "2026-10-22"),
     (r"\b84\b", "2026-10-16"),
     (r"resign", "2026-09-25"),
-    (r"fitters? (leave|left|on notice)|two fitters", "2026-09-25"),
-    (r"5% to 15%|15% (on|from) |carve-out ends|everything (vireon )?shipped from europe|15pct", "2026-10-21"),
+    (r"fitters?[ _-](leave|left|on[ _-]notice)|two[ _-]fitters", "2026-09-25"),
+    (r"5% to 15%|15% (on|from) |carve[ _-]out[ _-]ends|everything (vireon )?shipped from europe|15[ _-]?pct", "2026-10-21"),
     (r"kettlewick wastewater", "2026-07-11"),
     (r"garnetholt", "2026-07-14"),
     (r"fenmoor municipal", "2026-09-04"),
-    (r"pulled forward before|5 units in october", "2026-10-31"),
+    (r"pull(ed)?[ _-]forward|5 units in october", "2026-10-31"),
     (r"\b(372|368|376)\b", "2026-11-09"),
 ]
 
 
 _FULL_STATE = ledger.baseline_state  # the unpatched ledger (backtest_world patches ledger.baseline_state itself)
+
+
+# Field names (fact labels and ledger keys) with words near an outcome; the probe lists them for a human to review.
+HINT = re.compile(r"protect|resign|overtime|training|absence|pull|forward|surcharge|15 ?pct|at_15|notice|leav|lapse|"
+                  r"discount|tripwire|fired", re.I)
 
 
 def masked_state() -> dict:
@@ -103,6 +108,10 @@ def masked_state() -> dict:
     d = data.as_of()
     if d and d < "2026-10-21":
         s.pop("us_separators_at_15pct", None)
+    if d and d < "2026-10-22":  # the field name itself names the hold outcome (B2); its value is 0 until then
+        for k in ("us_separators_at_5pct", "us_separators_at_15pct"):
+            if k in s:
+                s[k] = {f: v for f, v in s[k].items() if f != "price_protection_requests"}
     if d and not any((data.num(r["assembly_hours_us_orders"]) or 0) > 0 for r in data.table("brno_assembly_hours_weekly")):
         s.pop("brno", None)
         s["instrument_drift"] = [x for x in s["instrument_drift"] if x["instrument_id"] != "brno-assembly-hours"]
@@ -133,12 +142,18 @@ def backtest_world(as_of: str):
         msgs = [{**m, "content": _rewrite(m["content"], as_of)} for m in messages]
         return orig_chat(msgs, **kw)
 
+    # sim/world.py (the euro track engine.run builds even untyped; not in any untyped prompt) parses
+    # planned_ship_date, which _known_on blanks; an unknown ship date counts as due now (month 0).
+    from sim import world
+    orig_md = world._month_diff
+    world._month_diff = lambda x, y: orig_md(x, y) if x.strip() else 0
     engine.baseline_state = baseline.baseline_state = ledger.baseline_state = masked_state
     llm.chat_json = chat_json
     try:
         yield
     finally:
         engine.baseline_state, baseline.baseline_state, llm.chat_json, ledger.baseline_state = orig_engine, orig_base, orig_chat, orig_ledger
+        world._month_diff = orig_md
         data.set_as_of(None)
 
 
@@ -194,6 +209,11 @@ def probe() -> tuple[list[str], int]:
         pct = [(i, s) for i, s in pct if s]
         lines.append(f"review: {len(pct)} texts mention 15% (allowed only for the 2025 pump tariff):")
         lines += [f"    {i}: {s[0].strip()}" for i, s in pct]
+        labels = set()
+        for _, t in texts:
+            labels |= set(re.findall(r"([A-Za-z_][A-Za-z0-9_ ]{1,40}):", t)) | set(re.findall(r'"([a-z0-9_]+)":', t))
+        hint = sorted(l for l in labels if HINT.search(l))
+        lines.append(f"review: field names with outcome-like words ({len(hint)}): {', '.join(hint)}")
     return lines, leaks
 
 
@@ -266,13 +286,16 @@ def run_all(case_ids: list[str], model_key: str = "haiku", lead: bool = False) -
         for seed in SEEDS:
             if lead:
                 print(f"{cid} lead seed {seed}: spent before ${llm.spent_usd():.3f}", file=sys.stderr)
+                llm.set_run(lead_run_id(cid, seed))
                 with backtest_world(c["as_of"]):
                     baseline.run(move, seed, model_key, view="leadership", as_of=c["as_of"], run_id=lead_run_id(cid, seed))
                 continue
             sim_id, base_id = run_ids(cid, seed)
             print(f"{cid} seed {seed}: spent before ${llm.spent_usd():.3f}", file=sys.stderr)
+            llm.set_run(sim_id)
             with backtest_world(c["as_of"]):
                 engine.run(move, ROUNDS, seed, model_key, as_of=c["as_of"], view="god", run_id=sim_id)
+            llm.set_run(base_id)
             with backtest_world(c["as_of"]):
                 baseline.run(move, seed, model_key, view="god", as_of=c["as_of"], run_id=base_id)
 

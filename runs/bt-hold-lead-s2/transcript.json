@@ -17,201 +17,182 @@
   "findings": [
    {
     "id": "F1",
-    "finding": "Tariff could jump from 5% to 10%+ in one step. The 2025 precedent went 1.7% to 11.7% within about three weeks of announcement. Each +1 point costs about EUR 17k on the current 3-order book. At 10%, margin falls to about EUR 243k.",
-    "kind": "tail risk",
+    "finding": "The separator tariff rises to 5% on 1 Aug, and the hold absorbs it in margin. Headroom to the 10% tripwire is 5 points. If the tariff base is list value, 5% is about EUR 86,550 on the three open orders (assumption).",
+    "kind": "weakness",
     "actors": [
+     "Vireon finance",
      "US government",
-     "Vireon",
-     "Mikko Saar"
+     "US separator customers"
     ],
     "cites": [
-     "events_log.csv#2025-04-09-0",
      "tariff_schedule.csv#United States-4",
+     "events_log.csv#2026-07-06-15",
      "us_separator_orders_open.csv"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "At 5%, the duty on the open book is about EUR 86.6k, roughly 21% of the EUR 415.9k margin. Margin falls to about 24.7% of net (derived; assumes margin excludes tariff). Vireon is importer of record, so it bears the cost.",
-    "kind": "weakness",
+    "finding": "Pumps already pay 15% and carry a 12% surcharge, past the 10% tripwire. The hold covers only separators, creating a two-tier US price policy and a precedent risk for pump customers.",
+    "kind": "interaction",
     "actors": [
-     "Vireon",
      "Jonas Lehto",
+     "US pump customers",
      "Harbor Ridge"
     ],
     "cites": [
-     "us_separator_orders_open.csv",
-     "company_profile.csv#Harbor Ridge commercial model",
-     "tariff_schedule.csv#United States-4"
+     "tariff_schedule.csv#United States-2",
+     "events_log.csv#2025-10-01-8",
+     "decisions.csv#hold-us-prices"
     ],
-    "euro_impact": "medium"
+    "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "Pass-through precedent is inconsistent. US pumps carry an 8% then 12% surcharge against a 15% duty, while separators absorb a 5% duty. Holding separators forgoes recovery and creates a pricing split across product lines.",
-    "kind": "interaction",
-    "actors": [
-     "Vireon",
-     "US customers",
-     "Harbor Ridge"
-    ],
-    "cites": [
-     "events_log.csv#2025-06-01-4",
-     "events_log.csv#2025-10-01-8",
-     "tariff_schedule.csv#United States-2"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F4",
-    "finding": "Tripwire is set at 10%, which equals the start of the 'weakened' band. No action is pre-agreed for 5–9%, and the 31-day reading cadence can miss a step change.",
+    "finding": "The tariff-rate instrument has no reading. The basis is a 5% schedule and a three-order ledger at 31.2% margin. The cited US margin forecast is not in the facts, so the us-tariff assumption is thinly supported.",
     "kind": "weakness",
     "actors": [
      "Mikko Saar",
      "Jonas Lehto"
     ],
     "cites": [
+     "assumptions.csv#us-tariff",
      "instruments.csv#tariff-rate",
-     "assumptions.csv#us-tariff"
+     "us_separator_orders_open.csv"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F4",
+    "finding": "Vireon is importer of record and invoices duty paid, so the full tariff sits in its margin. Harbor Ridge's 23% commission on list value and 3% growth rebate are unaffected, so the distributor gains while Vireon absorbs the cost.",
+    "kind": "interaction",
+    "actors": [
+     "Vireon",
+     "Harbor Ridge"
+    ],
+    "cites": [
+     "company_profile.csv#Harbor Ridge commercial model",
+     "company_profile.csv#United States"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F5",
-    "finding": "Origin is unclear. The decision says Tampere-built separators, but the separator assembly plant is in Brno, Czechia. Origin affects which duty and claims apply, so the 5% basis needs confirming.",
-    "kind": "assumption risk",
+    "finding": "Tallgrass's second US plant and 8-week lead times is a delivery threat that a price hold does not answer. Local makers raised prices about 2% in March while Vireon holds list, a gap in Vireon's favour that lead times could erase.",
+    "kind": "competitor",
     "actors": [
-     "Aino Niemi",
-     "Jonas Lehto",
-     "US customs"
+     "Tallgrass Pump Works",
+     "Keelson Metering",
+     "Vireon sales"
     ],
     "cites": [
-     "company_profile.csv#Plants",
-     "sites.csv#Czechia",
-     "tariff_schedule.csv#United States-4"
+     "events_log.csv#2026-05-14-13",
+     "events_log.csv#2026-03-01-12",
+     "events_log.csv#2025-07-01-5"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F6",
-    "finding": "Renewal assumption is thin. 17 of 18 contracts renewed (94.4%). One more lapse gives 88.9%, below the 90% threshold. Service pricing and separator pricing both depend on US customer retention.",
-    "kind": "weakness",
+    "finding": "Renewals at list price are 94% (17 of 18). One more lapse gives 88.9% (16 of 18), below the 90% tripwire. Holding list on services and separators leaves no retention lever if customers push back.",
+    "kind": "interaction",
     "actors": [
      "Oskari Laine",
-     "US customers"
+     "US service customers"
     ],
     "cites": [
-     "us_service_renewals_quarterly.csv",
      "instrument_readings.csv#renewals-0",
+     "decisions.csv#renew-service-contracts",
      "assumptions.csv#renewal-rate"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F7",
-    "finding": "Local rivals raised list prices about 1.5% (2025) and 2% (2026). Tallgrass opened a second US plant and offers 8-week lead times. Vireon's US dosing share slipped from 2.0% to 1.9%. Holding price creates room to win share only if lead times compete.",
-    "kind": "competitor",
+    "finding": "US dosing pump share fell from 2.0% to 1.9% in 2025 while the market grew 5.4%. Absorbing the tariff while losing share compounds margin pressure without buying back position.",
+    "kind": "weakness",
     "actors": [
-     "Tallgrass Pump Works",
-     "Keelson Metering",
-     "Vireon"
+     "Vireon sales",
+     "US competitors"
     ],
     "cites": [
-     "events_log.csv#2025-07-01-5",
-     "events_log.csv#2026-03-01-12",
-     "events_log.csv#2026-05-14-13",
+     "dosing_pump_market_annual.csv#2024-2",
      "dosing_pump_market_annual.csv#2025-3"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F8",
-    "finding": "Prediction-market odds that US tariffs end within 12 months fell from 25% to 19%. This signals persistence, so a 5% duty more likely rises than falls. The pricing decision should assume the tariff is sticky.",
-    "kind": "signal",
+    "finding": "Singapore, Vietnam and Malaysia carry 0% tariffs and the SEA market grew 9.2%. Redirecting growth effort there offsets US margin pressure, but a rival opened an HCMC service centre.",
+    "kind": "opportunity",
     "actors": [
-     "US government",
+     "Singapore team",
+     "Vireon sales",
+     "regional competitor"
+    ],
+    "cites": [
+     "tariff_schedule.csv#Singapore-5",
+     "tariff_schedule.csv#Vietnam-6",
+     "dosing_pump_market_annual.csv#2025-1",
+     "events_log.csv#2026-02-01-11"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "The prediction market puts the chance of US tariffs ending within 12 months at 19%, down from 25% in December 2025. This is a market view, not an instrument reading, and gives no basis to assume removal.",
+    "kind": "market signal",
+    "actors": [
+     "Jonas Lehto",
      "Mikko Saar"
     ],
     "cites": [
      "us_tariffs_end_probability_daily.csv#monthly",
      "events_log.csv#2025-05-01-3"
     ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F9",
-    "finding": "Harbor Ridge economics. Its 23% commission is on list value, and the 3% growth rebate depends on US volume. A surcharge might extend the commission base, which holding price avoids. Terms need checking.",
-    "kind": "interaction",
-    "actors": [
-     "Harbor Ridge",
-     "Vireon"
-    ],
-    "cites": [
-     "company_profile.csv#Harbor Ridge commercial model",
-     "company_profile.csv#United States"
-    ],
     "euro_impact": "low"
    },
    {
     "id": "F10",
-    "finding": "Small sample. Only 3 open US separator orders underpin the margin view. US net revenue Dec 2025–Nov 2026 is EUR 45.5M, so separators are a small share. The decision sets a precedent larger than its current book.",
-    "kind": "weakness",
+    "finding": "Assumption: the tariff base is list value, the ledger margin already includes the absorbed tariff, and the hold applies to Tampere-built separators. The company profile places separator assembly in Brno, so the origin scope needs confirmation.",
+    "kind": "assumption",
     "actors": [
-     "Jonas Lehto"
+     "Mikko Saar",
+     "Aino Niemi"
     ],
     "cites": [
-     "us_separator_orders_open.csv",
-     "revenue_margin_monthly.csv#dec25-nov26"
-    ],
-    "euro_impact": "low"
-   },
-   {
-    "id": "F11",
-    "finding": "Southeast Asia contrast. Separators face 0% duty in Singapore, Vietnam and Malaysia, but 5% in Thailand and Indonesia. A regional competitor opened a Ho Chi Minh City service centre. Shifting attention or pricing there is an option.",
-    "kind": "opportunity",
-    "actors": [
-     "Singapore team",
-     "regional pump maker"
-    ],
-    "cites": [
-     "tariff_schedule.csv#Singapore-5",
-     "tariff_schedule.csv#Thailand-9",
-     "events_log.csv#2026-02-01-11"
+     "company_profile.csv#Plants",
+     "sites.csv#Czechia",
+     "decisions.csv#hold-us-prices"
     ],
     "euro_impact": "low"
    }
   ],
   "decision_points": [
    {
-    "decide": "Confirm separator origin (Tampere vs Brno) and the duty base before the 5% duty applies",
-    "by": "2026-07-31",
-    "on_signal": "Origin or valuation basis differs from the decision's assumed basis"
+    "decide": "Reopen US separator pricing or add the tariff surcharge",
+    "by": "2026-08-15 (first 31-day tariff reading)",
+    "on_signal": "Tariff reading of 10% or more"
    },
    {
-    "decide": "Activate a pre-agreed tariff surcharge or price step if the duty rises above 5%",
-    "by": "2026-08-01",
-    "on_signal": "Any US announcement that raises the duty on EU process equipment"
+    "decide": "Align the US pump surcharge and separator hold into one policy",
+    "by": "Before the next US quote cycle after 2026-08-01",
+    "on_signal": "Separator tariff takes effect at 5% on 2026-08-01"
    },
    {
-    "decide": "Reassess the separator price hold and whether pumps and separators should share one pass-through rule",
-    "by": "2026-09-30",
-    "on_signal": "Duty reaches 10% or renewals fall below 90%"
-   },
-   {
-    "decide": "Renewal pricing review with Q3 report",
-    "by": "2026-10-15",
-    "on_signal": "Renewal rate below 90% or any lapse after discount request"
+    "decide": "Review renewal pricing for US service contracts",
+    "by": "Q3 2026 renewal report",
+    "on_signal": "Any further lapse after a discount request"
    }
   ],
   "tripwires": [
    {
-    "question": "What tariff does the US charge on EU process equipment?",
+    "question": "What tariff does the US charge on EU process equipment (separators)?",
     "look_at": "The US trade bulletin",
-    "holding": "below 7",
-    "weakened": "7 to 10",
-    "not_holding": "10 or more",
-    "revisit_when": "Tariff reaches 7% (lowered from 10%) or any announcement"
+    "holding": "below 10",
+    "weakened": "10 to 15",
+    "not_holding": "15 or more",
+    "revisit_when": "Tariff reaches 10%"
    },
    {
     "question": "What share of US lifecycle service contracts renewed at list price?",
@@ -223,12 +204,12 @@
    }
   ],
   "strengthen": [
-   "Lower the tariff tripwire to 7% and add an event-driven trigger on any US announcement, not only the 31-day reading.",
-   "Pre-approve a surcharge clause to activate at 10% so response is not delayed by a new decision.",
-   "Confirm origin and duty base with customs before 1 August.",
-   "Reconcile separator and pump pass-through rules so one policy applies across US lines.",
-   "Track lead times against Tallgrass and add a margin instrument for new US separator orders.",
-   "Protect renewals with a 90% trigger and quarterly review, and monitor lapses after discount requests."
+   "Set the tripwire for pumps and separators in one rule so the pump surcharge and separator hold do not conflict.",
+   "Pre-draft surcharge invoice language now so the 10% trigger can be executed quickly.",
+   "Confirm the tariff base (list or customs value) and whether ledger margins include the absorbed tariff.",
+   "Cap absorbed tariff in EUR per quarter and report it against the margin forecast.",
+   "Track renewals beyond 18 contracts and add a lead-time response plan against Tallgrass.",
+   "Redirect part of US growth effort to 0%-tariff Southeast Asian markets."
   ]
  },
  "view": "leadership",

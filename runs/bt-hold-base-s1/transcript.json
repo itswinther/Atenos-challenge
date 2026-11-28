@@ -17,102 +17,172 @@
   "findings": [
    {
     "id": "F1",
-    "finding": "Separator duty steps from 2% to 5% on 1 Aug 2026. At 5%, the three open US orders keep EUR 415,896 margin (31.2%). Derived: at 10% about EUR 329k (24.7%); at 15% about EUR 243k (18.2%). The hold leaves no buffer above 5%.",
+    "finding": "Vireon is importer of record and invoices duty-paid at list, so the 5% duty on separators falls on Vireon's margin. Duty on the three open orders totals EUR 86,550 (derived from the order file). The hold absorbs this without a pass-through.",
     "kind": "weakness",
     "actors": [
+     "Vireon",
      "Jonas Lehto",
-     "Mikko Saar",
-     "US Government"
+     "Harbor Ridge"
     ],
     "cites": [
+     "company_profile.csv#Harbor Ridge commercial model",
      "tariff_schedule.csv#United States-4",
-     "decisions.csv#hold-us-prices",
-     "assumptions.csv#us-tariff",
-     "us_separator_orders_open.csv#US-SEP-2601"
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "us_separator_orders_open.csv#US-SEP-2602",
+     "us_separator_orders_open.csv#US-SEP-2603"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Half of lost US deals (50%, June 2026) were lost on price, trailing 43%. Price is the top loss reason (72 of 193). The list-price hold does not address this, and Tallgrass adds a second plant with 8-week lead times.",
-    "kind": "weakness",
+    "finding": "The 10% tripwire leaves little buffer. Pump duty went from 1.7% to 11.7% to 15% within months in 2025. A further 5 points on open list value would cut open-order margin from EUR 415,896 to about EUR 329,346 (derived, about 24.7%).",
+    "kind": "risk",
     "actors": [
-     "Tallgrass Pump Works",
-     "Keelson Metering",
-     "Bramwell Fluid Controls",
-     "Harbor Ridge"
+     "US customers",
+     "US government",
+     "Vireon"
     ],
     "cites": [
-     "us_lost_deals_price_share_monthly.csv#last8",
-     "us_pipeline_deals.csv#summary",
-     "events_log.csv#2026-05-14-13"
+     "events_log.csv#2025-04-09-0",
+     "tariff_schedule.csv#United States-1",
+     "tariff_schedule.csv#United States-2",
+     "events_log.csv#2026-07-06-15",
+     "us_separator_orders_open.csv#US-SEP-2603"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "Three US service contracts lapsed after discount requests (SC-US-036, SC-US-073, SC-US-067), about EUR 280k a year combined. The ledger records zero such lapses. Paired with the no-discount renewal decision, this compounds the list-price stance.",
+    "finding": "The load-bearing assumption that the tariff stays below 10% rests on a margin forecast and trade bulletin not in the facts. The margin at 5% is 31.2%, but the 10% level is untested. Owner is Mikko Saar.",
+    "kind": "assumption",
+    "actors": [
+     "Mikko Saar",
+     "Jonas Lehto"
+    ],
+    "cites": [
+     "assumptions.csv#us-tariff",
+     "decisions.csv#hold-us-prices",
+     "us_separator_orders_open.csv#US-SEP-2601"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F4",
+    "finding": "Price drives losses: 50% of lost US deals in June 2026 and 43% trailing twelve months, with 72 of 193 losses on price. Holding separator list does not address this, and the next price-driven loss may come from a Tallgrass lead-time or price offer.",
+    "kind": "weakness",
+    "actors": [
+     "Tallgrass Pump Works",
+     "Bramwell Fluid Controls",
+     "Keelson Metering",
+     "US customers"
+    ],
+    "cites": [
+     "us_lost_deals_price_share_monthly.csv#last8",
+     "us_pipeline_deals.csv#summary",
+     "price_position_monthly.csv#latest"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F5",
+    "finding": "Local US makers raised list prices about 1.5% in July 2025 and about 2% in March 2026. Vireon's separator price position is 101.6 with no surcharge, so holding list keeps it near par with rivals and avoids a visible step-up.",
+    "kind": "opportunity",
+    "actors": [
+     "Tallgrass Pump Works",
+     "Keelson Metering",
+     "Vireon"
+    ],
+    "cites": [
+     "events_log.csv#2025-07-01-5",
+     "events_log.csv#2026-03-01-12",
+     "price_position_monthly.csv#latest"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F6",
+    "finding": "Customers pulled orders forward before the 2025 tariff (April shipments +12%). A visible hold before the 1 August separator duty can pull orders into July, then leave a post-August slump.",
+    "kind": "interaction",
+    "actors": [
+     "US customers",
+     "Harbor Ridge",
+     "Vireon sales"
+    ],
+    "cites": [
+     "events_log.csv#2025-04-30-1",
+     "events_log.csv#2026-07-06-15",
+     "us_separator_orders_open.csv#US-SEP-2603"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "Pricing is inconsistent: US pumps carry a 12% surcharge since October 2025 while separators hold list. Customers buying both may see the asymmetry and challenge the surcharge on pumps.",
+    "kind": "interaction",
+    "actors": [
+     "US customers",
+     "Harbor Ridge",
+     "Jonas Lehto"
+    ],
+    "cites": [
+     "events_log.csv#2025-10-01-8",
+     "price_position_monthly.csv#latest",
+     "events_log.csv#2026-07-15-17"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "The Harbor Ridge channel shows negative volume growth every month from January to June 2026 (June -18.3%), with zero growth rebate. Commission amounts rose in the same period, which the facts do not explain. Channel weakness raises pressure on list price.",
+    "kind": "weakness",
+    "actors": [
+     "Harbor Ridge",
+     "US customers"
+    ],
+    "cites": [
+     "harbor_ridge_monthly.csv#last6",
+     "company_profile.csv#United States"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "Data conflict: the ledger reports zero renewal lapses after discount requests, but the contract file shows three in 2026 (Pellmoor, Kettlewick, Garnetholt, about EUR 280,000 a year combined). Renewal rate 94.4% may be overstated, and 2025-Q4 was 90.5%.",
     "kind": "weakness",
     "actors": [
      "Oskari Laine",
      "US service customers"
     ],
     "cites": [
+     "us_service_renewals_quarterly.csv#all",
      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
-     "decisions.csv#renew-service-contracts",
-     "us_service_renewals_quarterly.csv#all"
-    ],
-    "euro_impact": "high"
-   },
-   {
-    "id": "F4",
-    "finding": "Harbor Ridge US volume fell year on year in every month of 2026 (-1.0% to -18.3%). Its growth rebate is zero and the 23% commission on list continues. Channel leverage is weakening while list prices are held.",
-    "kind": "weakness",
-    "actors": [
-     "Harbor Ridge",
-     "Jonas Lehto"
-    ],
-    "cites": [
-     "harbor_ridge_monthly.csv#last6",
-     "company_profile.csv#Harbor Ridge commercial model"
-    ],
-    "euro_impact": "high"
-   },
-   {
-    "id": "F5",
-    "finding": "The decision says separators are Tampere-built, but Brno is the separator assembly plant and builds the US separator orders. Origin determines which duty and carve-out applies, so exposure is unclear.",
-    "kind": "interaction",
-    "actors": [
-     "Aino Niemi",
-     "Mikko Saar"
-    ],
-    "cites": [
-     "decisions.csv#hold-us-prices",
-     "company_profile.csv#Plants",
-     "sites.csv#Czechia",
-     "headcount_monthly.csv#Brno"
+     "decisions.csv#renew-service-contracts"
     ],
     "euro_impact": "medium"
    },
    {
-    "id": "F6",
-    "finding": "Planned hours on the three open US orders total 2,310. The Brno assumption needs 400 hours a week, but the weekly hours file is empty. Capacity for US orders is unverified.",
-    "kind": "weakness",
+    "id": "F10",
+    "finding": "Brno capacity is unverified. The three open orders plan 2,310 assembly hours. Brno needs 400 hours a week, but the weekly series is blank and the US field service headcount is under a hiring freeze. Lead-time losses (29) could grow against Tallgrass's 8-week offer.",
+    "kind": "risk",
     "actors": [
      "Aino Niemi",
-     "Brno plant"
+     "Brno",
+     "Tallgrass Pump Works"
     ],
     "cites": [
+     "us_separator_orders_open.csv#US-SEP-2601",
      "us_separator_orders_open.csv#US-SEP-2603",
-     "brno_assembly_hours_weekly.csv#since-2026-09"
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "headcount_monthly.csv#Brno",
+     "events_log.csv#2026-05-14-13"
     ],
     "euro_impact": "medium"
    },
    {
-    "id": "F7",
-    "finding": "No tariff-rate reading is recorded, although the instrument runs every 31 days. The tripwire at 10% cannot fire on data. The prediction-market end probability fell to 19%, so persistence is the likelier case.",
+    "id": "F11",
+    "finding": "Instrument drift: the tariff-rate instrument has no reading since the 6 July announcement, and the tariffs-end-probability instrument has null recorded values. The 19% prediction-market figure is not a tariff reading and cannot trigger the tripwire.",
     "kind": "weakness",
     "actors": [
      "Mikko Saar",
@@ -120,99 +190,53 @@
     ],
     "cites": [
      "instruments.csv#tariff-rate",
-     "assumptions.csv#us-tariff",
-     "us_tariffs_end_probability_daily.csv#monthly"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F8",
-    "finding": "US separator price position is 101.6 against par, with no surcharge. Local makers raised list prices about 1.5% in July 2025 and about 2% in March 2026. There is room to recover cost without losing position.",
-    "kind": "opportunity",
-    "actors": [
-     "Jonas Lehto",
-     "Tallgrass Pump Works",
-     "Keelson Metering"
-    ],
-    "cites": [
-     "price_position_monthly.csv#latest",
-     "events_log.csv#2025-07-01-5",
-     "events_log.csv#2026-03-01-12"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F9",
-    "finding": "Vireon already applied an 8% then 12% US surcharge on dosing pumps, while separators carry none. Pass-through of duty on separators is a tested mechanism. Dosing pump price position is 109.2.",
-    "kind": "opportunity",
-    "actors": [
-     "Jonas Lehto",
-     "US customers"
-    ],
-    "cites": [
-     "events_log.csv#2025-06-01-4",
-     "events_log.csv#2025-10-01-8",
-     "price_position_monthly.csv#latest"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F10",
-    "finding": "Singapore and Southeast Asia separators face 0% to 5% tariffs, so a US-focused hold does not change their pricing. Competitor service-centre expansion there is an adjacent threat.",
-    "kind": "opportunity",
-    "actors": [
-     "Singapore team",
-     "Regional pump maker"
-    ],
-    "cites": [
-     "tariff_schedule.csv#Singapore-5",
-     "events_log.csv#2026-02-01-11"
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "events_log.csv#2025-05-01-3"
     ],
     "euro_impact": "low"
    },
    {
-    "id": "F11",
-    "finding": "US field service is thin: 28 engineers, one leaver, and a hiring freeze. Lapses cite plant closures and consolidation, which pricing cannot fix.",
-    "kind": "weakness",
+    "id": "F12",
+    "finding": "US field service runs at 28 headcount with one leaver and a hiring freeze since October 2025. Holding service renewals at list depends on that capacity, and a capacity shortfall could drive more lapses.",
+    "kind": "risk",
     "actors": [
      "Oskari Laine",
-     "US field service"
+     "US field service engineers"
     ],
     "cites": [
      "headcount_monthly.csv#US field service (remote)",
-     "events_log.csv#2025-10-01-9",
-     "us_service_contract_renewals.csv#SC-US-051-2026-Q2"
+     "events_log.csv#2025-10-01-9"
     ],
     "euro_impact": "low"
    }
   ],
   "decision_points": [
    {
-    "decide": "Confirm country of origin for each US separator model (Tampere or Brno) and the duty that applies.",
-    "by": "2026-07-31, before the 5% duty takes effect",
-    "on_signal": "Any US separator built in Brno or mixed sourcing"
+    "decide": "Pre-agree a tariff surcharge or pricing change if duty reaches the 10% tripwire, and settle whether duty is passed through on separators.",
+    "by": "2026-08-01",
+    "on_signal": "Trade bulletin shows separator duty at 10% or above, or any new US notice raising EU process equipment duty."
    },
    {
-    "decide": "Pre-agree a separator surcharge mechanism triggered at 10% duty.",
-    "by": "Next tariff-rate reading, 31 days after 2026-07-15",
-    "on_signal": "Tariff reaches 10%"
+    "decide": "Decide whether to cap or stage order intake to limit pull-forward before the duty takes effect.",
+    "by": "2026-07-31",
+    "on_signal": "Order intake rises sharply in July against the June run-rate."
    },
    {
-    "decide": "Set a renewal discount rule for contracts with a discount request and lapse risk.",
-    "by": "Next quarterly service renewal report",
-    "on_signal": "Another lapse after a discount request"
+    "decide": "Confirm Brno capacity for the open US separator orders before committing delivery dates.",
+    "by": "2026-09-01",
+    "on_signal": "Weekly Brno hours for US orders below 400 or the weekly series remains blank."
    },
    {
-    "decide": "Respond to price losses with targeted deal support instead of a broad change to list prices.",
-    "by": "Next monthly lost-deals reading",
-    "on_signal": "Price share of lost deals above 50% for a second month"
+    "decide": "Reopen renewal pricing if the verified Q3 renewal rate falls below the 90% tripwire.",
+    "by": "2026-Q3 renewal report",
+    "on_signal": "Verified renewal rate below 90%, or a reconciled lapse count that contradicts the 94.4% figure."
    }
   ],
   "tripwires": [
    {
     "question": "What tariff does the US charge on EU process equipment?",
     "look_at": "The US trade bulletin",
-    "holding": "Below 10 percent",
+    "holding": "below 10 percent",
     "weakened": "10 to 15 percent",
     "not_holding": "15 percent or more",
     "revisit_when": "Tariff reaches 10%"
@@ -222,34 +246,33 @@
     "look_at": "The quarterly service renewal report",
     "holding": "90 percent or more",
     "weakened": "80 to 90 percent",
-    "not_holding": "Below 80 percent",
-    "revisit_when": "Fewer than 90% renew. Current reading 94% by count; three discount-related lapses on record."
+    "not_holding": "below 80 percent",
+    "revisit_when": "Fewer than 90% renew"
    },
    {
-    "question": "What share of lost US deals was lost on price?",
-    "look_at": "Monthly lost-deals price share",
-    "holding": "Below 40 percent (proposed)",
-    "weakened": "40 to 50 percent (proposed)",
-    "not_holding": "Above 50 percent (proposed)",
-    "revisit_when": "Above 50% for two consecutive months. Latest reading 50%."
+    "question": "What share of lost US deals were lost on price?",
+    "look_at": "us_lost_deals_price_share_monthly.csv",
+    "holding": "Threshold not set in facts; owner to set",
+    "weakened": "Threshold not set in facts; owner to set",
+    "not_holding": "Threshold not set in facts; owner to set",
+    "revisit_when": "Not set in facts; owner to set"
+   },
+   {
+    "question": "Are weekly Brno assembly hours for US orders at the required level?",
+    "look_at": "brno_assembly_hours_weekly.csv",
+    "holding": "400 or more hours a week",
+    "weakened": "Below 400; band not set in facts",
+    "not_holding": "Series blank or no reading; band not set in facts",
+    "revisit_when": "Brno hours fall below 400 a week"
    }
   ],
   "strengthen": [
-   "Reconcile the ledger's zero discount-related lapses with the three lapse records before relying on the renewal policy.",
-   "Pre-agree a separator surcharge at the 10% tripwire, using the 2025 pump surcharge mechanism, with customer notice.",
-   "Record a tariff-rate reading now and every 31 days so the tripwire can fire on data.",
-   "Confirm origin per separator model before 2026-08-01 to size the exposure correctly.",
-   "Fill the Brno weekly hours and reconcile 2,310 planned hours with the 400 hours a week assumption.",
-   "Target at-risk price-loss deals with lead-time commitments, not list-price cuts; Tallgrass offers 8-week lead times.",
-   "Review Harbor Ridge commission against falling volume before extending the list-price hold."
-  ],
-  "assumptions": [
-   "Margin scenarios at 10% and 15% are derived arithmetic on the three open orders, not forecasts.",
-   "The 'US margin forecast' cited in the decision is not in the facts; its basis is unverified.",
-   "Lost-on-price thresholds (below 40, 40 to 50, above 50) are proposed, not from the facts.",
-   "Brno weekly hours data is blank; the 400 hours a week figure is the only capacity reference.",
-   "Headcount note 'US separator orders since Sep 2026' post-dates the case date and is treated as unreliable.",
-   "Assumes the 5% duty applies to all open US separator orders, which depends on origin (F5)."
+   "Set the surcharge trigger at the 10% tripwire now, with a pre-approved notice so the switch needs no new decision.",
+   "Reconcile the service lapse count with the contract file before the renewal assumption is relied on again.",
+   "Record a tariff-rate reading at each 31-day cadence and log the tariffs-end probability separately as context.",
+   "Add a 10% duty sensitivity on open orders (about EUR 86,550 per 5 points, derived) to the margin forecast.",
+   "Assumption (not in facts): the margin forecast referenced in the decision is available to the team; its figures are not in this dataset.",
+   "Align separator and pump pricing messaging so the 12% pump surcharge and the separator hold are explained to US accounts."
   ]
  },
  "view": "god",

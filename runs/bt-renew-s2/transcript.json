@@ -14,6 +14,32 @@
  "control_model": "anthropic/claude-haiku-5.5",
  "as_of": "2026-06-30",
  "view": "god",
+ "typed": false,
+ "world_start": {
+  "no_move_gross_margin_2y_eur": 383639989.41,
+  "move_lever_effects": [],
+  "move_lever_effects_invalid": [],
+  "gross_margin_2y_eur": 383639989.41,
+  "vs_no_move_eur": 0.0,
+  "by_market_2y_eur": {
+   "Nordics": 132098332.0,
+   "Rest of Europe": 184743668.0,
+   "United States": 45681389.41,
+   "Southeast Asia": 21116600.0
+  },
+  "components_2y_eur": {
+   "other_markets": 316842000.0,
+   "us_pumps": 20369334.24,
+   "us_separators": 9122681.0,
+   "us_service": 16242054.17,
+   "hr_rebate": -52680.0,
+   "us_spend": 0.0,
+   "sea_equipment": 13767206.0,
+   "sea_service": 7349394.0,
+   "sea_spend": 0.0
+  },
+  "top_drivers": []
+ },
  "rounds": [
   {
    "round": 1,
@@ -394,77 +420,107 @@
     }
    ],
    "control": {
-    "world_update": "Vireon's US list-price renewal decision (adopted 2026-06-30) now faces lapse risk from discount-seeking customers, channel steering by Harbor Ridge, and Tallgrass lead-time offers. The 2026-Q1 renewal base of 16 contracts sits close to the 90% tripwire, and Brno capacity for US-SEP-2601 is unconfirmed.",
+    "world_update": "List-price renewal is live. Renewal stood at 93.8% in 2026-Q1 and 90.5% in 2025-Q4, close to the 90% tripwire. Four cited lapses total EUR 554000 in annual value. Competitors and customers are moving at renewal points, and Harbor Ridge is pushing alternatives. The tariff instrument has no recorded tripwire reading.",
     "chains": [
      {
       "steps": [
+       "us_competitor",
        "us_customers",
-       "sales_org",
-       "us_service_renewals_quarterly"
+       "us_service_renewals"
       ],
-      "description": "Customers request discounts, Vireon holds list price, and lapses follow. Pellmoor lapsed after a discount request, so the no-discount rule turns requests into lapses that pull renewals toward the 90% tripwire.",
+      "description": "Targeted renewal-timing offers give customers an alternative at expiry. Customers with local or in-house options let contracts lapse, pushing renewals toward the 90% tripwire.",
       "cites": [
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "decisions.csv#renew-service-contracts",
-       "us_service_renewals_quarterly.csv#all"
+       "us_service_renewals_quarterly.csv#all",
+       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+       "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
       ]
      },
      {
       "steps": [
-       "harbor_ridge",
        "us_customers",
-       "us_competitor"
-      ],
-      "description": "Harbor Ridge sources alternative service quotes for at-risk accounts while competitors make renewal-timing offers. Customers gain leverage and lapse risk rises on both fronts.",
-      "cites": [
-       "decisions.csv#renew-service-contracts",
-       "events_log.csv#2026-05-14-13",
-       "us_pipeline_deals.csv#summary"
-      ]
-     },
-     {
-      "steps": [
        "harbor_ridge",
        "sales_org"
       ],
-      "description": "Harbor Ridge asks Vireon to fund any retention discount so its 23% commission on list stays intact. This reopens the rejected discount alternative, and volume decline already cuts commission and rebate.",
+      "description": "Discount requests trigger lapse threats. Harbor Ridge asks Vireon to fund discounts and sources competitor quotes, so the no-discount stance is tested in every renewal conversation.",
       "cites": [
-       "company_profile.csv#Harbor Ridge commercial model",
-       "harbor_ridge_monthly.csv#last6"
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+       "decisions.csv#renew-service-contracts",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ]
+     },
+     {
+      "steps": [
+       "sales_org",
+       "operations",
+       "us_customers"
+      ],
+      "description": "Renewal outreach raises contract volume under a hiring freeze. Remote field engineers absorb it, and slower service response could increase lapse risk.",
+      "cites": [
+       "events_log.csv#2025-10-01-9",
+       "sites.csv#United States",
+       "decisions.csv#renew-service-contracts"
+      ]
+     },
+     {
+      "steps": [
+       "us_competitor",
+       "sea_competitor",
+       "sea_customers"
+      ],
+      "description": "US list-price firmness is read as a signal in Southeast Asia. Competitors pressure SE Asia accounts, which then ask for local service references and response commitments.",
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Southeast Asia",
+       "price_position_monthly.csv#latest"
       ]
      },
      {
       "steps": [
        "operations",
-       "us_customers"
+       "us_customers",
+       "us_competitor"
       ],
-      "description": "The hiring freeze limits field capacity while renewed contracts need coverage. Service slippage could push customers toward local providers, so lapses could come from delivery weakness as well as price.",
+      "description": "Brno hours are unconfirmed against the 820 planned assembly hours. A delivery slip on US-SEP-2601 could give Tallgrass a lead-time win.",
       "cites": [
-       "events_log.csv#2025-10-01-9",
-       "decisions.csv#renew-service-contracts",
-       "sites.csv#United States"
-      ]
-     },
-     {
-      "steps": [
-       "sea_competitor",
-       "sea_customers"
-      ],
-      "description": "Vireon's SE Asia service-coverage pressure and its US list-price firmness signal to Singapore customers that they can shortlist the HCMC service competitor.",
-      "cites": [
-       "events_log.csv#2026-02-01-11",
-       "company_profile.csv#Southeast Asia",
-       "events_log.csv#2026-06-30-14"
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2601",
+       "events_log.csv#2026-05-14-13"
       ]
      }
     ],
     "findings": [
      {
-      "finding": "The 90% tripwire is very sensitive. 2026-Q1 renewed 15 of 16 contracts. One more lapse gives 14/16 (87.5%), below the tripwire and in the weakened band, so one lapse triggers a review.",
+      "finding": "Harbor Ridge plans competitor service quotes for at-risk accounts, which undermines Vireon's list-price renewals and channel control.",
+      "kind": "weakness",
+      "actors": [
+       "harbor_ridge",
+       "us_customers"
+      ],
+      "cites": [
+       "decisions.csv#renew-service-contracts",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Harbor Ridge asks Vireon to fund retention discounts, which contradicts the no-discount decision and the cited alternative.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "decisions.csv#renew-service-contracts",
+       "decisions.csv#renew-service-contracts"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The 90% tripwire sits close to the recent 90.5% (2025-Q4) reading, and the decision cites a Q2 report not in the ledger, whose latest reading is 2026-Q1.",
       "kind": "weakness",
       "actors": [
        "sales_org",
-       "us_customers"
+       "operations"
       ],
       "cites": [
        "us_service_renewals_quarterly.csv#all",
@@ -474,146 +530,531 @@
       "euro_impact": "medium"
      },
      {
-      "finding": "The no-discount rule turns discount requests into lapses. Pellmoor (EUR 140000 a year) lapsed after asking for a discount, while other lapses cited local or in-house alternatives. Discount-seeking accounts are the most likely to be lost.",
+      "finding": "The tariff-end instrument shows a 24% data value but a null recorded value and null tripwire status, so policy decisions can't be audited.",
       "kind": "weakness",
       "actors": [
-       "us_customers",
-       "sales_org"
+       "trade_policy"
       ],
       "cites": [
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
-       "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "Harbor Ridge is both Vireon's distributor and a seller of alternative service quotes from other manufacturers. This is a channel conflict that could steer accounts away from Vireon, and its commission has fallen about 18% from December to May.",
-      "kind": "interaction",
-      "actors": [
-       "harbor_ridge",
-       "us_customers"
-      ],
-      "cites": [
-       "harbor_ridge_monthly.csv#last6",
-       "company_profile.csv#Harbor Ridge commercial model"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "Harbor Ridge's request that Vireon fund any discount reopens the alternative rejected at decision time. The decision needs an explicit owner and limit before Q3 outreach starts.",
-      "kind": "weakness",
-      "actors": [
-       "harbor_ridge",
-       "sales_org"
-      ],
-      "cites": [
-       "decisions.csv#renew-service-contracts",
-       "company_profile.csv#Harbor Ridge commercial model"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "US-SEP-2601 needs 820 assembly hours, but the Brno weekly hours file shows a 400-hour weekly need with no confirmed booking. Confirming hours before committing a delivery date is essential for an EUR 606000 list order.",
-      "kind": "weakness",
-      "actors": [
-       "operations"
-      ],
-      "cites": [
-       "us_separator_orders_open.csv#US-SEP-2601",
-       "brno_assembly_hours_weekly.csv#since-2026-09"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "Pricing risk is concentrated in dosing pumps, not separators. US dosing pumps sit at 108.9 with a 12% surcharge, while US separators sit at 101.8. Lost deals on price run at 45.5% in May, so a separator price lever exists separately from the service decision.",
-      "kind": "opportunity",
-      "actors": [
-       "us_competitor",
-       "sales_org"
-      ],
-      "cites": [
-       "price_position_monthly.csv#latest",
-       "us_lost_deals_price_share_monthly.csv#last8"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "Lead time is a winnable lever: 29 of 188 losses cite lead time, and Tallgrass offers 8-week lead times. Renewal packages with lead-time commitments could defend accounts without discounts.",
-      "kind": "opportunity",
-      "actors": [
-       "us_competitor",
-       "sales_org"
-      ],
-      "cites": [
-       "us_pipeline_deals.csv#summary",
-       "events_log.csv#2026-05-14-13"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "Vireon's firm list-price stance in the US may be read in Singapore as a signal of list-price firmness, which could delay renewals as customers shortlist the HCMC competitor.",
-      "kind": "interaction",
-      "actors": [
-       "sea_customers",
-       "sea_competitor"
-      ],
-      "cites": [
-       "events_log.csv#2026-02-01-11",
-       "decisions.csv#renew-service-contracts",
-       "company_profile.csv#Southeast Asia"
+       "us_tariffs_end_probability_daily.csv#monthly",
+       "events_log.csv#2026-06-30-14"
       ],
       "euro_impact": "low"
+     },
+     {
+      "finding": "Lost-on-price share is about 45% in recent months while list is held. Renewals are protected, but new US deals may lose more on price.",
+      "kind": "interaction",
+      "actors": [
+       "us_competitor",
+       "sales_org"
+      ],
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "us_pipeline_deals.csv#summary"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "US separators sit near par (101.8) without surcharge, while US dosing pumps are at 108.9 with a 12% surcharge. Holding service at list has room without pricing separators out of line.",
+      "kind": "opportunity",
+      "actors": [
+       "sales_org",
+       "us_competitor"
+      ],
+      "cites": [
+       "price_position_monthly.csv#latest"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Renewal load and the Brno shortfall compete for the same thin US capacity. Freeze-constrained engineers can't absorb renewals and order delivery at once.",
+      "kind": "interaction",
+      "actors": [
+       "operations",
+       "sales_org"
+      ],
+      "cites": [
+       "events_log.csv#2025-10-01-9",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2601"
+      ],
+      "euro_impact": "high"
      }
     ],
     "surprise": {
-     "event": "Juniper Reach Poultry Processing, the open US-SEP-2601 buyer, gets a Harbor Ridge alternative service quote and asks Vireon to tie its renewal discount to a delayed delivery date.",
-     "plausible_because": "The order's 820 planned assembly hours compare with a 400-hour weekly need and no confirmed Brno booking. The hiring freeze limits US service capacity, and Harbor Ridge is already sourcing alternative quotes.",
+     "event": "Brno confirms fewer than 400 weekly hours for US orders, so US-SEP-2601 (Juniper Reach, MO) slips. The buyer takes an 8-week Tallgrass lead-time offer.",
+     "plausible_because": "US-SEP-2601 needs 820 planned hours against a 400-hour weekly need, Brno hours are still unconfirmed, and Tallgrass already offers 8-week lead times.",
      "cites": [
-      "us_separator_orders_open.csv#US-SEP-2601",
       "brno_assembly_hours_weekly.csv#since-2026-09",
-      "events_log.csv#2025-10-01-9",
-      "harbor_ridge_monthly.csv#last6"
+      "us_separator_orders_open.csv#US-SEP-2601",
+      "events_log.csv#2026-05-14-13"
      ]
-    }
+    },
+    "assumptions": [
+     "Renewal rate for the Q2 report referenced in the decision is not in the ledger; latest figure used is 2026-Q1 93.8%.",
+     "Lapsed-contract total EUR 554000 is the sum of four cited annual values, not a full-book figure.",
+     "Competitor and customer reactions are assumed to proceed as stated; no competitor data beyond the cited events is used.",
+     "Brno weekly booked hours are assumed to remain below 400 until confirmed."
+    ]
    },
    "company": {
     "options": [
      {
-      "response": "Stay the course: hold list-price US lifecycle renewals, with no renewal discounts and monitoring against the 90% tripwire.",
-      "pros": "Protects renewal margin while the 2026-Q1 renewal rate is 93.8%, above the 90% tripwire. Keeps the 2026-06-30 decision intact.",
-      "cons": "Renewal base is only 16 contracts, so one lapse moves the rate sharply. Juniper Reach and Harbor Ridge alternatives add lapse pressure."
+      "response": "Stay the course: hold list-price US renewals and run the Q3 renewal-outreach push, with no unilateral discounts.",
+      "pros": "Renewal is 93.8% in 2026-Q1 and 90.5% in 2025-Q4, both above the 90% tripwire (us_service_renewals_quarterly.csv; World update). Holding price keeps the 31.1% margin on open US separator orders (us_separator_orders_open.csv).",
+      "cons": "Price is the main loss driver: 45.5% of lost deals are lost on price (us_lost_deals_price_share_monthly.csv). Four lapses total EUR 554000 in annual value (World update)."
      },
      {
-      "response": "Targeted retention discounts for named at-risk accounts only, funded case by case, with no change to list policy.",
-      "pros": "Addresses lapse risk on specific accounts. Keeps list price as the default and limits margin given away.",
-      "cons": "Breaks the no-discount rule the team just adopted. Harbor Ridge's 23% commission on list value creates pressure to push discounts that Vireon would fund.",
-      "tbd": ""
+      "response": "Offer targeted renewal discounts on at-risk contracts, funded by Vireon, to protect retention.",
+      "pros": "Would address the 45.5% price-loss share and the lapse risk that Harbor Ridge is pushing alternatives into (World update; Round 1 Harbor Ridge).",
+      "cons": "Reverses the 2026-06-30 decision and breaks the no-discount rule. Trades margin on contracts that currently renew at 93.8%. Harbor Ridge would still ask for its 23% commission on list value to be protected (Round 1 Harbor Ridge)."
      },
      {
-      "response": "Reverse to an across-the-board US renewal discount.",
-      "pros": "Would most reduce lapse risk and competitor steering across the US base.",
-      "cons": "Gives up margin on the whole renewal base to protect a 16-contract cohort. Conflicts with the 31.1% US separator margin and the 2026-06-30 decision.",
-      "tbd": ""
+      "response": "Hold list price, but pre-approve a discount reserve that activates only if renewals fall below 90%, and prioritise field engineers and Brno hours to renewing contracts.",
+      "pros": "Keeps current margin while the tripwire is still unbroken. Gives a ready response if renewals fall, and focuses scarce capacity on contracts that renew at list price (Round 1 Vireon operations).",
+      "cons": "Renewal is only 0.5 points above the 90% tripwire in Q4 and 3.8 points above in Q1. Brno is already short of the 400 weekly hours needed (Surprise), so capacity may not support both renewals and US-SEP-2601."
      }
     ],
     "chosen": {
-     "response": "Stay the course on list-price renewals. Decline any discount tied to delivery dates, such as Juniper Reach's request, and do not fund Harbor Ridge retention discounts.",
-     "why": "Renewal is 93.8% (us_service_renewals_quarterly.csv), above the 90% tripwire. US separator margin is 31.1% (us_separator_orders_open.csv), and no price-protection requests are open. Lost-on-price is 45.5% (us_lost_deals_price_share_monthly.csv), so price is a real loss driver, but the renewal data does not yet show it.",
-     "change_course_if": "Q3 renewal rate falls below 90%, or a second lapse follows a discount request as in 2026-Q1. Also revisit if Brno cannot confirm the 400-hour need for US-SEP-2601."
+     "response": "Hold list price, pre-approve a discount reserve that activates only if renewals fall below 90%, and prioritise field engineers and Brno hours to renewing contracts.",
+     "why": "Renewal is above the 90% tripwire in both recent periods (93.8% and 90.5%), so list-price renewal is working. A pre-approved reserve keeps margin while preparing a response to the 45.5% price-loss share. Capacity goes to renewing contracts because Brno is below the 400-hour need (Surprise).",
+     "change_course_if": "Quarterly renewal rate falls below 90% (the decided tripwire), or lapses rise beyond the EUR 554000 already recorded. Also revisit if the tariff instrument gets a recorded reading and tripwire showing a material move in end-probability from 24%."
     },
     "cites": [
      "us_service_renewals_quarterly.csv",
-     "us_separator_orders_open.csv",
      "us_lost_deals_price_share_monthly.csv",
-     "us_tariffs_end_probability_daily.csv"
+     "us_separator_orders_open.csv",
+     "us_tariffs_end_probability_daily.csv",
+     "instrument_drift: tariffs-end-probability",
+     "World update",
+     "Surprise",
+     "Round 1 Harbor Ridge",
+     "Round 1 Vireon operations",
+     "Decision 2026-06-30 (Oskari Laine)"
     ],
     "assumptions": [
-     "The 93.8% is 2026-Q1 data, while the decision cites 94% from a second-quarter report; treated as the same base.",
-     "The 16-contract renewal base is taken from the round 1 world update.",
-     "Tariff end probability (24.0%) is not used: instrument drift shows recorded_value and tripwire_fired_in_data as null.",
-     "Juniper Reach's delivery-linked discount is assumed to be declined under list-price policy; no ledger fact covers its outcome."
+     "The decision cites a 94% renewal rate from the Q2 report, but the ledger shows 93.8% for 2026-Q1. I used the ledger figure; the Q2 report is not in the facts.",
+     "The 90% tripwire applies to the quarterly renewal rate as in us_service_renewals_quarterly.csv.",
+     "The 31.1% margin is for the 5% scenario in the ledger and is assumed to apply to open US separator orders in general.",
+     "Margin impact of a discount reserve is not quantified; no discount size or cost is given in the facts.",
+     "The tariff instrument has no recorded tripwire, so no threshold is set; the change-course trigger above is an assumption.",
+     "Brno capacity constraint is taken as unchanged through Q3 2026."
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 383639989.41,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132098332.0,
+     "Rest of Europe": 184743668.0,
+     "United States": 45681389.41,
+     "Southeast Asia": 21116600.0
+    },
+    "components_2y_eur": {
+     "other_markets": 316842000.0,
+     "us_pumps": 20369334.24,
+     "us_separators": 9122681.0,
+     "us_service": 16242054.17,
+     "hr_rebate": -52680.0,
+     "us_spend": 0.0,
+     "sea_equipment": 13767206.0,
+     "sea_service": 7349394.0,
+     "sea_spend": 0.0
+    }
    }
   },
   {
@@ -635,39 +1076,38 @@
       "sites.csv#United States",
       "us_service_renewals_quarterly.csv#all"
      ],
-     "reaction": "Harbor Ridge holds Vireon to list-price renewals and does not fund or request a discount. By 2026-07-30 its US sales lead contacts every contract due Jul–Sep 2026 and sends a written note to Vireon asking it to confirm list-price renewal support. Alternative quotes go only to accounts that are actually lapsing, and Harbor Ridge tells Vireon before sending any.",
-     "why": "Commission is 23% of list value and the growth rebate is EUR 0 with volume down for five straight months, so list-price renewals are the main income left. Discounting or losing accounts to another manufacturer costs more than it saves.",
+     "reaction": "Harbor Ridge holds Vireon to list-price renewals. By 2026-07-30 our sales lead contacts every Jul–Sep 2026 contract due, pushing list-price renewal. Where an account is at risk of lapsing, we source an alternative service quote. Before 2026-07-31 we ask Vireon in writing to fund any retention discount, so our commission on list value is not reduced.",
+     "why": "Our 23% commission is earned on list value, and the 3% growth rebate is currently EUR 0 while volume growth is negative. Discounts that cut list value or lapses that remove contracts both reduce our income. Vireon should carry any discount cost.",
      "cites": [
       "company_profile.csv#Harbor Ridge commercial model",
       "harbor_ridge_monthly.csv#last6",
-      "decisions.csv#renew-service-contracts",
       "us_service_renewals_quarterly.csv#all",
-      "events_log.csv#2026-06-30-14"
+      "instruments.csv#renewals",
+      "decisions.csv#renew-service-contracts"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewal rate at list price",
-       "direction": "up",
-       "why": "Harbor Ridge outreach on all Jul–Sep contracts within 30 days supports holding the 90%+ level."
-      },
-      {
-       "metric": "Harbor Ridge US commission (EUR)",
-       "direction": "up",
-       "why": "Holding list-price renewals keeps commission on list value rather than cutting it."
-      },
-      {
-       "metric": "Harbor Ridge US volume growth",
+       "metric": "US lifecycle service renewal rate",
        "direction": "down",
-       "why": "Monthly volume growth is negative and there is no growth rebate to offset it, so the decline may continue."
+       "why": "Harbor Ridge alternative quotes on at-risk accounts can pull contracts away from Vireon. 2025-Q4 was 90.5%, close to the 90% tripwire."
+      },
+      {
+       "metric": "Harbor Ridge commission on list value",
+       "direction": "up",
+       "why": "Holding list-price renewals keeps the 23% commission base intact, and it recovers from the negative monthly volume trend."
+      },
+      {
+       "metric": "Vireon discount cost on US renewals",
+       "direction": "up",
+       "why": "Harbor Ridge will ask Vireon to fund any retention discount in writing, which shifts discount cost to Vireon."
       }
      ],
-     "early_signal": "Quarterly renewal report: whether the share renewing at list price stays at or above 90% (the instrument's holding band). Also Harbor Ridge's monthly volume growth and commission against the May 2026 figure.",
+     "early_signal": "The quarterly renewal report read every 31 days, with the count of lapsed contracts versus 90% holding. Also Harbor Ridge monthly volume growth and commission, and Vireon's written reply to the funding request before 2026-07-31.",
      "assumptions": [
-      "Harbor Ridge's 23% commission applies to service contract renewals as well as equipment sales.",
-      "Harbor Ridge carries other manufacturers' lines that it can quote as alternatives.",
-      "The 2026-Q1 base of 16 contracts is the current renewal base.",
-      "No Harbor Ridge discount is funded by Vireon under this plan.",
-      "Juniper Reach Poultry's delivery-linked discount request is outside this reaction."
+      "Harbor Ridge's sales capacity to contact all Jul–Sep contracts within 30 days is not in the facts.",
+      "Availability of alternative manufacturer service quotes for at-risk accounts is assumed, not confirmed.",
+      "Vireon's response to the written funding request is unknown.",
+      "Whether a Vireon-funded discount would reduce list value is assumed from the commission model, not stated."
      ]
     },
     {
@@ -686,33 +1126,36 @@
       "instruments.csv#renewals",
       "us_lost_deals_price_share_monthly.csv#last8"
      ],
-     "reaction": "From July 2026, Tallgrass Midwest and Southeast sales leads identify Vireon US water-utility and food-processor accounts with lifecycle contracts due within 6 months. By 2026-07-31 they offer an 8-week lead-time guarantee and a renewal-timing package. We hold list prices and do not cut across the board.",
-     "why": "Vireon's list-price renewal stance leaves room for a lead-time and timing offer. Lead time already cost Vireon 29 pipeline losses, and our second plant supports 8-week lead times. Local makers raised list prices in 2025 and 2026, so holding price keeps margin.",
+     "reaction": "From July 2026, Tallgrass regional managers in the Midwest and Southeast will flag Vireon US water and food accounts with lifecycle contracts due within 6 months. They will offer an 8-week lead-time guarantee and a renewal-timing package. List prices stay unchanged.",
+     "why": "Lead time and price are our main wins against Vireon. Targeting contracts at renewal points uses our second-plant capacity without cutting margin across the board.",
      "cites": [
-      "events_log.csv#2026-05-14-13",
       "us_pipeline_deals.csv#summary",
-      "decisions.csv#renew-service-contracts",
+      "events_log.csv#2026-05-14-13",
       "events_log.csv#2026-03-01-12",
-      "events_log.csv#2025-07-01-5"
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "events_log.csv#2026-06-30-14",
+      "instruments.csv#renewals",
+      "decisions.csv#renew-service-contracts"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewals at list price (share)",
+       "metric": "US lifecycle renewal rate",
        "direction": "down",
-       "why": "Targeted lead-time and timing offers pull contracts due in the next 6 months toward switching."
+       "why": "Targeted offers at renewal points may push accounts to lapse, and the rate is already near the 90% tripwire."
       },
       {
-       "metric": "Share of lost US deals lost on lead time",
-       "direction": "up",
-       "why": "Our 8-week lead-time guarantee contests the lead-time advantage Vireon may rely on."
+       "metric": "US head-to-head win rate against Tallgrass",
+       "direction": "down",
+       "why": "Our 8-week lead-time guarantee targets a gap where Vireon currently trails."
       }
      ],
-     "early_signal": "Monthly renewal report (instruments.csv#renewals) moving into the 80–90% band, and Vireon accounts asking Tallgrass for quotes or references before their 2026-07-31 written renewal requests.",
+     "early_signal": "Watch the quarterly service renewal report (every 31 days). A reading below 90% signals lapses. Also watch Vireon's monthly price-loss share, which has been above 40%, and whether Vireon offers retention discounts.",
      "assumptions": [
-      "Tallgrass has spare capacity and Midwest/Southeast coverage to honour 8-week lead times (not in facts).",
-      "Account-level lists of Vireon contracts due within 6 months are obtainable by sales leads (not in facts).",
-      "Tallgrass's current list-price levels relative to Vireon are not in facts.",
-      "Vireon's renewal rate responds to competitor offers as assumed here; the facts give no direct measure of this response."
+      "Tallgrass capacity and contract-list access for Vireon accounts are not in the facts.",
+      "The 6-month renewal window is our own planned targeting, not a fact.",
+      "Whether Vireon lapses flow to Tallgrass is unknown.",
+      "Second-plant 8-week lead times are assumed to hold through the period.",
+      "Vireon's Brno hour shortfall is assumed to persist, as the surprise event implies."
      ]
     },
     {
@@ -731,34 +1174,40 @@
       "company_profile.csv#Southeast Asia",
       "us_service_renewals_quarterly.csv#all"
      ],
-     "reaction": "Hold SE Asia list prices and make no US-style renewal move. By 2026-07-31, the Singapore sales and service lead contacts Vireon's SE Asia water-treatment and food-processing service customers with a service-coverage review at current prices. By 2026-09-30, the team publishes its coverage and response-time findings and offers written SE Asia response-time commitments to shortlisted buyers.",
-     "why": "Vireon's SE Asia prices sit near par, so we keep our price position and compete on service coverage. Procurement teams are shortlisting on HCMC service presence and written response times, and our references and commitments answer that directly. The US renewal discount fight does not transfer to this market.",
+     "reaction": "Hold Southeast Asia list prices and do not match Vireon's US renewal moves. Within 30 days (by 2026-07-30), Singapore sales and service contacts Vireon's SE Asia service customers in water treatment and food processing with a coverage review at current prices. By 2026-09-30 we finish our own coverage and response-time review and prepare written SE Asia response times and two local references for buyers.",
+     "why": "Vireon's US renewal pricing does not transfer to SE Asia. Our SE Asia prices are near par, so holding them keeps us competitive. Water and food buyers are shortlisting now, so our references and written response times must be ready before their renewals.",
      "cites": [
-      "events_log.csv#2026-02-01-11",
       "decisions.csv#renew-service-contracts",
       "price_position_monthly.csv#latest",
       "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-02-01-11",
       "events_log.csv#2025-11-12-10"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon SE Asia service-contract share in water and food accounts",
+       "metric": "Vireon SE Asia service renewals in water and food accounts",
        "direction": "down",
-       "why": "Our coverage review targets its Singapore-served customers, and the response-time commitments give buyers a reason to shortlist us instead."
+       "why": "Our coverage review at current prices gives customers a reason to test alternatives at renewal."
       },
       {
-       "metric": "Vireon SE Asia list-price position",
+       "metric": "Vireon SE Asia share of service contracts",
        "direction": "down",
-       "why": "Holding our prices keeps the pricing gap narrow, so Vireon has less room to win on price alone."
+       "why": "Buyers shortlisting a regional maker with local service and references shift volume away from Vireon."
+      },
+      {
+       "metric": "Vireon US renewal rate",
+       "direction": "down",
+       "why": "Harbor Ridge and US local makers are targeting the same renewals, and the 2025-Q4 rate was already 90.5%."
       }
      ],
-     "early_signal": "Vireon SE Asia service customers ask for our coverage review, or Vireon's written response-time figures are sent to procurement teams in the shortlist window (July to September).",
+     "early_signal": "Vireon SE Asia service customers requesting written response times or repricing, and Vireon's next quarterly US renewal reading against the 90% tripwire.",
      "assumptions": [
-      "The HCMC service centre in the competitor event is a rival, not our own site.",
-      "Vireon's SE Asia list prices stay near par through Q3 2026.",
-      "Vireon's US renewal pressure does not spill over into SE Asia accounts.",
-      "We have enough Singapore staff and budget to contact the customer list within 30 days; no figures are given.",
-      "Customers in the SE Asia shortlist will engage with written commitments."
+      "The HCMC service centre in events_log.csv#2026-02-01-11 belongs to a competitor, not to us.",
+      "Our Singapore team has the capacity to contact customers within 30 days.",
+      "Vireon has not changed SE Asia list prices or service terms since the latest price-position reading.",
+      "Vireon's SE Asia service customers overlap with our water and food accounts.",
+      "Our coverage and response times are competitive enough to back the written commitments.",
+      "No SE Asia renewal data is in the facts; renewal-rate figures are US-only."
      ]
     },
     {
@@ -777,39 +1226,33 @@
       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
       "us_service_contract_renewals.csv#SC-US-074-2025-Q3"
      ],
-     "reaction": "Within 30 days (by 2026-07-31), our purchasing lead sends Vireon a written request for a list-price renewal quote plus a renewal discount, and obtains two local or in-house maintenance quotes. We set a decision date of 2026-08-31 and use the Harbor Ridge alternative quote as leverage. We do not tie any discount to delivery dates.",
-     "why": "Vireon's list-price stance leaves us paying full price unless we push. Customers who lapsed in-house or to local providers show credible exits. Lapsing after a discount request also happened, so we keep the timing firm and the alternatives real.",
+     "reaction": "Before 2026-07-31 I send Vireon a written request for a list-price renewal quote plus a renewal discount, and get two local or in-house maintenance quotes. I will not sign at list price without that comparison. I decide by 2026-08-31, before any lapse.",
+     "why": "Vireon holds list price, so a discount is unlikely from its side unless renewals fall below 90%. Two quotes give me a credible alternative and protect me against a lapse. Harbor Ridge and Tallgrass are already pitching alternatives.",
      "cites": [
       "decisions.csv#renew-service-contracts",
-      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "instruments.csv#renewals",
       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
-      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-      "assumptions.csv#renewal-rate"
+      "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
      ],
      "effects_on_vireon": [
       {
        "metric": "US lifecycle service renewal rate",
        "direction": "down",
-       "why": "Customers with local or in-house quotes may lapse instead of renewing at list price."
+       "why": "Customers who get local or in-house quotes may switch, as Eskerholt and Thistlewick did, pushing renewals toward the 90% tripwire."
       },
       {
-       "metric": "US service contract value retained",
+       "metric": "US service contract annual value retained",
        "direction": "down",
-       "why": "Each lapsed contract removes its annual value from the renewal base."
-      },
-      {
-       "metric": "Renewal discount granted",
-       "direction": "up",
-       "why": "Our written request forces Vireon to either offer a discount or accept a lapse."
+       "why": "Each lapse removes its full annual value; the four cited lapses total EUR 554000."
       }
      ],
-     "early_signal": "Vireon's written response to our 2026-07-31 request, and the quarterly renewal report and monthly renewal status to Oskari Laine showing whether the rate stays at or above 90%.",
+     "early_signal": "Monthly renewal report on the renewals instrument (every 31 days) falling toward 90%, and written discount requests or competitor quotes arriving before 2026-07-31.",
      "assumptions": [
-      "Our contracts are among those due in the Jul-Sep 2026 window and our decision date of 2026-08-31 falls before lapse.",
-      "The two local or in-house quotes are comparable in scope to Vireon's list-price renewal.",
-      "Harbor Ridge's alternative quote is available to us as a credible option.",
-      "No discount amount, price figure or contract value beyond those in the cited facts is known; the round-1 narrative items have no fact ids and are used as context only.",
-      "Vireon's delivery schedule for US-SEP-2601 does not affect our service renewal decision."
+      "I am the purchasing lead for one US water utility or food processor with a lifecycle contract due in Q3 2026.",
+      "The reserve's size and terms are not in the facts; it only activates if renewals fall below 90%.",
+      "Local and in-house quote prices are unknown.",
+      "Harbor Ridge and Tallgrass offers are taken from round-1 narrative, not from a numbered fact."
      ]
     },
     {
@@ -828,32 +1271,38 @@
       "events_log.csv#2025-11-12-10",
       "instruments.csv#renewals"
      ],
-     "reaction": "Over July to September 2026, the Singapore-led procurement team shortlists the regional pump maker that opened an HCMC service centre, requests two local water and food-processing references, and requires Vireon's written Southeast Asia service response times before any lifecycle renewal is signed.",
-     "why": "Vireon's US list-price decision does not change our SEA terms. A rival now has local service presence in Vietnam, so we need written SEA response-time commitments and references before renewing with Vireon.",
+     "reaction": "Singapore-led procurement shortlists the regional pump maker with the HCMC service centre. By 31 July we request two local water and food-processing references and ask Vireon for written SEA service response times. No lifecycle renewal is signed before Vireon's coverage review, due by 30 September.",
+     "why": "A competitor now has local service presence in Vietnam. Vireon's current-price coverage offer is unproven until response times are in writing, so we will not renew on trust.",
      "cites": [
       "events_log.csv#2026-02-01-11",
       "company_profile.csv#Southeast Asia",
-      "decisions.csv#renew-service-contracts",
-      "instruments.csv#renewals"
+      "company_profile.csv#Customers",
+      "sites.csv#Singapore",
+      "decisions.csv#renew-service-contracts"
      ],
      "effects_on_vireon": [
       {
-       "metric": "SEA lifecycle renewals signed before end of September 2026",
+       "metric": "SEA lifecycle service renewals secured by Vireon",
        "direction": "down",
-       "why": "Renewals are held until Vireon provides written response times and the shortlist is reviewed."
+       "why": "Shortlisting a local rival delays or diverts SEA renewals until written response times and references are reviewed."
       },
       {
-       "metric": "Share of SEA water and food-processing service accounts at risk of switching",
+       "metric": "SEA service share of water and food-processing accounts",
+       "direction": "down",
+       "why": "A local HCMC competitor gains a shortlist position in Vietnam while Vireon's written commitments are pending."
+      },
+      {
+       "metric": "SEA list-price renewal stability",
        "direction": "up",
-       "why": "The HCMC-based rival is shortlisted, and the buyer is comparing local service coverage."
+       "why": "Vireon's current-price coverage offer stands unchanged, which keeps renewal pricing intact if written terms match."
       }
      ],
-     "early_signal": "Vireon's written SEA response-time commitment and its service-coverage review (due 30 September) arriving before the shortlist closes; the regional maker's reference responses.",
+     "early_signal": "Vireon's written SEA response-time reply, its coverage review outcome by 30 September, and whether the HCMC maker's two references are provided.",
      "assumptions": [
-      "SEA customer contracts are not directly subject to the US list-price renewal decision.",
-      "The quarterly US renewal report (instruments.csv#renewals) is a US-only read and does not bind SEA buyers.",
-      "Vireon has not yet provided SEA response-time data, and the HCMC rival's references are obtainable.",
-      "Round 1 move descriptions are not in the fact IDs and are used as context only."
+      "The regional maker's HCMC centre is operating and can supply local references.",
+      "Vireon's current-price SEA coverage offer is open through September 2026.",
+      "Vireon's written response to our request arrives in time for the 30 September review.",
+      "ASEAN 0% treatment for EU-made pumps holds through 2026-09-30, as stated in the round 1 world update."
      ]
     },
     {
@@ -872,39 +1321,33 @@
       "instruments.csv#renewals",
       "events_log.csv#2025-08-20-6"
      ],
-     "reaction": "Hold all current settings unchanged through 2026-09-30: US 15% framework and process-equipment carve-out, and ASEAN 0% for EU-made pumps and separators. No new announcements timed to Vireon's renewal window. Trade policy team re-checks at each monthly read.",
-     "why": "Recent tariff-end odds sit in a narrow 23–25% band with no new signal. Changing settings mid-renewal window would add uncertainty without a policy trigger. Vireon's renewal pricing is its own decision.",
+     "reaction": "Hold current settings through 2026-09-30: no change to US tariffs on EU goods, the process-equipment carve-out, or ASEAN 0% for EU-made pumps and separators. Trade policy team re-checks at each month-end read (31 Jul, 31 Aug, 30 Sep).",
+     "why": "Current settings are stable, and no tariff tripwire is recorded. Changing them now would add pricing noise to renewals that Vireon has just set at list price.",
      "cites": [
-      "decisions.csv#renew-service-contracts",
-      "us_tariffs_end_probability_daily.csv#monthly",
-      "events_log.csv#2025-08-20-6",
       "tariff_schedule.csv#Vietnam-5",
       "tariff_schedule.csv#Singapore-4",
-      "events_log.csv#2026-06-30-14"
+      "events_log.csv#2025-08-20-6",
+      "us_tariffs_end_probability_daily.csv#monthly",
+      "decisions.csv#renew-service-contracts"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US tariff cost on EU-made goods (15% framework persists)",
-       "direction": "up",
-       "why": "No change means the 15% all-in tariff stays in place through the Q3 renewal and delivery window."
-      },
-      {
-       "metric": "SE Asia landed tariff on EU-made pumps and separators (0%)",
+       "metric": "Policy-driven pricing pressure on US renewals",
        "direction": "down",
-       "why": "Holding 0% under the agreements keeps Vietnam and Singapore cost advantage intact, lowering landed cost versus non-agreement sourcing."
+       "why": "No tariff change through 2026-09-30 gives Vireon no tariff reason to reprice renewals."
       },
       {
-       "metric": "Predictability of US and ASEAN trade settings for Q3 renewals",
-       "direction": "up",
-       "why": "Settings are frozen through 2026-09-30, reducing policy risk in pricing and delivery decisions."
+       "metric": "ASEAN landed cost of EU-made pumps and separators",
+       "direction": "down",
+       "why": "The 0% treatment is held through 2026-09-30, so cost stays at the current baseline and does not rise."
       }
      ],
-     "early_signal": "Monthly prediction-market read on US tariffs ending (June at 24%) and any shift in the 23–25% band; quarterly renewal report vs the 90% tripwire.",
+     "early_signal": "Month-end prediction-market reads (31 Jul, 31 Aug, 30 Sep) and the Q3 renewal report against the 90% tripwire.",
      "assumptions": [
-      "Regulators have no direct role in Vireon's list-price renewal decisions or Harbor Ridge channel moves.",
-      "The 2026-09-30 hold date is not extended or shortened by new policy.",
-      "Monthly prediction-market reads continue on the same schedule.",
-      "No other trade or procurement rule changes are scheduled beyond those in the facts."
+      "Month-end read dates fall on 31 Jul, 31 Aug and 30 Sep 2026.",
+      "Direction of effects is relative to the current baseline; the facts give no cost figures.",
+      "No new tariff instrument or regulatory change is scheduled inside the three-month window; none is in the facts.",
+      "The 'hold' statement is my in-role decision, not a recorded event in events_log."
      ]
     },
     {
@@ -923,46 +1366,47 @@
       "people.csv#presenter",
       "sites.csv#United States"
      ],
-     "reaction": "Run the list-price renewal push for Q3-due US contracts. From 1 July, field engineers and Harbor Ridge account managers contact every contract due Jul–Sep 2026 within 30 days (by 30 July). Sales leads report renewal status to Oskari Laine by 31 July and monthly after. Offer no unilateral discounts. Decline Juniper Reach's delivery-tied discount.",
-     "why": "My pay and targets are tied to renewals held at list. The renewal rate is 94% without discounts, and the tripwire is 90%. Discounts would cut list realisation without a demonstrated retention gain. The 23% Harbor Ridge commission is on list value, so holding list protects it.",
+     "reaction": "Hold list price on US lifecycle renewals with no unilateral discounts. From July, field engineers and Harbor Ridge account managers contact every Q3-due contract within 30 days, and sales leads report renewal status to Oskari Laine monthly. Ask Oskari to make the pre-approved discount reserve ready to activate only if renewals fall below 90%.",
+     "why": "Our decision is list price, and renewals are the measure we are paid against. Harbor Ridge's commission is on list value, so volume lost to lapses costs us the most. Early outreach protects renewals before competitors reach customers.",
      "cites": [
       "decisions.csv#renew-service-contracts",
       "assumptions.csv#renewal-rate",
       "instruments.csv#renewals",
-      "company_profile.csv#Harbor Ridge commercial model",
       "harbor_ridge_monthly.csv#last6",
       "events_log.csv#2026-06-30-14",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "sites.csv#United States",
       "people.csv#oskari"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewals at list price (share of contracts)",
+       "metric": "US lifecycle renewal rate at list price",
        "direction": "up",
-       "why": "Early, structured outreach on Q3-due contracts targets the 90% holding threshold before competitor quotes land."
+       "why": "Earlier, structured outreach on Q3-due contracts should reduce lapses, though the 90% tripwire is not yet confirmed as held."
       },
       {
-       "metric": "Discount give-away on US renewals",
+       "metric": "Annual value lost to lapses",
        "direction": "down",
-       "why": "No unilateral discounts and Juniper Reach's delivery-linked request is declined."
+       "why": "Fewer lapses on contracts contacted before expiry; recent lapses total EUR 554000 annual value."
       },
       {
-       "metric": "Lapsed US service contracts",
-       "direction": "down",
-       "why": "Contacting every contract due in Jul–Sep within 30 days reduces the window for Harbor Ridge alternative quotes."
-      },
-      {
-       "metric": "Harbor Ridge commission (EUR)",
+       "metric": "Harbor Ridge US channel volume",
        "direction": "up",
-       "why": "Commission is 23% of list value, so renewals held at list protect it, though volume growth has been negative in 2026."
+       "why": "Renewal-focused contact may slow declines in monthly volume, which has been negative since 2026-01."
+      },
+      {
+       "metric": "Discount spend",
+       "direction": "down",
+       "why": "No unilateral discounts; the reserve is only used if the renewal tripwire is breached."
       }
      ],
-     "early_signal": "Monthly renewal report on Q3-due contracts; any Harbor Ridge alternative quotes or lapse notices; Harbor Ridge monthly volume growth and commission versus May's EUR 1540250.",
+     "early_signal": "Monthly renewal-status reports to Oskari for Q3-due contracts, and the 31-day renewals instrument reading against the 90% threshold. Also watch Harbor Ridge monthly volume growth and any new lapse notices.",
      "assumptions": [
-      "Field engineers and Harbor Ridge account managers have enough capacity to contact all Jul–Sep contracts within 30 days.",
-      "The 16-contract 2026-Q1 renewal base is representative of Q3-due contracts.",
-      "The 23% commission and the no-discount policy stay unchanged.",
-      "Harbor Ridge alternative quotes do not win a material share of at-risk accounts.",
-      "Brno capacity constraints do not block list-price renewal service scheduling."
+      "Sales is paid on list-value commission through Harbor Ridge and on renewals, so retaining renewals at list price is in our interest.",
+      "The lead-time guarantee and renewal-timing package offered by regional managers are not price discounts and are permitted under the decision.",
+      "Outreach capacity is sufficient for all Q3-due contracts, with no new US field hires during the freeze.",
+      "The discount reserve is pre-approved by Vireon and sales only prepares it; it is not activated by sales.",
+      "Renewal-rate data is available from the quarterly service renewal report on a 31-day cadence."
      ]
     },
     {
@@ -981,188 +1425,219 @@
       "events_log.csv#2025-10-01-9",
       "us_separator_orders_open.csv#US-SEP-2601"
      ],
-     "reaction": "Operations holds the list-price renewal decision and refuses any discount tied to delivery dates. By 2026-07-31, Tampere service schedules existing US field engineers on contracts renewing at list price first. Brno confirms weekly US assembly hours before any US-SEP-2601 delivery date is offered, and Oskari Laine receives the monthly renewal read.",
-     "why": "Operations must protect the adopted list-price decision and its tripwire while avoiding a delivery-date concession that Brno may not be able to meet. Existing field engineers are the only US service capacity, since hiring is frozen.",
+     "reaction": "Operations keeps the US field freeze and schedules existing US field engineers first to contracts due Jul–Sep 2026 that renew at list price. Brno reports weekly hours against the 400-hour need to Oskari Laine from July. US-SEP-2601 gets no delivery date until Brno hours are confirmed.",
+     "why": "Renewals sit near the 90% tripwire, so field capacity should protect renewing accounts. Hiring is frozen, and the US order slips anyway, so Operations must avoid promising Brno capacity it lacks.",
      "cites": [
       "decisions.csv#renew-service-contracts",
-      "assumptions.csv#renewal-rate",
       "instruments.csv#renewals",
-      "brno_assembly_hours_weekly.csv#since-2026-09",
-      "us_separator_orders_open.csv#US-SEP-2601",
+      "assumptions.csv#renewal-rate",
       "events_log.csv#2025-10-01-9",
-      "events_log.csv#2026-06-30-14",
-      "sites.csv#United States"
+      "sites.csv#United States",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "us_separator_orders_open.csv#US-SEP-2601"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle service renewal rate at list price",
-       "direction": "down",
-       "why": "Harbor Ridge steering and Tallgrass lead-time offers add lapse risk, and the renewal base sits near the 90% tripwire."
-      },
-      {
-       "metric": "US field engineer utilisation on renewing contracts",
+       "metric": "Field engineer hours on list-price renewal contracts",
        "direction": "up",
-       "why": "Existing engineers are scheduled first to list-price renewals during the hiring freeze."
+       "why": "Existing US engineers are scheduled first to renewing contracts, with no new hires during the freeze."
       },
       {
-       "metric": "US-SEP-2601 delivery date reliability",
+       "metric": "Brno hours available for US-SEP-2601",
        "direction": "down",
-       "why": "Brno hours for US orders are unconfirmed against the 400-hour weekly need, so a firm date cannot yet be given."
+       "why": "Brno confirms fewer than 400 weekly hours for US orders, so the order slips and the buyer takes the Tallgrass offer."
       },
       {
-       "metric": "Juniper Reach order value at list price",
-       "direction": "up",
-       "why": "Declining delivery-linked discounts protects the order's list-based net revenue and avoids an unfunded concession."
+       "metric": "Lapse risk on Jul–Sep 2026 renewals",
+       "direction": "down",
+       "why": "Prioritised service coverage gives accounts a reason to renew at list price rather than move to Harbor Ridge alternatives."
       }
      ],
-     "early_signal": "Monthly renewal report below 90% (instrument band weakened at 80-90), Juniper Reach requests a discount or delay again, or Brno weekly hours fall short of 400.",
+     "early_signal": "Monthly renewal read moving toward 90% (instrument renewals), Brno weekly hours reports below 400, and Harbor Ridge alternative quotes reaching named accounts.",
      "assumptions": [
-      "The Brno hours value in brno_assembly_hours_weekly.csv is blank, so current Brno capacity is unconfirmed.",
-      "The renewal base of 16 contracts comes from the world update, not a fact row.",
-      "Field engineer capacity and how many contracts they can cover are not in the facts.",
-      "Harbor Ridge alternative quote pricing is unknown.",
-      "Juniper Reach will accept a firm date only after Brno confirms hours."
+      "Number of existing US field engineers is not in the facts.",
+      "Current Brno weekly hours beyond 'fewer than 400' are unknown.",
+      "Renewal percentages (93.8% Q1, 90.5% Q4) and lapse value EUR 554000 come from the world update, which has no fact id.",
+      "Operations has no authority over the discount reserve; Oskari Laine and Sales decide it.",
+      "Tallgrass 8-week lead-time offer is taken by the buyer as stated."
      ]
     }
    ],
    "control": {
-    "world_update": "After the 2026-06-30 list-price decision, 2026-Q1 renewals stand at 15/16 (93.8%). Two lapses would take the rate to 14/16 (87.5%, derived), below the 90% tripwire. Harbor Ridge, Tallgrass and Juniper Reach are all pressing on Q3 contracts, and Brno US hours remain unconfirmed.",
+    "world_update": "List-price renewal is live. Renewal stood at 93.8% in 2026-Q1, just above the 90% tripwire, after 90.5% in 2025-Q4. Harbor Ridge and Tallgrass are targeting Jul–Sep renewals. The tariff instrument has no recorded reading.",
     "chains": [
-     {
-      "steps": [
-       "harbor_ridge",
-       "us_customers",
-       "sales_org",
-       "oskari"
-      ],
-      "description": "Harbor Ridge alternative quotes to lapsing accounts give customers an exit. Lapses cut the renewal rate toward the tripwire, which pushes sales to report to Oskari Laine and may force a revisit of the list-price decision.",
-      "cites": [
-       "harbor_ridge_monthly.csv#last6",
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "decisions.csv#renew-service-contracts",
-       "instruments.csv#renewals"
-      ]
-     },
      {
       "steps": [
        "us_competitor",
        "us_customers",
-       "us_pipeline_deals",
-       "operations"
+       "us_service_renewals_quarterly.csv"
       ],
-      "description": "Tallgrass lead-time and timing offers target contracts due within 6 months. Lead time already cost 29 pipeline losses, so the offers may pull accounts into switching and add load to field engineers and the renewal rate.",
+      "description": "Tallgrass renewal-timing offers and 8-week lead times reach customers who then take local or in-house quotes. Each lapse hits the 90% tripwire directly, since 2026-Q1 has only one spare contract.",
       "cites": [
+       "us_service_renewals_quarterly.csv#all",
        "events_log.csv#2026-05-14-13",
-       "us_pipeline_deals.csv#summary",
-       "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
+       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+       "us_service_contract_renewals.csv#SC-US-074-2025-Q3"
       ]
      },
      {
       "steps": [
-       "operations",
+       "harbor_ridge",
        "sales_org",
-       "us_customers"
+       "decisions.csv#renew-service-contracts"
       ],
-      "description": "The hiring freeze means existing US field engineers serve list-price renewals first. Sales outreach on Q3 contracts starts before the 2026-07-31 written requests, so timing decides whether customers reach a decision.",
+      "description": "Harbor Ridge asks Vireon in writing to fund retention discounts to protect its 23% commission. That request pressures the no-discount decision and could shift discount cost onto Vireon.",
       "cites": [
-       "events_log.csv#2025-10-01-9",
-       "sites.csv#United States",
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6",
        "decisions.csv#renew-service-contracts"
       ]
      },
      {
       "steps": [
-       "trade_policy",
+       "us_customers",
+       "harbor_ridge",
+       "us_competitor"
+      ],
+      "description": "Customers asking for discounts plus two competing quotes give Harbor Ridge and Tallgrass a ready opening. The one discount-requesting lapse in the facts (Pellmoor) shows the cost of refusing without a fallback.",
+      "cites": [
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+       "decisions.csv#renew-service-contracts",
+       "events_log.csv#2026-05-14-13"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "us_customers",
+       "sales_org"
+      ],
+      "description": "Brno hours below 400 a week delay US-SEP-2601 and push the buyer to Tallgrass. Field engineers prioritised to renewals cannot also absorb new US capacity, which strains service and sales focus.",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2601",
+       "sites.csv#United States"
+      ]
+     },
+     {
+      "steps": [
+       "sea_customers",
        "sea_competitor",
        "sea_customers"
       ],
-      "description": "Holding ASEAN 0% keeps Singapore and Vietnam landed cost advantage. Vireon's SE Asia coverage commitments then decide shortlisting against the HCMC-based rival, while the US discount fight stays separate.",
+      "description": "The HCMC rival's shortlist and reference request sit alongside Vireon's current-price SEA coverage offer. Written response times and references must land before any SEA renewal is signed.",
       "cites": [
-       "tariff_schedule.csv#Singapore-4",
-       "tariff_schedule.csv#Vietnam-5",
        "events_log.csv#2026-02-01-11",
-       "company_profile.csv#Southeast Asia"
+       "company_profile.csv#Southeast Asia",
+       "price_position_monthly.csv#latest"
       ]
      }
     ],
     "findings": [
      {
-      "finding": "The 90% tripwire is near a two-lapse breach on the 16-contract base (derived 87.5% at two lapses). Each lapse removes EUR 139k–176k of annual value (SC-US-037, SC-US-013, SC-US-036), so the decision could be reopened within Q3.",
+      "finding": "The 90% tripwire sits close to the 93.8% reading. One further lapse in a 16-contract quarter would bring the rate to 93.8% minus about 6 points, so the tripwire could fire within one quarter.",
       "kind": "weakness",
       "actors": [
-       "us_customers",
        "sales_org",
-       "oskari"
+       "us_customers"
       ],
       "cites": [
        "us_service_renewals_quarterly.csv#all",
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
-       "instruments.csv#renewals"
+       "instruments.csv#renewals",
+       "decisions.csv#renew-service-contracts"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Harbor Ridge's commission is 23% of list value, so holding list protects its income. Harbor Ridge is also steering customers to alternatives, which can cost Vireon the same list-price renewals.",
-      "kind": "interaction",
+      "finding": "Only three lapses are cited in the facts, totaling EUR 415000 annual value (176000+140000+99000). The EUR 554000 in the world update includes a fourth lapse with no fact id, so the exposure is not verifiable.",
+      "kind": "weakness",
       "actors": [
-       "harbor_ridge",
-       "us_customers"
+       "us_customers",
+       "sales_org"
       ],
       "cites": [
-       "company_profile.csv#Harbor Ridge commercial model",
-       "harbor_ridge_monthly.csv#last6",
-       "events_log.csv#2026-06-30-14"
+       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+       "us_service_contract_renewals.csv#SC-US-074-2025-Q3"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Declining delivery-linked discounts on Juniper Reach protects list value, but Brno hours are unconfirmed (820 planned hours against a 400-hour weekly need). A firm delivery date may be impossible to give, which weakens the refusal.",
+      "finding": "Two of three cited lapses left without requesting a discount, citing local providers. List-price discipline does not address competitive switching, so holding price alone leaves that exposure open.",
       "kind": "weakness",
       "actors": [
-       "operations",
+       "us_customers",
+       "us_competitor"
+      ],
+      "cites": [
+       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+       "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
+       "events_log.csv#2026-03-01-12"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The discount reserve is designed to activate below 90%, but Harbor Ridge's funding request and customers' discount requests could force a choice before that point. The reserve trigger and Vireon's reply to Harbor Ridge before 2026-07-31 need to be decided together.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "sales_org",
        "us_customers"
       ],
       "cites": [
-       "us_separator_orders_open.csv#US-SEP-2601",
+       "harbor_ridge_monthly.csv#last6",
+       "decisions.csv#renew-service-contracts",
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Price is the leading cause of US losses at about 45% monthly, and Tallgrass has taken 39 deals. Holding list price with no lead-time answer leaves the 8-week gap open. The Brno hours constraint limits Vireon's ability to close it.",
+      "kind": "weakness",
+      "actors": [
+       "us_competitor",
+       "operations"
+      ],
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "us_pipeline_deals.csv#summary",
        "brno_assembly_hours_weekly.csv#since-2026-09"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Vireon can offer non-price service commitments (response-time or coverage terms) before the 2026-07-31 written requests. Tallgrass and Harbor Ridge offers contest only price and lead time, so this keeps the list-price stance without a discount (assumption: Vireon can make such commitments).",
+      "finding": "Prioritising existing US field engineers to renewing contracts protects service coverage without new hires. This is a cheap lever to hold renewals above 90% while the freeze lasts.",
       "kind": "opportunity",
       "actors": [
-       "sales_org",
-       "us_customers",
-       "us_competitor"
+       "operations",
+       "sales_org"
       ],
       "cites": [
-       "events_log.csv#2026-05-14-13",
-       "decisions.csv#renew-service-contracts"
+       "decisions.csv#renew-service-contracts",
+       "events_log.csv#2025-10-01-9",
+       "sites.csv#United States"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "SE Asia price is near par (SEA separators 101.2), and the HCMC rival wins on local presence. Written response-time commitments due 30 September could recover shortlisted renewals, but Vireon's SE Asia service capacity is not in the facts (assumption).",
+      "finding": "Vireon's SEA coverage offer stands at current prices with ready written response times and references. This protects SEA renewals while the HCMC competitor is still shortlisted.",
       "kind": "opportunity",
       "actors": [
        "sea_competitor",
        "sea_customers"
       ],
       "cites": [
-       "price_position_monthly.csv#latest",
        "events_log.csv#2026-02-01-11",
-       "company_profile.csv#Southeast Asia"
+       "company_profile.csv#Southeast Asia",
+       "decisions.csv#renew-service-contracts"
       ],
-      "euro_impact": "medium"
+      "euro_impact": "low"
      },
      {
-      "finding": "The tariff-end instrument has a null recorded value, outcome and tripwire flag, while the data reads 24%. Monitoring of the tariff signal used in the decision is not logged.",
+      "finding": "The tariff instrument has no recorded reading or tripwire, though the June probability was 24%. The trade-hold assumption cannot be tracked against a recorded threshold, so the tariff read depends on monthly market data only.",
       "kind": "weakness",
       "actors": [
-       "trade_policy",
-       "oskari"
+       "trade_policy"
       ],
       "cites": [
        "us_tariffs_end_probability_daily.csv#monthly",
@@ -1172,48 +1647,468 @@
      }
     ],
     "surprise": {
-     "event": "Juniper Reach makes its US-SEP-2601 renewal discount conditional on a delivery date and threatens to defer or cancel the EUR 606k order, while Harbor Ridge's alternative quote is in hand.",
-     "plausible_because": "Juniper Reach already asked to tie its discount to delivery, has a Harbor Ridge alternative quote, and Brno's weekly US hours (400 needed) remain unconfirmed against 820 planned hours.",
+     "event": "The Q3 renewal read (31-day cadence) falls below 90% after Tallgrass and Harbor Ridge alternatives take two Jul–Sep contracts, forcing a choice between activating the discount reserve and absorbing lapses.",
+     "plausible_because": "The rate was 90.5% in 2025-Q4 and 93.8% in 2026-Q1, Tallgrass targets contracts due within 6 months, and Harbor Ridge is sourcing alternative quotes on at-risk accounts.",
      "cites": [
-      "us_separator_orders_open.csv#US-SEP-2601",
-      "brno_assembly_hours_weekly.csv#since-2026-09",
-      "events_log.csv#2026-06-30-14",
-      "company_profile.csv#Harbor Ridge commercial model"
+      "us_service_renewals_quarterly.csv#all",
+      "instruments.csv#renewals",
+      "us_competitor",
+      "harbor_ridge_monthly.csv#last6"
      ]
     }
    },
    "company": {
     "options": [
      {
-      "response": "Stay the course: hold list-price renewals, no discounts, run the Q3 renewal push, and decline Juniper Reach's delivery-tied discount.",
-      "pros": "Keeps the 93.8% renewal base and full list-price margin. Fits the 31.1% US separator margin and the 2026-06-30 decision.",
-      "cons": "One or two lapses breach the 90% tripwire (14/16 = 87.5%). Juniper Reach may cancel the EUR 606k order, and Harbor Ridge is already pressing."
+      "response": "Stay the course: hold list price on all US lifecycle renewals, no discounts, and rely on field and Harbor Ridge outreach.",
+      "pros": "Protects list-price margin; 2026-Q1 renewals held at 93.8% without discounts (us_service_renewals_quarterly.csv).",
+      "cons": "The Q3 read is below the 90% tripwire, so staying put breaks the decision's own revisit rule and risks further lapses to Tallgrass and Harbor Ridge alternatives."
      },
      {
-      "response": "Targeted retention: keep list price as the default, but allow a capped, Vireon-funded discount only for accounts with a documented lapse threat.",
-      "pros": "Protects at-risk renewals and Harbor Ridge's 23% commission. Limits margin given up to accounts that are actually lapsing.",
-      "cons": "Breaks the no-discount rule and invites discount requests from every account. Margin erodes on contracts that would have renewed anyway."
+      "response": "Activate the pre-approved discount reserve across all US renewals now.",
+      "pros": "Fastest way to lift renewal rate back above 90% and cut lapse risk on Jul–Sep contracts.",
+      "cons": "Gives away margin on every renewal, including accounts that would have renewed at list; discount depth and margin cost are not in the facts."
      },
      {
-      "response": "Pause and reprice: suspend the list-price rule for Jul–Sep contracts and tie any concession to Brno-confirmed US delivery dates.",
-      "pros": "Addresses the unconfirmed Brno US hours and Juniper Reach's delivery link. Could save the EUR 606k order.",
-      "cons": "Ties renewal pricing to delivery dates, which the decision rejects. Signals weakness to Harbor Ridge and Tallgrass during the Q3 window."
+      "response": "Hybrid: hold list price for most renewals, and use the reserve only as targeted retention offers on at-risk Jul–Sep contracts, with a cap and monthly reporting to Oskari Laine.",
+      "pros": "Meets the tripwire response while limiting margin given away to contracts actually at risk of lapsing.",
+      "cons": "Targeting depends on account-level risk signals not in the facts; offers may still trade margin and could be copied by competitors."
      }
     ],
     "chosen": {
-     "response": "Stay the course: hold list-price renewals and decline delivery-tied discounts, with a tripwire review.",
-     "why": "Renewals are at 93.8% and US separator margin is 31.1%. Conceding now trades margin for retention without proof it is needed. Lost-on-price share is 45.5% but unverified as a renewal driver (assumption).",
-     "change_course_if": "A second Q3 lapse puts renewals below 90%, Brno cannot confirm US-SEP-2601 hours by 31 Aug, or Juniper Reach cancels the order. Do not use tariffs-end probability as a trigger; its recorded value is null."
+     "response": "Hybrid: hold list price broadly; activate the discount reserve only as capped, targeted retention offers on at-risk Jul–Sep contracts, reported monthly.",
+     "why": "The Q3 read fell below 90%, so the tripwire has fired and renewal pricing must be revisited; a targeted reserve protects the most at-risk renewals while keeping list price on the rest (us_service_renewals_quarterly.csv; decision tripwire). Four lapses total EUR 554000 annual value, so retaining at-risk contracts matters.",
+     "change_course_if": "Two consecutive monthly renewal reads return to 90% or above (revert to pure list price), or targeted offers fail to stop lapses (escalate to broader discounting). Also revisit if the tariff end-probability instrument gets a recorded reading that changes the outlook."
     },
     "cites": [
      "us_service_renewals_quarterly.csv",
      "us_separator_orders_open.csv",
      "us_lost_deals_price_share_monthly.csv",
      "us_tariffs_end_probability_daily.csv",
-     "instrument_drift:tariffs-end-probability",
-     "round 2 world update (15/16 renewals)",
-     "round 2 surprise (Juniper Reach EUR 606k order)"
+     "instrument_drift:tariffs-end-probability"
+    ],
+    "assumptions": [
+     "The Q3 renewal read value is not given; treated as below 90% per the round 2 surprise.",
+     "Cost and margin impact of targeted discounts, and the discount depth, are not in the facts.",
+     "Lapse value per contract is not given beyond the four-lapse total of EUR 554000.",
+     "Tariff instrument has no recorded reading, so it is not used as a decision input.",
+     "Targeting accounts by lapse risk is feasible with existing Harbor Ridge and field data."
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 383639989.41,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132098332.0,
+     "Rest of Europe": 184743668.0,
+     "United States": 45681389.41,
+     "Southeast Asia": 21116600.0
+    },
+    "components_2y_eur": {
+     "other_markets": 316842000.0,
+     "us_pumps": 20369334.24,
+     "us_separators": 9122681.0,
+     "us_service": 16242054.17,
+     "hr_rebate": -52680.0,
+     "us_spend": 0.0,
+     "sea_equipment": 13767206.0,
+     "sea_service": 7349394.0,
+     "sea_spend": 0.0
+    }
    }
   },
   {
@@ -1235,39 +2130,46 @@
       "sites.csv#United States",
       "us_service_renewals_quarterly.csv#all"
      ],
-     "reaction": "Harbor Ridge holds Vireon to list-price renewals and funds no discount. By 30 July, our US sales lead contacts every contract due Jul–Sep 2026 and sends Vireon a written note asking it to confirm list-price support. Harbor Ridge sends alternative quotes only to accounts actually lapsing, and tells Vireon first. Juniper Reach gets no delivery-tied discount from us; we route its request to Vireon.",
-     "why": "Our 23% commission is on list value, so list-price renewals protect it and discounts cut it. Harbor Ridge's volume has fallen yoy in most recent months and the growth rebate has paid EUR 0, so keeping renewals is our main lever. Alternatives are a retention backstop, not a first move, and tipping Vireon first preserves the relationship.",
+     "reaction": "By 30 July, Harbor Ridge's sales lead contacts every Jul–Sep 2026 contract due, pushing list-price renewal. For at-risk accounts, we ask Vireon in writing by 31 July to fund a capped, targeted retention discount from the reserve, keeping Vireon invoicing and our 23% commission on list value. We reassess at each 31-day read (31 Jul, 31 Aug, 30 Sep).",
+     "why": "Our income is 23% of list value on Vireon-invoiced contracts, and the growth rebate is zero while volume is negative. Losing a contract to Tallgrass or a Harbor Ridge-sourced alternative cuts our commission. A capped Vireon-funded offer protects list value at lower cost than losing the account.",
      "cites": [
       "company_profile.csv#Harbor Ridge commercial model",
       "harbor_ridge_monthly.csv#last6",
-      "decisions.csv#renew-service-contracts",
-      "us_service_renewals_quarterly.csv#all",
       "instruments.csv#renewals",
-      "events_log.csv#2026-06-30-14"
+      "us_service_renewals_quarterly.csv#all",
+      "decisions.csv#renew-service-contracts",
+      "assumptions.csv#renewal-rate"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewal rate at list price",
-       "direction": "down",
-       "why": "Alternative quotes and Tallgrass lead-time offers raise lapse risk; Q1 stands at 15/16, and two lapses would drop it below 90%."
-      },
-      {
-       "metric": "Harbor Ridge commission on list value",
+       "metric": "US lifecycle renewal rate",
        "direction": "up",
-       "why": "Renewals held at list price keep commission on full list value rather than a discounted base."
+       "why": "Targeted offers on at-risk Jul–Sep contracts reduce lapses below the 90% tripwire."
       },
       {
-       "metric": "Juniper Reach US-SEP-2601 order (EUR 606k)",
+       "metric": "Retention discount spend from Vireon",
+       "direction": "up",
+       "why": "Harbor Ridge asks Vireon to fund capped discounts from the pre-approved reserve."
+      },
+      {
+       "metric": "Annual value of lapsed US contracts",
        "direction": "down",
-       "why": "Juniper threatens to defer or cancel if its delivery-tied discount is refused and an alternative quote is in hand."
+       "why": "Early outreach and capped offers aim to prevent lapses like the EUR 554000 already cited."
+      },
+      {
+       "metric": "Harbor Ridge US volume growth",
+       "direction": "up",
+       "why": "Retaining contracts on Vireon paper supports growth and could unlock the 3% rebate."
       }
      ],
-     "early_signal": "Watch the 31 July written note and first monthly renewal read: contacts confirmed at list price, any lapse notices, and whether Juniper Reach sends a deferral or a competitor order.",
+     "early_signal": "Vireon's monthly renewal status to Oskari Laine (Jul–Sep contracts renewed vs lapsed), the 31 July read, and whether Harbor Ridge's written discount request is answered before 31 July.",
      "assumptions": [
-      "Harbor Ridge's US sales lead has capacity to contact all Jul–Sep contracts by 30 July.",
-      "Harbor Ridge alternative quotes come from other manufacturers it carries; their terms are not in the facts.",
-      "Harbor Ridge commission is paid on Vireon list value for renewals as well as new sales (inferred from the commercial model).",
-      "Juniper Reach order timing and the Brno hours position are unconfirmed; no delivery date is offered until Brno confirms."
+      "Vireon agrees to fund capped retention discounts from the reserve.",
+      "Commission stays at 23% of list value on discounted renewals.",
+      "Number and value of Jul–Sep contracts at risk are not given in the facts.",
+      "Size and cap of the discount reserve are not given.",
+      "Tallgrass lead-time terms beyond 8 weeks are not given.",
+      "Harbor Ridge sales-lead capacity covers all Jul–Sep contacts."
      ]
     },
     {
@@ -1286,33 +2188,39 @@
       "instruments.csv#renewals",
       "us_lost_deals_price_share_monthly.csv#last8"
      ],
-     "reaction": "Tallgrass keeps list prices and runs a lead-time-led renewal push. By 2026-07-31, Midwest and Southeast sales leads offer an 8-week lead-time guarantee and a renewal-timing package to Vireon US accounts with contracts due within 6 months. In August and September, we check each account's status against Vireon's monthly renewal read.",
-     "why": "Price accounts for 42.1% of lost deals, but we will not cut list prices across the board. Our lead-time edge against Vireon's firm list-price stance is the wedge, and Vireon's renewal read shows where to aim.",
+     "reaction": "Tallgrass holds list prices and, from July 2026, its Midwest and Southeast regional managers flag Vireon US water and food-processor accounts with lifecycle contracts due within 6 months. They offer an 8-week lead-time guarantee and a renewal-timing package, targeting Jul–Sep 2026 renewals first.",
+     "why": "Price is the top loss reason (70 of 188), but lead time is also cited (29). Tallgrass already leads on lead time after its second US plant, so it sells speed and timing rather than a price cut.",
      "cites": [
       "us_pipeline_deals.csv#summary",
       "events_log.csv#2026-05-14-13",
-      "events_log.csv#2026-06-30-14",
+      "events_log.csv#2026-03-01-12",
       "us_lost_deals_price_share_monthly.csv#last8",
-      "instruments.csv#renewals"
+      "decisions.csv#renew-service-contracts"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon US lifecycle renewal rate",
+       "metric": "US lifecycle renewal rate at list price",
        "direction": "down",
-       "why": "Accounts with contracts due within 6 months get a competing lead-time offer, adding lapse pressure on top of Harbor Ridge's alternative quotes."
+       "why": "Tallgrass targets Jul–Sep renewals with lead-time guarantees, and Vireon's own read already sits near the 90% tripwire."
       },
       {
-       "metric": "Vireon win rate on US lead-time-sensitive renewals",
-       "direction": "down",
-       "why": "An 8-week guarantee contrasts with Vireon's Brno-dependent delivery, which is still unconfirmed for US hours."
+       "metric": "Vireon discount reserve activation pressure",
+       "direction": "up",
+       "why": "Lapses on Jul–Sep contracts could push Vireon below 90% and force a choice between the reserve and absorbing lapses."
+      },
+      {
+       "metric": "Vireon US lead-time-driven losses",
+       "direction": "up",
+       "why": "Tallgrass's 8-week guarantee sets a lead-time benchmark Vireon must answer, and Brno hours are constrained."
       }
      ],
-     "early_signal": "Vireon's monthly renewal read (instruments renewals) falling toward 14/16, or Vireon accounts asking for written lead-time commitments.",
+     "early_signal": "Vireon's 31-day renewal read (first after 31 July) and any Jul–Sep contracts where Harbor Ridge or Tallgrass alternative quotes are requested or accepted.",
      "assumptions": [
-      "Tallgrass can honour an 8-week lead-time guarantee across Midwest and Southeast accounts; capacity is not stated in the facts.",
-      "The 39 Tallgrass wins in the joint pipeline are counted from our side; the facts do not confirm our per-account win rate.",
-      "No Vireon list-price change is assumed beyond the 2026-06-30 decision.",
-      "Contract values and the Q3 contract count are not given in the facts."
+      "Tallgrass's second plant can deliver the 8-week lead-time guarantee across Midwest and Southeast accounts; not stated in facts.",
+      "Tallgrass also services lifecycle contracts, not just supplies pumps; not stated in facts.",
+      "The 93.8% (2026-Q1) renewal figure is a Vireon-side reading given in the world update, not a Tallgrass source.",
+      "No Tallgrass list-price change is planned beyond the 2026 pattern; no cost data is provided.",
+      "Harbor Ridge's alternative quotes come from Tallgrass or other makers; the source of each quote is unconfirmed."
      ]
     },
     {
@@ -1331,33 +2239,34 @@
       "company_profile.csv#Southeast Asia",
       "us_service_renewals_quarterly.csv#all"
      ],
-     "reaction": "Hold Southeast Asia list prices and make no US-style renewal move. Singapore sales and service lead (Oskari-independent, our team) contacts Vireon's SE Asia water-treatment and food-processing service customers by 2026-07-31 with a coverage review at current prices. By 2026-09-30, publish our response-time findings and offer written SE Asia response-time commitments to shortlisted buyers.",
-     "why": "Our SE Asia dosing pumps sit at 100.1 and separators at 101.2, near par, so a price cut has no clear need. The shortlisting buyers want written response times and local references, which our service network can supply without discounting.",
+     "reaction": "Singapore sales and service, with the regional service lead, will contact Vireon's SE Asia water-treatment and food-processing service customers by 2026-07-30 with a coverage review at current prices. We hold SE Asia list prices and do not match Vireon's US renewal moves.",
+     "why": "Vireon's US list-price stance and its discount reserve are aimed at US accounts. Our edge is local service coverage, and SE Asia buyers are already shortlisting a rival with an HCMC centre.",
      "cites": [
-      "price_position_monthly.csv#latest",
-      "company_profile.csv#Southeast Asia",
+      "decisions.csv#renew-service-contracts",
       "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "price_position_monthly.csv#latest",
       "events_log.csv#2025-11-12-10"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon SE Asia service shortlist win rate",
+       "metric": "Vireon SE Asia service-contract win rate in water and food processing",
        "direction": "down",
-       "why": "Our written response-time commitments give shortlisted water and food buyers a firm benchmark Vireon must match, while Vireon has not yet committed to SE Asia response times."
+       "why": "Our coverage review and two local references are given to the same buyers Vireon must convince before any lifecycle renewal is signed."
       },
       {
-       "metric": "Vireon US renewals at list price (2026-Q3 base)",
+       "metric": "Vireon US lifecycle renewal rate at list price",
        "direction": "down",
-       "why": "Our SE Asia focus does not change the US book, but Harbor Ridge and Tallgrass pressure makes two lapses plausible, pushing the rate toward the 90% tripwire."
+       "why": "Our US rivals are targeting Jul–Sep renewals, and our Singapore push keeps Vireon's regional account team busy."
       }
      ],
-     "early_signal": "Monthly renewal read by 2026-07-31 (instruments.csv#renewals); whether SE Asia shortlisted buyers request references or written response times from Vireon before lifecycle renewals are signed.",
+     "early_signal": "Requests from Singapore-led procurement teams for references or written SEA response times; and the 31 Jul month-end Vireon US renewal read against the 90% tripwire, which would show whether Vireon starts discounting.",
      "assumptions": [
-      "The HCMC service centre belongs to a rival regional pump maker, not to us.",
-      "Our Singapore team has capacity for the July outreach and September commitments.",
-      "Vireon's SE Asia service response times are not yet committed in writing.",
-      "No SE Asia renewal-rate data exists; the 90% tripwire applies to US contracts only.",
-      "Vireon keeps SE Asia list prices and makes no delivery-tied discounts."
+      "We are not the regional pump maker that opened the HCMC service centre.",
+      "Our Singapore team can deliver two local references and measured response times by 2026-09-30.",
+      "Current SE Asia list prices stay competitive, as the latest price-position read suggests.",
+      "Vireon's SE Asia service customers are reachable within 30 days of 2026-06-30.",
+      "Vireon's US renewal read stays in the monthly cadence described for the instrument."
      ]
     },
     {
@@ -1376,32 +2285,38 @@
       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
       "us_service_contract_renewals.csv#SC-US-074-2025-Q3"
      ],
-     "reaction": "By 2026-07-31, send Vireon a written request for a list-price renewal quote plus a renewal discount, and get two local or in-house maintenance quotes. Set a 2026-08-31 decision date and use the Harbor Ridge alternative and Tallgrass's 8-week lead-time offer as leverage. Let the contract lapse if Vireon refuses a discount.",
-     "why": "Vireon holds list price and declines discounts tied to delivery dates. Lapses happen: SC-US-036 lapsed after a discount ask. Competing quotes are our only real leverage, so the decision rests on total cost against the alternatives.",
+     "reaction": "I send Vireon a written request by 2026-07-31 for a list-price renewal quote and a renewal discount. I get two alternative quotes (Tallgrass with its 8-week lead-time guarantee, plus one in-house or local option). I decide by 2026-08-31 and sign at list only if Vireon's offer beats the alternatives.",
+     "why": "I won't sign at list without a comparison. Lapses have been driven by in-house or local switches, and Tallgrass is now targeting Midwest and Southeast accounts with lifecycle contracts due within 6 months.",
      "cites": [
       "decisions.csv#renew-service-contracts",
-      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-      "events_log.csv#2026-06-30-14",
-      "instruments.csv#renewals"
+      "instruments.csv#renewals",
+      "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "events_log.csv#2026-06-30-14"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewal rate (instruments.csv#renewals)",
+       "metric": "US lifecycle renewal rate (share renewing at list)",
        "direction": "down",
-       "why": "Our lapse, plus any other lapse, pushes 15/16 toward the 90% tripwire."
+       "why": "Accounts that get written alternatives may lapse rather than renew at list."
       },
       {
-       "metric": "US lifecycle service revenue",
+       "metric": "Recurring US service contract value retained",
        "direction": "down",
-       "why": "A lapsed contract stops renewing at list value, and Harbor Ridge's commission falls with it."
+       "why": "Each lapse removes an annual contract (EUR 99k to 176k in past cases)."
+      },
+      {
+       "metric": "Discount reserve spend",
+       "direction": "up",
+       "why": "Retention offers at my account would draw on the reserve if Vireon offers one."
       }
      ],
-     "early_signal": "Vireon's written reply to our quote request by 2026-07-31, and Harbor Ridge's notice before any alternative quote goes out.",
+     "early_signal": "Vireon's written reply to the 2026-07-31 discount request, and the 31 July Q3 renewal read against the 90% tripwire.",
      "assumptions": [
-      "Our contract value, due date and maintenance needs are unknown; I assume a Q3 2026 due date.",
-      "Vireon's list price and terms stay as decided on 2026-06-30.",
-      "The Tallgrass 8-week lead-time guarantee and Harbor Ridge alternative quote are available on the stated timelines.",
-      "In-house or local maintenance cost is lower than list renewal; this is not in the facts."
+      "I am the purchasing lead for one US water or food account with a lifecycle contract due Jul–Sep 2026.",
+      "Alternative quotes from Tallgrass or a local provider are available on comparable terms.",
+      "Vireon's discount reserve can be offered to my account.",
+      "Renewal value and dates for my contract are not in the facts."
      ]
     },
     {
@@ -1420,36 +2335,32 @@
       "events_log.csv#2025-11-12-10",
       "instruments.csv#renewals"
      ],
-     "reaction": "Over July to September 2026, our Singapore-led team shortlists the regional pump maker that opened the HCMC service centre. By 31 July we request two local water and food-processing references. We sign no lifecycle renewal until Vireon gives written Southeast Asia response-time commitments, reviewed at the 30 September findings.",
-     "why": "The HCMC service centre gives a regional rival a local service base, so we need that rival as a credible option. We will not renew on Vireon's current SEA service terms without written response-time commitments.",
+     "reaction": "Singapore-led procurement keeps SE Asia lifecycle renewals on hold. By 31 July we request two local water and food-processing references and written SEA service response times from Vireon, and shortlist the HCMC-centre pump maker. No renewal is signed before Vireon's coverage review, due 30 September.",
+     "why": "The HCMC service centre gives a local-service alternative. Vireon's SEA response times and references are not yet on record, so we will not sign a lifecycle renewal without them.",
      "cites": [
       "events_log.csv#2026-02-01-11",
       "company_profile.csv#Southeast Asia",
+      "company_profile.csv#Customers",
       "sites.csv#Singapore"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon SEA lifecycle renewals signed in Q3 2026",
+       "metric": "SEA lifecycle renewals signed in Q3 2026",
        "direction": "down",
-       "why": "We hold signatures until written response-time commitments are provided."
+       "why": "No renewal is signed before Vireon's coverage review, due 30 September."
       },
       {
-       "metric": "Vireon SEA written service response-time commitments offered to shortlisted buyers",
+       "metric": "SEA share of service contracts at risk to a local competitor",
        "direction": "up",
-       "why": "Our requirement forces Vireon to put commitments in writing by the 30 September review."
-      },
-      {
-       "metric": "Regional rival share of SEA water and food-processing service shortlists",
-       "direction": "up",
-       "why": "The HCMC-centre maker is shortlisted and gets references reviewed."
+       "why": "The HCMC-centre pump maker is shortlisted and asked for local references."
       }
      ],
-     "early_signal": "Whether Vireon's SEA team provides the two references and written response-time commitments by 31 July or by the 30 September findings. Missing commitments mean the shortlist stays open.",
+     "early_signal": "Whether Vireon supplies written SEA response times and references by 31 July, and how fast the Singapore coverage review finishes before 30 September.",
      "assumptions": [
-      "We are one of Vireon's Southeast Asia water-treatment or food-processing service customers with a renewal in or near Q3 2026 (not stated in facts).",
-      "The HCMC service-centre pump maker is the rival we shortlist; the event gives its location and type only.",
-      "Vireon's SEA team publishes coverage and response-time findings by 2026-09-30 (from round 2 record, no fact id).",
-      "No SEA renewal dates, volumes, prices or rates are given in the facts."
+      "Vireon's SEA service contracts are the incumbent contracts being reviewed; no SEA renewal rate is given in the facts.",
+      "No SEA contract renewal dates or values are in the facts.",
+      "The HCMC-centre pump maker's pricing and response times are unknown.",
+      "Vireon's US list-price decision does not change SEA service terms, since the facts show no SEA renewal policy change."
      ]
     },
     {
@@ -1468,33 +2379,32 @@
       "instruments.csv#renewals",
       "events_log.csv#2025-08-20-6"
      ],
-     "reaction": "Hold all trade settings unchanged through 2026-09-30: the US 15% framework with its process-equipment carve-out, and ASEAN 0% for EU-made pumps and separators. Announce nothing timed to Vireon's Q3 renewal window. Re-check at each monthly read (July, August, September).",
-     "why": "Stable settings keep policy out of Vireon's renewal decisions. Timing announcements to a company's contract cycle would politicise trade treatment, so we avoid it.",
+     "reaction": "Hold all current settings through 2026-09-30: no change to US tariffs on EU goods, the process-equipment carve-out, or ASEAN 0% treatment for EU-made pumps and separators. Trade policy team re-checks at the 31 Jul, 31 Aug and 30 Sep month-end reads, and any change is announced only at those points.",
+     "why": "Our settings are unchanged since the 2025 framework, and the tariff instrument has no recorded tripwire reading. Renewal pricing is Vireon's commercial decision, so we take no action in response to Harbor Ridge, Tallgrass or SE Asia rivals.",
      "cites": [
       "events_log.csv#2025-08-20-6",
       "tariff_schedule.csv#Vietnam-5",
       "tariff_schedule.csv#Singapore-4",
-      "us_tariffs_end_probability_daily.csv#monthly",
-      "decisions.csv#renew-service-contracts"
+      "us_tariffs_end_probability_daily.csv#monthly"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Policy-change risk during the Q3 renewal window",
-       "direction": "down",
-       "why": "Settings are held unchanged through 2026-09-30 with no timed announcements, so no tariff shock lands on renewals."
+       "metric": "Landed cost of EU-made pumps and separators into Vietnam and Singapore",
+       "direction": "up",
+       "why": "ASEAN 0% treatment is held through 2026-09-30, which keeps Vireon's current tariff advantage in SE Asia relative to unchanged conditions."
       },
       {
-       "metric": "Landed cost of EU-made pumps and separators into Vietnam and Singapore",
+       "metric": "US tariff exposure on EU-made goods",
        "direction": "down",
-       "why": "The 0% ASEAN treatment is held, so no new duty is added to these shipments through 2026-09-30."
+       "why": "No change is made in the window, so the 15% all-in framework and carve-out stay as they are. Vireon gets no new relief or new cost."
       }
      ],
-     "early_signal": "A move in the monthly prediction-market read on US tariffs on EU goods ending within 12 months, from the 24% level seen in 2026-06, would prompt a policy re-check.",
+     "early_signal": "Month-end prediction-market reads on 31 Jul, 31 Aug and 30 Sep, and any official notice of a change to tariff or ASEAN 0% settings.",
      "assumptions": [
-      "No new US or ASEAN trade measures are scheduled in the window beyond those listed in the facts.",
-      "The monthly prediction-market read continues on the same cadence through September 2026.",
-      "Vireon's EU-made product mix into Vietnam and Singapore is unchanged.",
-      "Trade policy holds are not affected by any EU-side action not captured in the facts."
+      "Vireon's pumps and separators fall under the process-equipment carve-out (not stated in facts).",
+      "Trade policy has no authority over US lifecycle renewal pricing.",
+      "No new trade or procurement events occur between July and September 2026 beyond those in the facts.",
+      "The prediction-market value (24% in 2026-06) is not a policy commitment."
      ]
     },
     {
@@ -1513,42 +2423,45 @@
       "people.csv#presenter",
       "sites.csv#United States"
      ],
-     "reaction": "Hold list-price renewals and do not offer unilateral discounts. By 2026-07-30 the field engineers and Harbor Ridge account managers contact every US contract due Jul–Sep 2026 and log each outcome. Report status to Oskari Laine by 2026-07-31, then monthly. Decline Juniper Reach's delivery-tied discount, and bring any at-risk account to Oskari before any offer.",
-     "why": "The decision stands and the renewal base is at 15/16 with a 90% tripwire. Each lapse costs renewal rate and our commission-linked volume, so early outreach protects both without breaking the decided price.",
+     "reaction": "Keep list price as the default. Field engineers and Harbor Ridge managers contact every Jul-Sep contract within 30 days (by 30 July). Prepare the pre-approved discount reserve now, but activate it only as capped, targeted offers on contracts with a named competitor quote, reported to Oskari monthly.",
+     "why": "The renewal rate sits just above the 90% tripwire, and a broad discount would give away margin on contracts that would renew anyway. Targeted offers defend the at-risk accounts that matter most.",
      "cites": [
       "decisions.csv#renew-service-contracts",
       "assumptions.csv#renewal-rate",
       "instruments.csv#renewals",
-      "world_update#2026-Q1-15-of-16",
       "company_profile.csv#Harbor Ridge commercial model",
       "harbor_ridge_monthly.csv#last6",
-      "events_log.csv#2026-06-30-14",
       "people.csv#oskari"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle service renewal rate",
+       "metric": "US lifecycle renewal rate (31-day read)",
        "direction": "up",
-       "why": "Early contact on every Jul–Sep contract, with reporting to Oskari, should hold renewals at list price and keep the rate above 90%."
+       "why": "Early contact and targeted offers on at-risk Jul-Sep contracts should stop lapses from falling below 90%."
       },
       {
-       "metric": "Harbor Ridge US channel volume and commission",
-       "direction": "up",
-       "why": "Retained contracts protect the 23% commission base, which has been falling since 2026-01."
-      },
-      {
-       "metric": "Juniper Reach US-SEP-2601 order (EUR 606k)",
+       "metric": "Realised price on retained US service contracts",
        "direction": "down",
-       "why": "Declining the delivery-tied discount may lead Juniper Reach to defer or cancel the order."
+       "why": "Capped retention discounts on at-risk contracts reduce list-price realisation on those renewals."
+      },
+      {
+       "metric": "Harbor Ridge commission and channel volume",
+       "direction": "up",
+       "why": "Retaining contracts protects list-value commission, which is falling as monthly volume growth is negative."
+      },
+      {
+       "metric": "Field engineer hours on list-price renewals",
+       "direction": "up",
+       "why": "Existing US engineers are scheduled first to contracts renewing at list price, given the US field freeze."
       }
      ],
-     "early_signal": "Harbor Ridge's written note by 2026-07-30; purchasing-lead written quote requests and competing quotes by 2026-07-31; Tallgrass 8-week lead-time offers; Juniper Reach's reply on deferral; first monthly renewal read.",
+     "early_signal": "Weekly count of Jul-Sep contacts converted to renewal intent, and the first 31-day renewal read against 90%. Also watch whether Harbor Ridge reports any new competitor quotes on named accounts.",
      "assumptions": [
-      "Sales pay is tied to Harbor Ridge commission and volume, not to discount depth (not stated in facts).",
-      "Q3 contracts due Jul–Sep 2026 number roughly the size of the 16-contract Q1 base (not stated; count is unknown).",
-      "Harbor Ridge will tell Vireon before sending any alternative quote, as stated in its round 2 move.",
-      "Brno US assembly hours stay unconfirmed, so the Juniper Reach delivery date is not offered in the next three months.",
-      "No new trade-policy change lands before 2026-09-30."
+      "Sales compensation is tied to renewals or service revenue; the facts do not state how the sales team is paid.",
+      "The size and cap of the discount reserve are not in the facts; they are set by Oskari.",
+      "Jul-Sep contract count and their list values are not given, so the scale of at-risk value is unknown.",
+      "Harbor Ridge will hold list-price renewals and does not require a discount on every account.",
+      "Brno weekly hours are assumed to stay below the 400-hour need, so field capacity is the binding constraint."
      ]
     },
     {
@@ -1567,76 +2480,88 @@
       "events_log.csv#2025-10-01-9",
       "us_separator_orders_open.csv#US-SEP-2601"
      ],
-     "reaction": "Operations holds list-price renewals and refuses any discount tied to delivery dates. Tampere service schedules existing US field engineers on list-price renewals first, by 2026-07-31. Brno confirms weekly US assembly hours against the 400-hour need, and no US-SEP-2601 delivery date is offered until that is confirmed. No US field hires during the freeze.",
-     "why": "Holding list price keeps the renewal rate above the 90% tripwire, which is at risk after the Q1 base dropped to 15/16. Using existing engineers avoids a hiring freeze breach. Confirming Brno hours first prevents a delivery date Vireon cannot meet, which would undermine the Juniper Reach negotiation.",
+     "reaction": "Operations holds the US field freeze and schedules existing US field engineers first to Jul–Sep 2026 contracts that renew at list price, starting July. Brno reports weekly hours against the 400-hour need to Oskari Laine from July. US-SEP-2601 gets no delivery date until Brno confirms 400 hours. Operations supplies service capacity only; it does not fund discounts.",
+     "why": "Operations' capacity is best spent on list-price renewals, which the decision holds at list. Hiring is frozen, and Brno hours are short, so the scarce resource goes to contracts that keep list pricing. Holding the order's delivery date avoids committing hours Brno cannot yet deliver.",
      "cites": [
       "decisions.csv#renew-service-contracts",
       "instruments.csv#renewals",
-      "events_log.csv#2025-10-01-9",
+      "assumptions.csv#renewal-rate",
       "brno_assembly_hours_weekly.csv#since-2026-09",
       "us_separator_orders_open.csv#US-SEP-2601",
+      "events_log.csv#2025-10-01-9",
+      "people.csv#oskari",
       "events_log.csv#2026-06-30-14"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US lifecycle renewal rate (list price)",
+       "metric": "Field engineer hours on Jul–Sep contracts renewing at list price",
        "direction": "up",
-       "why": "Engineers are scheduled first on list-price renewals, supporting retention without discounts."
+       "why": "Engineers are scheduled first to contracts that renew at list price, so their time shifts there."
       },
       {
-       "metric": "US-SEP-2601 delivery-date risk",
+       "metric": "US-SEP-2601 on-time delivery",
        "direction": "down",
-       "why": "No date is offered until Brno weekly hours are confirmed against the 400-hour need."
+       "why": "No delivery date is given until Brno confirms 400 weekly hours, and the order already slips."
       },
       {
-       "metric": "Discount pressure on delivery-linked terms",
+       "metric": "Operations discretionary capacity for US hiring",
        "direction": "down",
-       "why": "Refusing delivery-tied discounts removes the trade that Juniper Reach requested."
-      },
-      {
-       "metric": "Service capacity for US contracts",
-       "direction": "down",
-       "why": "No new US field hires during the freeze, so existing engineers carry the renewal load."
+       "why": "The US field freeze stays in place, so no new field hires are added."
       }
      ],
-     "early_signal": "Weekly Brno confirmation of US assembly hours against 400; Juniper Reach written response on the EUR 606k order; Harbor Ridge notice before any alternative quote; lapse notices on Jul–Sep contracts; first monthly renewal read after 2026-07-31.",
+     "early_signal": "The 31 July and 31 August renewal reads in the 31-day cadence; weekly Brno hours against 400; count of Jul–Sep contracts flagged at risk by Harbor Ridge or Tallgrass.",
      "assumptions": [
-      "Tampere service lead and Brno plant manager are the accountable owners; names are not in the facts.",
-      "Brno weekly hours for US orders are unconfirmed; the since-2026-09 row has no value.",
-      "The Q1 base of 15/16 and the two-lapse scenario are taken from the world update; the arithmetic in that update is ambiguous, so one additional lapse may already breach 90%.",
-      "Existing US field engineer capacity is sufficient for list-price renewals; not stated in facts.",
-      "Juniper Reach's EUR 606k order and 820 planned hours remain valid as of 2026-06-30."
+      "Current Brno weekly US hours are below 400, but the exact figure is not in the facts.",
+      "Existing US field engineer count and available hours are not in the facts.",
+      "The discount reserve is sized and activated by Oskari Laine and sales, not operations.",
+      "The Q3 renewal read falls below 90%, as the round 2 surprise states; the current instrument value is not confirmed.",
+      "Harbor Ridge and Tallgrass lapses reduce service demand on those accounts, but their size is not in the facts."
      ]
     }
    ],
    "control": {
-    "world_update": "Q1 renewals are 15/16 (93.8%) with one lapse already (SC-US-036). One more lapse gives 14/16 (87.5%, derived), below the 90% tripwire. Round 2's 'two lapses' claim is wrong. Harbor Ridge, Tallgrass and Juniper Reach pressure is live, and Brno US hours are unconfirmed.",
+    "world_update": "List-price renewal is live. Renewal was 93.8% in 2026-Q1, 3.8 points above the 90% tripwire, after 90.5% in 2025-Q4. Harbor Ridge and Tallgrass target Jul-Sep renewals. Assumption: the 31-day read is not in the facts, only quarterly data.",
     "chains": [
      {
       "steps": [
-       "us_customers",
        "harbor_ridge",
-       "us_competitor",
+       "sales_org",
+       "us_customers",
        "sales_org"
       ],
-      "description": "Customer discount asks, Harbor Ridge alternative quotes and Tallgrass 8-week offers compound into lapse risk. Sales outreach before 30 July is the only counter that does not break the list-price decision.",
+      "description": "Harbor Ridge's written request for a Vireon-funded discount by 31 July pulls the reserve into use. US customers then ask for a discount, so sales must choose between holding list and funding offers.",
       "cites": [
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "events_log.csv#2026-06-30-14",
+       "decisions.csv#renew-service-contracts",
+       "us_service_renewals_quarterly.csv#all",
        "instruments.csv#renewals"
       ]
      },
      {
       "steps": [
-       "harbor_ridge",
+       "us_competitor",
        "us_customers",
-       "operations"
+       "us_lifecycle_renewal",
+       "sales_org"
       ],
-      "description": "Harbor Ridge's alternative quote gives Juniper Reach leverage to tie its discount to delivery. Operations refuses the link, but Brno hours are unconfirmed, so Vireon cannot offer a firm date to counter.",
+      "description": "Tallgrass's lead-time offer and Harbor Ridge's alternative quotes give US customers written comparisons. If two Jul-Sep contracts lapse at Q1 volume (16 contracts), the rate falls to 87.5%, below the tripwire (computed).",
       "cites": [
-       "us_separator_orders_open.csv#US-SEP-2601",
+       "events_log.csv#2026-05-14-13",
+       "us_service_renewals_quarterly.csv#all",
+       "assumptions.csv#renewal-rate"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "us_competitor",
+       "us_customers"
+      ],
+      "description": "The US field freeze and Brno hours below 400 weekly leave Vireon unable to match an 8-week lead time. US-SEP-2601 already slips to Tallgrass, which weakens the service offer on renewal timing.",
+      "cites": [
+       "decisions.csv#renew-service-contracts",
        "brno_assembly_hours_weekly.csv#since-2026-09",
-       "events_log.csv#2026-06-30-14"
+       "us_separator_orders_open.csv#US-SEP-2601",
+       "us_pipeline_deals.csv#summary"
       ]
      },
      {
@@ -1645,149 +2570,135 @@
        "sea_customers",
        "sales_org"
       ],
-      "description": "The HCMC-centre rival's shortlist makes SE Asia buyers demand written response-time commitments before renewals. Vireon's sales team must produce them by 30 September or lose signatures.",
+      "description": "Singapore's coverage review and the HCMC-centre rival reach the same SEA buyers. Those buyers will sign no renewal before Vireon's 30 September review, so Vireon's SEA service renewals stall while the US push runs.",
       "cites": [
        "events_log.csv#2026-02-01-11",
-       "company_profile.csv#Southeast Asia",
-       "price_position_monthly.csv#latest"
+       "sites.csv#Singapore",
+       "company_profile.csv#Southeast Asia"
       ]
      },
      {
       "steps": [
        "trade_policy",
-       "us_customers",
+       "operations",
        "sales_org"
       ],
-      "description": "Holding trade settings through 30 September removes a policy shock from the renewal window. Customers then decide on price and lead time alone, so the outcome rests on the sales team's execution.",
+      "description": "Trade policy holds all settings through 30 September, so no tariff relief is available. Vireon's renewal defence has to rest on service and pricing; the tariff end probability has no recorded tripwire.",
       "cites": [
        "events_log.csv#2025-08-20-6",
+       "tariff_schedule.csv#Vietnam-5",
        "us_tariffs_end_probability_daily.csv#monthly",
-       "decisions.csv#renew-service-contracts"
+       "instruments.csv#renewals"
       ]
      }
     ],
     "findings": [
      {
-      "finding": "Tripwire arithmetic: one further lapse from 15/16 breaches 90%, not two. Sales outreach has almost no slack, and any single Q3 lapse triggers a pricing review.",
+      "finding": "The 90% tripwire sits 3.8 points below the decision rationale of 94% and the 93.8% Q1 read. 2025-Q4 already fell to 90.5%, so a small lapse cluster could trigger a reversal.",
       "kind": "weakness",
       "actors": [
        "sales_org",
        "us_customers"
       ],
       "cites": [
+       "decisions.csv#renew-service-contracts",
        "us_service_renewals_quarterly.csv#all",
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-       "decisions.csv#renew-service-contracts"
+       "assumptions.csv#renewal-rate"
       ],
-      "euro_impact": "medium"
+      "euro_impact": "high"
      },
      {
-      "finding": "The tripwire instrument is monthly (every 31 days), but its source is the quarterly renewal report. Q3 lapses may not show in the instrument until after the revisit point, so the tripwire lags real events.",
-      "kind": "weakness",
+      "finding": "Price is the top loss reason (70 of 188), and 45.5% of May lost deals were lost on price, yet Vireon holds list. Lead time (29) is the second reason and is where Tallgrass competes.",
+      "kind": "interaction",
       "actors": [
-       "sales_org",
-       "operations"
+       "us_competitor",
+       "harbor_ridge"
       ],
       "cites": [
-       "instruments.csv#renewals",
-       "us_service_renewals_quarterly.csv#all"
+       "us_pipeline_deals.csv#summary",
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "events_log.csv#2026-05-14-13"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Vireon cannot match Tallgrass's lead-time guarantee: Brno hours fall short of the 400-hour need and the US field freeze stays in place. The list-price hold is therefore defended only on service contacts, not on delivery.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "us_competitor"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "decisions.csv#renew-service-contracts",
+       "us_separator_orders_open.csv#US-SEP-2601"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Harbor Ridge's commission is 23% of list value and has been falling since 2026-01. It is also the party sending competitor alternative quotes, so its incentives conflict with Vireon's renewals.",
+      "finding": "Harbor Ridge's request for a Vireon-funded discount conflicts with the adopted no-discount decision. Targeted, capped offers keep list value and Harbor Ridge's 23% commission, but they change the decision and need a written rule.",
       "kind": "interaction",
       "actors": [
        "harbor_ridge",
-       "us_customers"
+       "sales_org"
       ],
       "cites": [
        "company_profile.csv#Harbor Ridge commercial model",
+       "decisions.csv#renew-service-contracts",
        "harbor_ridge_monthly.csv#last6"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Juniper Reach's EUR 606k order is the largest exposure. A refused delivery-tied discount plus a Harbor Ridge quote can push a deferral, and Brno's 400-hour weekly need is unconfirmed against 820 planned hours.",
+      "finding": "Harbor Ridge's commission is falling with negative volume growth, so keeping at-risk Jul-Sep contracts on Vireon paper protects channel income. A capped reserve offer targeted at named competitor quotes is cheaper than a broad cut.",
+      "kind": "opportunity",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "harbor_ridge_monthly.csv#last6",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The four cited lapses total EUR 554000, but only two are itemised in the facts (EUR 176000 and EUR 139000). The rest of the loss value is unverified.",
       "kind": "weakness",
       "actors": [
        "us_customers",
-       "harbor_ridge",
-       "operations"
-      ],
-      "cites": [
-       "us_separator_orders_open.csv#US-SEP-2601",
-       "brno_assembly_hours_weekly.csv#since-2026-09",
-       "events_log.csv#2026-06-30-14"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "US list price is 108.9 for dosing pumps with a 12% surcharge, and price accounts for 42.1% of trailing lost deals. Holding list price on renewals while the dosing-pump line sits above par and Tallgrass offers 8-week lead times leaves competitive gaps.",
-      "kind": "weakness",
-      "actors": [
-       "us_competitor",
        "sales_org"
       ],
       "cites": [
-       "price_position_monthly.csv#latest",
-       "us_lost_deals_price_share_monthly.csv#last8",
-       "us_pipeline_deals.csv#summary",
-       "events_log.csv#2026-05-14-13"
+       "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+       "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Early outreach on all Jul–Sep contracts (by 30 July) lands before Tallgrass's 31 July offers. Vireon can secure renewals first without a discount.",
+      "finding": "In SEA, service coverage and written response times are Vireon's lever against the HCMC rival. Vireon's SEA price position is near par, so the review by 30 September is worth more than a price move.",
       "kind": "opportunity",
       "actors": [
-       "sales_org",
-       "us_competitor"
-      ],
-      "cites": [
-       "decisions.csv#renew-service-contracts",
-       "events_log.csv#2026-05-14-13",
-       "instruments.csv#renewals"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "SE Asia prices are near par (dosing 100.1, separators 101.2), so Vireon can answer shortlisting with written response-time commitments rather than discounts, before the 30 September review.",
-      "kind": "opportunity",
-      "actors": [
-       "sea_customers",
-       "sea_competitor"
+       "sea_competitor",
+       "sea_customers"
       ],
       "cites": [
        "price_position_monthly.csv#latest",
-       "company_profile.csv#Southeast Asia",
-       "events_log.csv#2026-02-01-11"
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Southeast Asia"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Assumption: the existing US field engineers serve both renewals and other work. The US freeze and engineer-first scheduling leave no slack if renewal volume rises.",
+      "finding": "The tariff instrument has no recorded tripwire reading, so no policy trigger can prompt a Vireon pricing review. Current policy holds through 30 September.",
       "kind": "weakness",
-      "actors": [
-       "operations",
-       "sales_org"
-      ],
-      "cites": [
-       "events_log.csv#2025-10-01-9",
-       "decisions.csv#renew-service-contracts"
-      ],
-      "euro_impact": "low"
-     },
-     {
-      "finding": "Holding trade settings through 30 September removes a policy shock from the renewal window. The prediction-market read is 24%, so a later change could still reprice US service.",
-      "kind": "opportunity",
       "actors": [
        "trade_policy"
       ],
       "cites": [
        "us_tariffs_end_probability_daily.csv#monthly",
-       "events_log.csv#2025-08-20-6",
-       "tariff_schedule.csv#Singapore-4"
+       "instruments.csv#renewals",
+       "events_log.csv#2025-08-20-6"
       ],
       "euro_impact": "low"
      }
@@ -1797,274 +2708,769 @@
    "company": {
     "options": [
      {
-      "response": "Stay the course: hold list-price renewals, decline discounts, and escalate at-risk accounts to Oskari Laine before any offer.",
-      "pros": "Protects full list-price margin. Renewals were 93.8% with one lapse. Follows the 2026-06-30 decision.",
-      "cons": "One more lapse (14/16, 87.5%) breaches the 90% tripwire. Lost-on-price share is 45.5%, so price pressure is real.",
-      "cites": [
-       "us_service_renewals_quarterly.csv",
-       "us_lost_deals_price_share_monthly.csv"
-      ]
+      "response": "Stay the course: hold list price on all US renewals and leave the discount reserve unused.",
+      "pros": "Protects margin on the two open US separator orders at 31.1% margin and avoids discount leakage across the base.",
+      "cons": "Renewal is 93.8%, only 3.8 points above the 90% tripwire, and 45.5% of lost deals cite price, so losses could grow with no response."
      },
      {
-      "response": "Targeted discounts: approve capped renewal discounts only for accounts with a documented, specific lapse risk, funded by Vireon, never tied to delivery dates.",
-      "pros": "Could retain at-risk contracts and protect the renewal rate against the 90% tripwire.",
-      "cons": "Gives up list-price margin on each discounted contract. Conflicts with the decided list-price policy and invites more discount requests.",
-      "cites": [
-       "us_service_renewals_quarterly.csv"
-      ]
+      "response": "Hybrid: list price is the default. Activate the reserve only as capped, targeted offers where a named competitor quote exists, reported monthly.",
+      "pros": "Concentrates margin given away on at-risk Jul-Sep contracts and keeps a pre-approved response ready if renewals approach 90%.",
+      "cons": "Adds administration. One lapse followed a discount request, so offers may not retain the account, and reserve size is not in the facts."
      },
      {
-      "response": "Hybrid: hold list price, but pre-approve a lead-time or service package (not a price cut) for lapsing accounts, and gate US-SEP-2601 delivery on confirmed Brno hours.",
-      "pros": "Addresses Tallgrass and Harbor Ridge pressure without cutting price. Protects the Juniper Reach order from unconfirmed capacity.",
-      "cons": "Service-package costs are not in the facts, and Brno hours remain unconfirmed. Adds complexity during the freeze.",
-      "cites": [
-       "us_separator_orders_open.csv",
-       "Round 3 world update"
-      ]
+      "response": "Broad US renewal discount across the installed base to lift retention.",
+      "pros": "Could protect renewals and address the 45.5% of lost deals citing price.",
+      "cons": "Gives up margin across the whole base for a retention gain the facts do not size. The decision record already rejected this alternative."
      }
     ],
     "chosen": {
-     "response": "Stay the course on list-price renewals, with at-risk accounts escalated to Oskari Laine and no discount offered without his sign-off.",
-     "why": "Discounts cut margin on every contract, and the 2026-Q1 rate of 93.8% sits above the 90% tripwire. Escalation keeps the option to act on specific at-risk accounts. Juniper Reach stays on list price until Brno confirms hours.",
-     "change_course_if": "A second 2026-Q3 lapse takes renewals below 90%, or lost-on-price share keeps rising while lapses build. Then approve capped, account-specific discounts."
+     "response": "Hybrid: hold list price by default; activate the reserve only as capped, targeted offers on contracts with a named competitor quote, reported monthly.",
+     "why": "Renewal at 93.8% is above the 90% tripwire, so list stays the default. Price drives 45.5% of lost deals, so capped offers target only contested accounts. The tariff instrument has no recorded reading, so no tariff bet. Assumption: the 31-day read and the Q2 94% figure are not in the facts.",
+     "change_course_if": "Renewal falls below 90% (tripwire) at a read, or capped offers fail to hold renewals above 90%; then widen targeted offers. Also if the tariff end-probability moves materially; a tripwire for it must be set, as none is recorded."
     },
     "cites": [
      "us_service_renewals_quarterly.csv",
      "us_lost_deals_price_share_monthly.csv",
      "us_separator_orders_open.csv",
      "us_tariffs_end_probability_daily.csv",
-     "tariffs-end-probability",
-     "Round 3 world update"
-    ],
-    "assumptions": [
-     "The 16-contract Q1 base is the full renewal population.",
-     "Lapse SC-US-036 is the only Q1 lapse, per Round 3.",
-     "Q3 contracts due and their values are not in the facts.",
-     "Margin cost of a discount is not quantified in the facts.",
-     "Tariffs-end probability of 24% has no recorded tripwire outcome."
+     "tariffs-end-probability"
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0,
+      42.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8,
+      93.8
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7,
+      100.7
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 383639989.41,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132098332.0,
+     "Rest of Europe": 184743668.0,
+     "United States": 45681389.41,
+     "Southeast Asia": 21116600.0
+    },
+    "components_2y_eur": {
+     "other_markets": 316842000.0,
+     "us_pumps": 20369334.24,
+     "us_separators": 9122681.0,
+     "us_service": 16242054.17,
+     "hr_rebate": -52680.0,
+     "us_spend": 0.0,
+     "sea_equipment": 13767206.0,
+     "sea_service": 7349394.0,
+     "sea_spend": 0.0
+    }
    }
   }
  ],
+ "waterfall": [],
+ "world_summary": {
+  "no_move_gross_margin_2y_eur": 383639989.41,
+  "final_gross_margin_2y_eur": 383639989.41,
+  "total_change_eur": 0.0,
+  "waterfall_sum_eur": 0,
+  "lever_effects_valid": 0,
+  "lever_effects_invalid": 0,
+  "lever_effects_valid_pct": null,
+  "control_lever_mismatches": 0,
+  "assumptions": {
+   "SEA_REV_PER_EUR": 3.0,
+   "US_REV_PER_EUR": 3.0,
+   "RAMP_MONTHS": 9.0,
+   "SPEND_MONTHS": 12.0,
+   "HR_EFFORT_ELASTICITY": 1.0,
+   "WIP_FINAL_ASSEMBLY": 0.9,
+   "WIP_IN_ASSEMBLY": 0.5,
+   "SEA_ELASTICITY_TRANSFER": 1.0
+  }
+ },
  "debrief": {
   "findings": [
    {
     "id": "F1",
-    "finding": "The 90% tripwire is very tight. 2026-Q1 renewed 15/16 (93.8%), and one more lapse gives 14/16 (87.5%), which breaches it. The tripwire reads a quarterly report monthly, so Q3 lapses may show only after the revisit point.",
+    "finding": "Price drives US losses (70 of 188; 45.5% of May lost deals) while list is held. Lead time (29) is the second reason and is where Tallgrass competes. Vireon cannot match the 8-week lead-time offer.",
     "kind": "weakness",
-    "first_round": 1,
+    "first_round": 2,
     "actors": [
-     "sales_org",
-     "us_customers",
-     "oskari"
+     "us_competitor",
+     "operations",
+     "harbor_ridge"
     ],
     "cites": [
-     "us_service_renewals_quarterly.csv#all",
-     "instruments.csv#renewals",
-     "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+     "us_lost_deals_price_share_monthly.csv#last8",
+     "us_pipeline_deals.csv#summary",
+     "events_log.csv#2026-05-14-13",
+     "brno_assembly_hours_weekly.csv#since-2026-09"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Juniper Reach's EUR 606k US-SEP-2601 order is the largest exposure. It is tied to a delivery-date discount and a Harbor Ridge quote is in hand. Brno has 820 planned hours against a 400-hour weekly need, unconfirmed, so no firm delivery date can yet be given.",
+    "finding": "Renewal stood at 93.8% in 2026-Q1, 3.8 points above the 90% tripwire, after 90.5% in 2025-Q4. One lapse in a 16-contract quarter moves the rate about 6 points, so the tripwire could fire within one quarter.",
     "kind": "weakness",
     "first_round": 1,
     "actors": [
-     "us_customers",
-     "harbor_ridge",
-     "operations"
+     "sales_org",
+     "us_customers"
     ],
     "cites": [
-     "us_separator_orders_open.csv#US-SEP-2601",
-     "brno_assembly_hours_weekly.csv#since-2026-09",
-     "events_log.csv#2026-06-30-14"
+     "us_service_renewals_quarterly.csv#all",
+     "instruments.csv#renewals",
+     "decisions.csv#renew-service-contracts",
+     "assumptions.csv#renewal-rate"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "Harbor Ridge is both Vireon's distributor and a seller of rival service quotes. Its commission is 23% of list value and has fallen about 18% since December, so it has an incentive to steer accounts and to request retention discounts that Vireon would fund.",
+    "finding": "Harbor Ridge plans competitor quotes for at-risk accounts and asks Vireon to fund retention discounts. This conflicts with the no-discount decision and the 23% commission on list value.",
     "kind": "interaction",
     "first_round": 1,
     "actors": [
      "harbor_ridge",
-     "us_customers",
-     "sales_org"
+     "sales_org",
+     "us_customers"
     ],
     "cites": [
+     "decisions.csv#renew-service-contracts",
      "company_profile.csv#Harbor Ridge commercial model",
-     "harbor_ridge_monthly.csv#last6",
-     "decisions.csv#renew-service-contracts"
+     "harbor_ridge_monthly.csv#last6"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F4",
-    "finding": "The no-discount rule turns discount-seeking accounts into lapses. Pellmoor (EUR 140k a year) lapsed after asking for a discount, and other lapses cited local or in-house alternatives. Each lapse removes EUR 139k–176k of annual value.",
-    "kind": "weakness",
+    "finding": "Renewal load and the Brno shortfall (below 400 weekly hours) compete for thin US capacity under the field freeze. US-SEP-2601 slips while renewals need the same engineers.",
+    "kind": "interaction",
     "first_round": 1,
-    "actors": [
-     "us_customers",
-     "sales_org"
-    ],
-    "cites": [
-     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-     "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
-     "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F5",
-    "finding": "Non-price levers can defend renewals without a discount. Lead time is cited in 29 of 188 losses, and Tallgrass offers 8-week lead times. Written service response-time terms and outreach before Tallgrass's 31 July offers could secure Q3 contracts first.",
-    "kind": "opportunity",
-    "first_round": 1,
-    "actors": [
-     "sales_org",
-     "us_customers",
-     "us_competitor"
-    ],
-    "cites": [
-     "us_pipeline_deals.csv#summary",
-     "events_log.csv#2026-05-14-13",
-     "decisions.csv#renew-service-contracts",
-     "instruments.csv#renewals"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F6",
-    "finding": "Price risk sits in dosing pumps, not separators. US dosing pumps are at 108.9 with a 12% surcharge, and price accounts for 42.1% of trailing lost deals (45.5% in May). Holding list on renewals while this gap stays open leaves exposure.",
-    "kind": "weakness",
-    "first_round": 1,
-    "actors": [
-     "us_competitor",
-     "sales_org"
-    ],
-    "cites": [
-     "price_position_monthly.csv#latest",
-     "us_lost_deals_price_share_monthly.csv#last8",
-     "us_pipeline_deals.csv#summary"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F7",
-    "finding": "SE Asia prices are near par (dosing 100.1, separators 101.2). The HCMC rival wins on local presence, and Vireon's list-price firmness may delay shortlisted renewals. Written response-time commitments due 30 September are the lever, not discounts. SE Asia service capacity is not in the facts.",
-    "kind": "opportunity",
-    "first_round": 1,
-    "actors": [
-     "sea_customers",
-     "sea_competitor",
-     "sales_org"
-    ],
-    "cites": [
-     "price_position_monthly.csv#latest",
-     "events_log.csv#2026-02-01-11",
-     "company_profile.csv#Southeast Asia"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F8",
-    "finding": "Trade settings are held through 30 September, which removes a policy shock from the renewal window. The tariff-end instrument has a null recorded value, outcome and tripwire flag, while the data reads 24%, so the signal behind the decision is not logged.",
-    "kind": "weakness",
-    "first_round": 2,
-    "actors": [
-     "trade_policy",
-     "oskari"
-    ],
-    "cites": [
-     "us_tariffs_end_probability_daily.csv#monthly",
-     "decisions.csv#renew-service-contracts",
-     "tariff_schedule.csv#Singapore-4"
-    ],
-    "euro_impact": "low"
-   },
-   {
-    "id": "F9",
-    "finding": "Field engineer capacity is fixed. US hiring is frozen and existing engineers are scheduled first to list-price renewals, so any rise in renewal volume has no slack. This is an assumption that engineers also serve other work.",
-    "kind": "weakness",
-    "first_round": 3,
     "actors": [
      "operations",
      "sales_org"
     ],
     "cites": [
      "events_log.csv#2025-10-01-9",
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "us_separator_orders_open.csv#US-SEP-2601"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "The EUR 554000 lapse exposure is not verifiable. Itemised lapses total EUR 415000 across three contracts; a fourth lapse has no fact id, and two runs of the lapse figures differ.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "us_customers",
+     "sales_org"
+    ],
+    "cites": [
+     "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+     "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
+     "us_service_contract_renewals.csv#SC-US-037-2025-Q1"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F6",
+    "finding": "Two of three cited lapses left without requesting a discount, citing local providers. Holding list price does not address competitive switching.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "us_customers",
+     "us_competitor"
+    ],
+    "cites": [
+     "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+     "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
+     "events_log.csv#2026-03-01-12"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "The discount reserve activates only below 90%, but Harbor Ridge and customer discount requests could force a choice earlier. The reserve trigger and the reply to Harbor Ridge by 31 July must be decided together.",
+    "kind": "interaction",
+    "first_round": 2,
+    "actors": [
+     "harbor_ridge",
+     "sales_org",
+     "us_customers"
+    ],
+    "cites": [
+     "harbor_ridge_monthly.csv#last6",
+     "decisions.csv#renew-service-contracts",
+     "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "Prioritising existing US field engineers to renewing contracts protects service coverage without new hires. It is a cheap lever to keep renewals above 90% while the freeze lasts.",
+    "kind": "opportunity",
+    "first_round": 2,
+    "actors": [
+     "operations",
+     "sales_org"
+    ],
+    "cites": [
+     "decisions.csv#renew-service-contracts",
+     "events_log.csv#2025-10-01-9",
+     "sites.csv#United States"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "US separators sit near par (101.8) with no surcharge, while US dosing pumps are at 108.9 with a 12% surcharge. Holding service at list has room without pricing separators out of line.",
+    "kind": "opportunity",
+    "first_round": 1,
+    "actors": [
+     "sales_org",
+     "us_competitor"
+    ],
+    "cites": [
+     "price_position_monthly.csv#latest"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "Harbor Ridge's commission is falling with negative volume growth. Capped reserve offers on named competitor quotes keep Jul–Sep contracts on Vireon paper and cost less than a broad price cut.",
+    "kind": "opportunity",
+    "first_round": 3,
+    "actors": [
+     "harbor_ridge",
+     "sales_org"
+    ],
+    "cites": [
+     "harbor_ridge_monthly.csv#last6",
+     "company_profile.csv#Harbor Ridge commercial model"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F11",
+    "finding": "In SEA, coverage review and written response times are Vireon's lever against the HCMC rival. SEA price position is near par, so the 30 September review is worth more than a price move.",
+    "kind": "opportunity",
+    "first_round": 2,
+    "actors": [
+     "sea_competitor",
+     "sea_customers"
+    ],
+    "cites": [
+     "events_log.csv#2026-02-01-11",
+     "company_profile.csv#Southeast Asia",
+     "price_position_monthly.csv#latest",
      "decisions.csv#renew-service-contracts"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F12",
+    "finding": "The tariff instrument has no recorded reading or tripwire despite a 24% June probability. No policy trigger can prompt a pricing review, so the hold cannot be audited against a threshold.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "trade_policy"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "events_log.csv#2026-06-30-14",
+     "instruments.csv#renewals",
+     "events_log.csv#2025-08-20-6"
     ],
     "euro_impact": "low"
    }
   ],
   "decision_points": [
    {
-    "decide": "Whether any at-risk US renewal gets a discount or alternative offer, with Oskari Laine's sign-off required before any offer.",
+    "decide": "Set the written reply to Harbor Ridge: fund capped, targeted retention offers from the reserve, or refuse Vireon-funded discounts.",
     "by": "2026-07-31",
-    "on_signal": "An account flagged at risk in the 30 July contact round, or any written discount request from a Q3-due contract."
+    "on_signal": "Harbor Ridge written funding request and any named competitor quote on a Jul–Sep contract"
    },
    {
-    "decide": "Whether to offer any delivery date on US-SEP-2601 and whether any discount may be tied to delivery.",
-    "by": "Before any delivery date is offered; no date is set in the facts",
-    "on_signal": "Brno confirms weekly US assembly hours against the 400-hour need; Juniper Reach's written discount or deferral response."
+    "decide": "Decide each US lifecycle renewal: sign at list or offer a capped discount against the best alternative quote.",
+    "by": "2026-08-31",
+    "on_signal": "Customer's written quote comparison (list-price quote plus two alternatives)"
    },
    {
-    "decide": "Whether to reopen the US list-price renewal decision.",
-    "by": "Monthly renewal read, first on 31 July 2026",
-    "on_signal": "Any Q3 lapse, which takes 2026 Q1 renewals to 14/16 (87.5%), below the 90% tripwire."
+    "decide": "Activate the discount reserve, or hold list price, based on the renewal read.",
+    "by": "2026-07-31, 2026-08-31, 2026-09-30 (month-end reads)",
+    "on_signal": "Renewal rate below 90% or a named competitor quote on a contract due in Q3"
    },
    {
-    "decide": "Whether to cut dosing-pump list price or hold it, separate from the renewal decision.",
-    "by": "2026-09-30 (SE Asia findings date; US review date not in facts)",
-    "on_signal": "Lost-deal price share above the trailing 42.1%, with dosing pumps still at 108.9."
+    "decide": "Confirm a US-SEP-2601 delivery date, and whether any lead-time commitment can be offered against Tallgrass.",
+    "by": "Assumption: no date in the facts; tie to Brno weekly reads from July",
+    "on_signal": "Brno weekly hours reaching the 400-hour need"
    },
    {
-    "decide": "Whether to issue written SE Asia response-time commitments to shortlisted buyers.",
+    "decide": "Approve SEA renewal terms after Vireon's coverage review.",
     "by": "2026-09-30",
-    "on_signal": "Shortlisting or reference requests from water and food-processing buyers, and the coverage review results."
+    "on_signal": "Completed SEA coverage and response-time review with written times and references"
+   },
+   {
+    "decide": "Hold or change US tariff and ASEAN settings.",
+    "by": "2026-07-31, 2026-08-31, 2026-09-30",
+    "on_signal": "Trade policy month-end read; change announced only at these points"
    }
   ],
   "tripwires": [
    {
-    "question": "Has the share of 2026 US service contracts renewing fallen below 90%?",
-    "look_at": "us_service_renewals_quarterly.csv#all and instruments.csv#renewals",
-    "holding": "At least 90% renewed; 15/16 (93.8%) with no new lapse.",
-    "weakened": "An at-risk account is flagged or a discount request is pending, but no lapse yet.",
-    "not_holding": "Below 90%: one more lapse gives 14/16 (87.5%).",
-    "revisit_when": "Any Q3 lapse, reported at the monthly read, or the first monthly read after 31 July 2026."
+    "question": "Is US lifecycle renewal still above the 90% tripwire?",
+    "look_at": "us_service_renewals_quarterly.csv#all",
+    "holding": "2026-Q1 at 93.8%, above 90%; list price stays the default.",
+    "weakened": "Rate near 90%, as in 2025-Q4 at 90.5%; prepare reserve offers.",
+    "not_holding": "Rate below 90%; activate the capped reserve per the decision.",
+    "revisit_when": "Each month-end read (31 Jul, 31 Aug, 30 Sep) and each quarterly report."
    },
    {
-    "question": "Is US-SEP-2601 (EUR 606k) at risk of deferral or cancellation over delivery terms?",
-    "look_at": "us_separator_orders_open.csv#US-SEP-2601 and brno_assembly_hours_weekly.csv#since-2026-09",
-    "holding": "Brno confirms weekly US assembly hours against the 400-hour need and Juniper Reach keeps the order.",
-    "weakened": "Juniper Reach makes its discount conditional on a delivery date, with Brno hours still unconfirmed.",
-    "not_holding": "Juniper Reach defers or cancels the order, or Brno cannot confirm hours.",
-    "revisit_when": "When Brno confirms hours, or when Juniper Reach responds in writing to the refused delivery-tied discount."
+    "question": "Are US losses still price-led while list is held?",
+    "look_at": "us_lost_deals_price_share_monthly.csv#last8",
+    "holding": "Price share stays near the recent 45%, with list defended on service contacts.",
+    "weakened": "Price share rises further while lead-time losses also grow.",
+    "not_holding": "Tallgrass keeps winning Jul–Sep renewals on lead time.",
+    "revisit_when": "Monthly, with the renewal read."
    },
    {
-    "question": "Is Harbor Ridge steering Vireon accounts to alternative quotes without telling Vireon?",
-    "look_at": "harbor_ridge_monthly.csv#last6 and events_log.csv#2026-06-30-14",
-    "holding": "Harbor Ridge funds no discount and tells Vireon before sending any alternative quote.",
-    "weakened": "Harbor Ridge sends an alternative quote to an account not yet lapsing, or asks Vireon to fund a discount.",
-    "not_holding": "An alternative quote is sent to an account, and Vireon's renewal is lost to it.",
-    "revisit_when": "Each monthly Harbor Ridge report, and before any alternative quote is sent."
+    "question": "Has Brno reached the 400-hour need for US orders?",
+    "look_at": "brno_assembly_hours_weekly.csv#since-2026-09",
+    "holding": "Weekly hours reach 400, so a US-SEP-2601 delivery date can be set.",
+    "weakened": "Hours rise but stay below 400.",
+    "not_holding": "Hours stay below 400; US-SEP-2601 gets no delivery date.",
+    "revisit_when": "Weekly, from July."
+   },
+   {
+    "question": "Is Harbor Ridge asking for Vireon-funded discounts beyond the decision?",
+    "look_at": "harbor_ridge_monthly.csv#last6",
+    "holding": "No written funding request; Harbor Ridge pushes list-price renewal.",
+    "weakened": "Request limited to capped offers on named competitor quotes.",
+    "not_holding": "Unrestricted Vireon-funded discounts requested; decision conflict.",
+    "revisit_when": "Before 31 July, then monthly."
+   },
+   {
+    "question": "Is the US tariff and ASEAN hold intact?",
+    "look_at": "us_tariffs_end_probability_daily.csv#monthly",
+    "holding": "No change to US tariffs on EU goods, the carve-out, or ASEAN 0% through 30 Sep.",
+    "weakened": "Probability moves with no recorded tripwire reading.",
+    "not_holding": "Policy change announced outside the month-end reads.",
+    "revisit_when": "31 Jul, 31 Aug, 30 Sep."
+   },
+   {
+    "question": "Is the SEA coverage review finished before SEA renewals are signed?",
+    "look_at": "events_log.csv#2026-02-01-11",
+    "holding": "Coverage review and written response times complete by 30 Sep.",
+    "weakened": "Review slips past 30 Sep while the HCMC rival is still shortlisted.",
+    "not_holding": "SEA renewals signed before the coverage review.",
+    "revisit_when": "By 2026-09-30."
    }
   ],
   "strengthen": [
-   "Set a named owner and an explicit limit for any at-risk renewal offer before the 30 July contact round, so exceptions do not reopen the decision by default.",
-   "Lead Q3 outreach with written non-price terms (lead-time and response-time commitments) and no discounts, and complete contact by 30 July, ahead of Tallgrass's 31 July offers.",
-   "Confirm Brno US assembly hours against the 400-hour need before offering any US-SEP-2601 delivery date, and keep delivery terms separate from any discount.",
-   "Shorten the tripwire lag by reading individual contract outcomes monthly, not only the quarterly report.",
-   "Log the tariff-end probability value and tripwire flag, which are currently null.",
-   "Ask Harbor Ridge to confirm in writing that it sends alternative quotes only to lapsing accounts and tells Vireon first."
+   "Write one rule for the reserve: activate only as capped, targeted offers on contracts with a named competitor quote, reported monthly. The facts give two versions (below 90% in round 1; named quote in round 3), so decide which governs.",
+   "Send the written Harbor Ridge reply by 31 July, so the funding question is settled before the first Q3 at-risk lapse.",
+   "Keep engineers on renewing contracts first and log each renewal against them to show the freeze lever works.",
+   "Offer a lead-time response only after Brno confirms the 400-hour need, to avoid promising delivery the capacity cannot support.",
+   "Reconcile the EUR 554000 lapse figure to itemised contracts before the 90% decision is revisited.",
+   "Record a tariff reading and tripwire so the trade hold can be audited.",
+   "Log the 31-day renewal read in the record, since the facts show quarterly data only."
   ],
   "assumptions": [
-   "Vireon can make non-price service commitments (response-time or coverage terms) before 31 July (from round 2 finding).",
-   "Vireon's SE Asia service capacity is sufficient to meet written response-time commitments (not in the facts).",
-   "US field engineers also serve work other than renewals (not in the facts).",
-   "The 'two lapses' claim in round 2 was corrected in round 3: one lapse is already recorded (SC-US-036), so one more breaches 90%.",
-   "The monthly read is the instrument's review point; the US tripwire review date after Q3 is not set in the facts."
+   "The 31-day renewal read is not in the facts; only quarterly data is recorded.",
+   "The Q2 service renewal report cited in the decision is not in the ledger; the latest reading is 2026-Q1.",
+   "The fourth lapse behind the EUR 554000 figure has no fact id and is unverified.",
+   "No decision date is given for the US-SEP-2601 delivery or any lead-time response; the 'by' value is an assumption.",
+   "The ~6-point effect of one lapse is arithmetic on a 16-contract quarter, not a recorded figure.",
+   "Harbor Ridge's 23% commission is applied to list value as stated; its effect on the reserve is not modelled."
   ]
  }
 }

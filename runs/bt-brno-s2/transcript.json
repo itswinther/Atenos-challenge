@@ -14,6 +14,32 @@
  "control_model": "anthropic/claude-haiku-5.5",
  "as_of": "2026-09-01",
  "view": "god",
+ "typed": false,
+ "world_start": {
+  "no_move_gross_margin_2y_eur": 385609131.99,
+  "move_lever_effects": [],
+  "move_lever_effects_invalid": [],
+  "gross_margin_2y_eur": 385609131.99,
+  "vs_no_move_eur": 0.0,
+  "by_market_2y_eur": {
+   "Nordics": 132783408.0,
+   "Rest of Europe": 186863410.0,
+   "United States": 44159175.99,
+   "Southeast Asia": 21803138.0
+  },
+  "components_2y_eur": {
+   "other_markets": 319646818.0,
+   "us_pumps": 19590708.08,
+   "us_separators": 8139764.1,
+   "us_service": 16473282.83,
+   "hr_rebate": -44579.02,
+   "us_spend": 0.0,
+   "sea_equipment": 14230752.0,
+   "sea_service": 7572386.0,
+   "sea_spend": 0.0
+  },
+  "top_drivers": []
+ },
  "rounds": [
   {
    "round": 1,
@@ -397,45 +423,45 @@
     }
    ],
    "control": {
-    "world_update": "Brno takes all US separator assembly from Sep 2026. Harbor Ridge pauses new Vireon quotes, US buyers hold orders, and Tallgrass's 8-week lead times compete. The 400-hour Brno assumption has no weekly data yet, and Brno headcount is 375, slightly down.",
+    "world_update": "Brno takes all US separator assembly from 2026-09-01, with the 400-hour assumption unverified: the weekly hours file has no values. Harbor Ridge pauses new Vireon quotes and asks for firm dates under DDP terms. Customers hold orders pending delivery confirmation. Sales refuses discounts, and Tallgrass competes on 8-week lead times.",
     "chains": [
      {
       "steps": [
        "operations",
-       "sales_org",
-       "harbor_ridge"
+       "sea_customers",
+       "trade_policy"
       ],
-      "description": "Brno hours below 400 would trigger Tampere standby, pulling engineers from European orders. Meanwhile, Harbor Ridge's paused quotes keep US volume falling, which pushes sales to freeze hires.",
+      "description": "Operations' Brno hours failure would be the trigger for Tampere standby. That would load Tampere engineering, which is the same team serving European orders. The chain is weakly coupled to SE Asia and tariffs, which the facts do not link to Brno.",
       "cites": [
        "assumptions.csv#brno-hours",
-       "brno_assembly_hours_weekly.csv#since-2026-09",
-       "headcount_monthly.csv#Brno",
-       "harbor_ridge_monthly.csv#last6"
+       "instruments.csv#brno-assembly-hours",
+       "decisions.csv#brno-assembly"
       ]
      },
      {
       "steps": [
        "harbor_ridge",
        "us_customers",
-       "us_competitor"
+       "sales_org"
       ],
-      "description": "Harbor Ridge's demand for firm ship dates and delay-cost terms, plus customers holding orders, leaves open deals exposed. Tallgrass's 8-week lead-time offer then wins the bids Vireon is waiting to close.",
+      "description": "Harbor Ridge's refusal to carry delivery risk pushes Vireon to carry DDP exposure, and customers demand firm dates before ordering more. Sales then freezes hires while the channel shrinks.",
       "cites": [
        "company_profile.csv#Harbor Ridge commercial model",
-       "us_separator_orders_open.csv#US-SEP-2602",
-       "events_log.csv#2026-05-14-13"
+       "harbor_ridge_monthly.csv#last6",
+       "us_separator_orders_open.csv#US-SEP-2604"
       ]
      },
      {
       "steps": [
-       "us_customers",
-       "sales_org"
+       "us_competitor",
+       "sales_org",
+       "us_customers"
       ],
-      "description": "Lapsed service contracts that asked for discounts push sales toward price concessions, which cut margin on new US deals.",
+      "description": "Tallgrass's 8-week lead-time offer raises the cost of any Brno delay. Sales holding price with no discounts risks losing price-sensitive deals, and customers who lapsed service contracts are already asking for discounts.",
       "cites": [
-       "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
-       "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
-       "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+       "events_log.csv#2026-05-14-13",
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "us_service_contract_renewals.csv#SC-US-067-2026-Q3"
       ]
      },
      {
@@ -443,7 +469,7 @@
        "sea_competitor",
        "sea_customers"
       ],
-      "description": "Our Singapore regional rival's HCMC service centre leads SE Asia shortlists to demand written service commitments from Vireon, while the rival's distributor push targets the same accounts.",
+      "description": "The HCMC service centre entry drives shortlist exclusion in SE Asia, and Singapore's distributor push adds pressure. No link to the Brno move exists in the facts, so this is a parallel track, not a reaction to it.",
       "cites": [
        "events_log.csv#2026-02-01-11",
        "headcount_monthly.csv#Singapore"
@@ -452,21 +478,21 @@
     ],
     "findings": [
      {
-      "finding": "The Brno 400-hour assumption carries the decision but the weekly hours file is empty, and the tripwire instrument has no recorded reading.",
+      "finding": "The Brno decision rests on a 400-hour weekly assumption, but the weekly hours file has no recorded values, so the tripwire cannot be tested. The instrument is read every 31 days while the tripwire is weekly.",
       "kind": "weakness",
       "actors": [
        "operations",
        "sales_org"
       ],
       "cites": [
-       "assumptions.csv#brno-hours",
        "brno_assembly_hours_weekly.csv#since-2026-09",
-       "instruments.csv#brno-assembly-hours"
+       "instruments.csv#brno-assembly-hours",
+       "assumptions.csv#brno-hours"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Brno headcount is flat with equal hires and leavers, so the workforce that delivers the 400 hours is not growing.",
+      "finding": "Brno headcount is flat at 375 with leavers matching or exceeding hires in June and August, so the 400-hour load is at real risk.",
       "kind": "weakness",
       "actors": [
        "operations"
@@ -474,54 +500,39 @@
       "cites": [
        "headcount_monthly.csv#Brno"
       ],
-      "euro_impact": "medium"
+      "euro_impact": "high"
      },
      {
-      "finding": "Tampere standby for US orders conflicts with the decision to keep Tampere for European orders, so a Brno shortfall would shift cost onto European delivery.",
+      "finding": "Under DDP terms Vireon carries delivery slip and duty risk on the open US orders, while Harbor Ridge's commission keeps falling, so the channel will not share that risk.",
       "kind": "interaction",
       "actors": [
+       "harbor_ridge",
+       "us_customers"
+      ],
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "The ledger shows 7 open US orders worth 3,700,000 EUR at list, but the cited order files list only 3 (US-SEP-2602 to -2604). The other four (2605 to 2607) are named only in reactions and have no cited figures, so exposure is unverified.",
+      "kind": "weakness",
+      "actors": [
        "operations",
-       "us_customers"
+       "harbor_ridge"
       ],
       "cites": [
-       "decisions.csv#brno-assembly",
-       "decisions.csv#brno-assembly"
+       "us_separator_orders_open.csv#US-SEP-2604",
+       "harbor_ridge_monthly.csv#last6"
       ],
-      "euro_impact": "medium"
+      "euro_impact": "high"
      },
      {
-      "finding": "US lost deals on price have run at about 40-50% in every recent month, so a flat list price with no response to Tallgrass is unlikely to win back share.",
+      "finding": "The tariff-end probability instrument has no recorded value or outcome, although the data shows 25.0. The 25% figure should not inform decisions until the reading is verified.",
       "kind": "weakness",
       "actors": [
-       "us_competitor",
-       "sales_org"
-      ],
-      "cites": [
-       "us_lost_deals_price_share_monthly.csv#last8",
-       "us_pipeline_deals.csv#summary"
-      ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "Service renewals are at 94.4% with zero discount-driven lapses this quarter, so service rather than price keeps the base; a written service commitment could protect it.",
-      "kind": "opportunity",
-      "actors": [
-       "sea_customers",
-       "us_customers"
-      ],
-      "cites": [
-       "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
-       "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
-       "us_pipeline_deals.csv#summary"
-      ],
-      "euro_impact": "low"
-     },
-     {
-      "finding": "The tariff instrument shows a 25% end-probability value with no recorded reading or outcome, so the 10% repricing tripwire cannot be monitored as recorded.",
-      "kind": "weakness",
-      "actors": [
-       "trade_policy",
-       "sales_org"
+       "trade_policy"
       ],
       "cites": [
        "instrument_readings.csv#tariff-rate-1",
@@ -530,65 +541,493 @@
       "euro_impact": "medium"
      },
      {
-      "finding": "Planned Brno hours on the three named orders total 2,270, about 5.7 weeks of the 400-hour line, so the first orders test the assumption early.",
+      "finding": "Tampere standby for US orders is a cheap hedge, but it draws the same engineers who support European orders, so a switch back creates a second load conflict.",
       "kind": "opportunity",
       "actors": [
        "operations"
       ],
       "cites": [
-       "us_separator_orders_open.csv#US-SEP-2602",
-       "us_separator_orders_open.csv#US-SEP-2603",
-       "us_separator_orders_open.csv#US-SEP-2604"
+       "decisions.csv#brno-assembly",
+       "assumptions.csv#brno-hours"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Price drives about 40 to 50% of lost US deals, and the US separator price position is 101.1, near par. A targeted, floor-bounded discount is an opportunity that the flat-price hold may be leaving unused.",
+      "kind": "opportunity",
+      "actors": [
+       "sales_org",
+       "us_competitor"
+      ],
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "price_position_monthly.csv#latest",
+       "decisions.csv#hold-us-prices"
       ],
       "euro_impact": "medium"
      }
     ],
     "surprise": {
-     "event": "Brno reports September leavers exceeding hires, and weekly US assembly hours fall below the 300-hour not-holding line.",
-     "plausible_because": "Brno headcount is 375 with 4-5 leavers a month against similar hires, and the hours file is empty, so the shortfall would appear unseen.",
+     "event": "Brno weekly US assembly hours fall below 300 in September after more leavers than hires, and Brno asks Tampere to take US separator assembly at once, pulling its engineers off European orders.",
+     "plausible_because": "Brno headcount was 375 with leavers at 5 in June and August, the hours assumption is load-bearing and unverified, and the instrument's not_holding band is below 300.",
      "cites": [
       "headcount_monthly.csv#Brno",
       "instruments.csv#brno-assembly-hours",
-      "brno_assembly_hours_weekly.csv#since-2026-09"
+      "decisions.csv#brno-assembly"
      ]
     }
    },
    "company": {
     "options": [
      {
-      "response": "Stay the course: Brno keeps all US separator assembly and backfills leavers over the month.",
-      "pros": "Keeps the 2026-09-01 decision intact and avoids a mid-quarter move. Brno has trained fitters and both US lines per the decision record.",
-      "cons": "Weekly hours are already below the 300-hour not-holding line, past the 400 tripwire. Harbor Ridge has paused quotes and wants firm dates on four open orders."
+      "response": "Stay the course: Brno keeps all US separator assembly and backfills leavers, as decided on 2026-09-01.",
+      "pros": "Keeps the decided plan and avoids pulling Tampere engineers off European orders. Harbor Ridge asks for firm dates, which Brno could meet if it recovers.",
+      "cons": "Hours already fell below 300, under the 400 tripwire, while the weekly hours file has no values. Harbor Ridge's four open orders are at risk of late delivery. [us_separator_orders_open.csv]"
      },
      {
-      "response": "Move US separator final assembly for open orders back to Tampere now, keeping Brno on backfill.",
-      "pros": "Protects firm ship dates for open orders, which carry 30.8% margin on 7 orders (EUR 876,729). Tampere is the alternative already considered.",
-      "cons": "Tampere capacity for US volume is not in the facts. Moving work may add cost and delay, and the margin figure is not yet adjusted for it."
+      "response": "Full switch: Tampere takes all US separator assembly now, as Brno requested, and redeploys its engineers from European orders.",
+      "pros": "Gives the fastest route to firm ship dates for the seven open US orders worth 3.7M EUR list. Protects the 30.8% margin on those orders. [us_separator_orders_open.csv]",
+      "cons": "Takes engineers off European orders, and no fact quantifies that cost. Tampere capacity and the Brno backfill timing are unverified. Sales has no discount room if delays hit. [us_separator_orders_open.csv]"
      },
      {
-      "response": "Pause new US separator order acceptance until Brno hours recover, and quote only from firm capacity.",
-      "pros": "Limits new commitments while assembly is short-staffed, and avoids promising dates Brno cannot meet.",
-      "cons": "Loses bids while 40% of lost deals are price-driven and Tallgrass offers 8-week lead times. Harbor Ridge may move buyers to other makers."
+      "response": "Split: Tampere assembles the Harbor Ridge-committed US orders (US-SEP-2604 to -2607) now, Brno keeps the remaining US orders while backfilling, and European orders stay mostly at Tampere.",
+      "pros": "Targets the firm-date commitment where delay cost is contractually exposed. Limits the European disruption to the time needed to cover those four orders. Keeps Brno's backfill running. [us_separator_orders_open.csv]",
+      "cons": "Two sites run US work at once, which adds coordination risk. Brno hours below 300 still leave the remaining US orders exposed. The split's margin effect is not in the facts. [us_separator_orders_open.csv]"
      }
     ],
     "chosen": {
-     "response": "Option 2: Move US separator assembly for open orders to Tampere now, with Brno focused on backfill and rebuilding hours.",
-     "why": "Brno hours are below 300 a week, so the 400 tripwire has fired. Firm ship dates are needed to keep Harbor Ridge quoting and to protect the 30.8% margin on 7 orders.",
-     "change_course_if": "Brno weekly US assembly hours are at or above 400 for consecutive weeks, or Tampere cannot meet firm dates for the open orders."
+     "response": "Split: Tampere assembles the Harbor Ridge-committed US orders now; Brno keeps the rest while backfilling.",
+     "why": "Harbor Ridge needs firm dates or stops quoting. The split protects the committed orders and limits the European cost. Brno is already below 300 hours, so the 400 tripwire has effectively fired.",
+     "change_course_if": "Brno weekly US assembly hours are above 400 for two consecutive weeks on a verified weekly file, or Harbor Ridge confirms it no longer needs firm dates."
     },
     "cites": [
      "us_separator_orders_open.csv",
-     "us_lost_deals_price_share_monthly.csv",
      "us_tariffs_end_probability_daily.csv",
-     "instrument_drift:tariffs-end-probability",
+     "us_lost_deals_price_share_monthly.csv",
      "us_service_renewals_quarterly.csv"
     ],
     "assumptions": [
-     "Round 1 items have no fact ids; their content is treated as given context and not cited by id.",
-     "Tampere can absorb US separator assembly for open orders; capacity is not in the facts.",
-     "Consecutive weeks of hours at or above 400 as the recovery test is my assumption.",
-     "Tariff probability of 25% is unreliable: the instrument drift record has a null recorded value, so it is not used for the decision."
+     "The 400-hour tripwire is treated as fired on the stated sub-300 surprise, though the weekly hours file has no values.",
+     "Tampere can absorb the Harbor Ridge orders without new hires, which the facts do not confirm.",
+     "European order margin and delay cost are not in the facts and are not quantified.",
+     "The tariff-end probability instrument (drift record) has null recorded value and outcome, so the 25% reading is used only as a data point and not as a fired tripwire.",
+     "The 'open US orders' margin figure assumes the 5% list-price scenario in the ledger holds."
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 385609131.99,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132783408.0,
+     "Rest of Europe": 186863410.0,
+     "United States": 44159175.99,
+     "Southeast Asia": 21803138.0
+    },
+    "components_2y_eur": {
+     "other_markets": 319646818.0,
+     "us_pumps": 19590708.08,
+     "us_separators": 8139764.1,
+     "us_service": 16473282.83,
+     "hr_rebate": -44579.02,
+     "us_spend": 0.0,
+     "sea_equipment": 14230752.0,
+     "sea_service": 7572386.0,
+     "sea_spend": 0.0
+    }
    }
   },
   {
@@ -610,11 +1049,11 @@
       "us_separator_orders_open.csv#US-SEP-2605",
       "us_separator_orders_open.csv#US-SEP-2607"
      ],
-     "reaction": "Harbor Ridge keeps its quote pause on new Vireon separators until Vireon confirms in writing, by 2026-09-15, Tampere-based firm ship dates for US-SEP-2604 to -2607. Harbor Ridge will not accept a delay-cost clause that puts Harbor Ridge's commission or customer exposure at risk. It will start quoting Vireon again only after the first Tampere shipment ships on time.",
-     "why": "Commission fell from EUR 1.54m in May to EUR 1.12m in August, and Harbor Ridge earns no rebate. Open orders carry about EUR 453k of commission that Harbor Ridge needs protected. Re-quoting before dates are firm would expose its buyer relationships.",
+     "reaction": "Harbor Ridge keeps its stop on new Vireon separator quotes. By 2026-09-15 it sends Vireon a written condition: Tampere confirms firm ship dates for US-SEP-2604 to -2607 and accepts the delay-cost clause. Quoting resumes only after the first committed order ships on time. Meanwhile Harbor Ridge quotes Tallgrass and other makers on new US separator bids for Sep-Nov 2026.",
+     "why": "Commission is 23% of list value, so Harbor Ridge earns on delivered orders, not on Vireon's assembly site. Its volume is falling, so it should not carry Vireon's delay risk or concede price. Harbor Ridge uses the open orders and the Brno hours shortfall as leverage for firm dates.",
      "cites": [
-      "harbor_ridge_monthly.csv#last6",
       "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
       "us_separator_orders_open.csv#US-SEP-2604",
       "us_separator_orders_open.csv#US-SEP-2605",
       "us_separator_orders_open.csv#US-SEP-2606",
@@ -623,28 +1062,28 @@
      ],
      "effects_on_vireon": [
       {
-       "metric": "US separator quotes routed through Harbor Ridge",
+       "metric": "US separator new bookings via Harbor Ridge",
        "direction": "down",
-       "why": "Quoting stays paused until firm Tampere dates are confirmed and the first shipment ships on time."
+       "why": "Quoting is paused and Harbor Ridge offers competitor separators to buyers until firm dates are proven."
       },
       {
-       "metric": "Harbor Ridge commission outlay on open orders",
-       "direction": "down",
-       "why": "Commission is 23% of list value, so a lower order flow reduces the EUR 453k commission pool on the four open orders."
-      },
-      {
-       "metric": "Delay-cost exposure on US-SEP-2604 to -2607",
+       "metric": "Delay-cost exposure on open US orders",
        "direction": "up",
-       "why": "Harbor Ridge's demanded delay-cost clause shifts risk to Vireon if Tampere ships late."
+       "why": "Harbor Ridge's written demand for a delay-cost clause shifts delay cost toward Vireon as importer of record."
+      },
+      {
+       "metric": "Distributor commission paid on US-SEP-2604 to -2607",
+       "direction": "down",
+       "why": "Commission is paid on list value only if the orders ship and are invoiced; slippage delays payment."
       }
      ],
-     "early_signal": "Vireon's written answer on Tampere ship dates by mid-September, Harbor Ridge's monthly volume growth for September (August was -16.4% yoy), and whether any US-SEP order is re-quoted.",
+     "early_signal": "Vireon's weekly Brno US assembly hours below the 400 tripwire (already under 300 in September), and whether Tampere confirms ship dates in writing by 2026-09-15.",
      "assumptions": [
-      "The Round 1 demands (firm ship dates, delay-cost clause) are taken as Harbor Ridge's current position; no fact id records them, and their exact wording is assumed.",
-      "Tampere can take the open orders on the stated dates; no capacity or hours data for Tampere is in the facts.",
-      "The 3% growth rebate stays at EUR 0 because volume growth is negative in most months and no rebate has been paid.",
-      "Harbor Ridge's commission and quoting behaviour are unchanged by the Brno-to-Tampere move beyond the stated pause.",
-      "Customer-level willingness to wait for Tampere dates is unknown."
+      "Harbor Ridge's 3% growth rebate is unpaid because volume growth is negative; the rebate threshold is not in the facts.",
+      "Tampere has capacity to assemble the four committed orders on time (not in the facts).",
+      "Vireon accepts a delay-cost clause; its terms are not in the facts.",
+      "The 400-hour tripwire baseline is unverified because the weekly hours file has no values.",
+      "The 5% duty stays at its present level over the three months."
      ]
     },
     {
@@ -663,39 +1102,39 @@
       "sites.csv#Czechia",
       "assumptions.csv#brno-hours"
      ],
-     "reaction": "Sep-Nov 2026: Sales targets US separator bids where Vireon is competing and Harbor Ridge has paused Vireon quotes. Each bid leads with our 8-week lead time and a firm delivery date. List prices stay flat. Discounts are offered only within a floor set by Finance before the first bid, and Sales reports weekly win/loss.",
-     "why": "Price and lead time drove most of our losses to Vireon-linked deals. Vireon's Brno shortfall and Harbor Ridge's quote pause open a window where delivery certainty wins buyers.",
+     "reaction": "Tallgrass sales (US bid team) starts in September 2026 to pitch every bid where Vireon is competing, leading with the 8-week lead time and a firm delivery date. Tallgrass holds list prices flat and offers discounts only inside a pre-set floor. Tallgrass operations confirms its firm-date capacity by 2026-09-15.",
+     "why": "Harbor Ridge has paused new Vireon quotes and buyers are holding orders, so Vireon's US delivery risk is the opening. Price is the top loss reason, so Tallgrass should win on lead time and dates, while keeping list prices flat and avoiding a price war.",
      "cites": [
       "us_pipeline_deals.csv#summary",
       "us_lost_deals_price_share_monthly.csv#last8",
       "events_log.csv#2026-05-14-13",
       "events_log.csv#2025-07-01-5",
-      "events_log.csv#2026-03-01-12"
+      "events_log.csv#2026-03-01-12",
+      "assumptions.csv#brno-hours"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US separator win rate in contested bids",
+       "metric": "Vireon US separator win rate in contested bids",
        "direction": "down",
-       "why": "Our firm 8-week date answers the delivery risk buyers now see in Brno-assembled orders."
+       "why": "Tallgrass's 8-week lead time and firm dates target the delivery doubt that is holding Vireon orders."
       },
       {
-       "metric": "Harbor Ridge new Vireon separator quotes",
+       "metric": "Harbor Ridge new Vireon quotes",
        "direction": "down",
-       "why": "Harbor Ridge already offers other makers' separators; our offer gives it a ready alternative."
+       "why": "Harbor Ridge already paused quotes; Tallgrass gives buyers a firm-date alternative to offer."
       },
       {
-       "metric": "US separator bookings in Sep-Nov 2026",
-       "direction": "down",
-       "why": "Buyers holding orders are likely to move part of their volume to us while Vireon's delivery dates are uncertain."
+       "metric": "Vireon US price pressure",
+       "direction": "up",
+       "why": "Vireon's sales refuses discounts, so Vireon has less room to answer a competitor who wins on lead time."
       }
      ],
-     "early_signal": "Watch Vireon's weekly US assembly hours (due from Brno by 2026-09-08) and whether Vireon issues firm ship dates to Harbor Ridge. Missed dates or continued quote pauses mean buyers are moving to us.",
+     "early_signal": "Vireon's weekly Brno US assembly hours file (due 2026-09-08) and any Harbor Ridge quote resumption or Tampere takeover. Watch for Vireon discounting or new firm-date offers.",
      "assumptions": [
-      "Finance can set a discount floor before the Sep-Nov bids; the floor value is not in the facts.",
-      "Tallgrass can meet an 8-week lead time on the bids targeted, given its second US plant (capacity not quantified in facts).",
-      "Vireon's Brno hours, Tampere reallocation and Harbor Ridge's pause are as stated in the round summary and not independently verified.",
-      "Local US makers keep list prices flat through Nov 2026; no competitor price change is known for that window.",
-      "Loss attribution in the joint pipeline reflects the sales process and is not audited."
+      "Harbor Ridge's quote pause and customer order holds (from round 1) continue through November 2026.",
+      "Tallgrass can add capacity to meet an 8-week lead time without changing its list price (not in facts).",
+      "The surprise (Brno hours below 300 in September) is real and not yet reversed by Brno backfill (round 1, not a fact id).",
+      "Vireon's 400-hour assumption (assumptions.csv#brno-hours) is unverified, so its firm-date ability is uncertain."
      ]
     },
     {
@@ -714,34 +1153,35 @@
       "dosing_pump_market_annual.csv#2025-1",
       "sites.csv#Singapore"
      ],
-     "reaction": "Singapore sales and service team visits top water-treatment and food-processing distributors Sep-Nov 2026 to lock in multi-year service and renewal commitments. We hold SE Asia separator list prices and make no surcharge change. We match the HCMC service centre with published response-time commitments in every shortlist bid.",
-     "why": "The HCMC service centre is our main threat on service coverage, so we defend renewals and response times rather than cut price. Our separator price sits near par, so a price cut is unnecessary and would invite a price war.",
+     "reaction": "Hold SE Asia separator list prices at the current 101.3 position with no surcharge change. From Sep to Nov 2026, the Singapore sales and service team visits top water-treatment and food-processing distributors to lock in service and renewal commitments before separator tenders close in Nov.",
+     "why": "Our separator position is already above par, so we defend with service and renewals rather than price. Vireon's US assembly and delivery problems do not obviously reach our market, so we can hold our terms and keep shortlist slots.",
      "cites": [
-      "events_log.csv#2026-02-01-11",
-      "events_log.csv#2025-11-12-10",
       "price_position_monthly.csv#latest",
       "sites.csv#Singapore",
+      "events_log.csv#2026-02-01-11",
       "company_profile.csv#Southeast Asia",
       "dosing_pump_market_annual.csv#2025-1"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon SE Asia separator shortlist presence",
+       "metric": "Vireon SE Asia separator shortlist placements",
        "direction": "down",
-       "why": "Buyers keep Vireon on shortlists only with written local service response-time commitments, and our renewal lock-ins reduce open slots."
+       "why": "Locked service and renewal commitments from our distributors leave fewer open slots for Vireon before the Nov tender decisions."
       },
       {
-       "metric": "Vireon SE Asia dosing pump share (2.9% in 2025)",
+       "metric": "Vireon SE Asia separator share",
        "direction": "down",
-       "why": "Service-led renewals in water treatment and food processing reduce the accounts open to switching, which slows Vireon's share gains in a market growing 9.2%."
+       "why": "Our response-time and service matching against the HCMC centre makes it harder for Vireon to win on service alone."
       }
      ],
-     "early_signal": "Vireon's written response-time commitments to Singapore procurement, and whether HCMC references are granted within the 6-week window.",
+     "early_signal": "Late Sep: Singapore procurement asks Vireon for written local response times, or Vireon reference requests appear, or Vireon adds service staff in HCMC or Singapore.",
      "assumptions": [
-      "Vireon's SE Asia service and separator volumes are not in the facts; effects are directional only.",
-      "Vireon's Brno-to-Tampere US assembly shift has no direct effect on SE Asia supply or pricing.",
-      "The Sep-Nov Singapore visit schedule and six-week reference window come from round-1 news, not from a fact-file entry.",
-      "Competitor HCMC service centre capacity and coverage beyond its opening are unknown."
+      "Vireon's US assembly shift to Brno does not change its SE Asia supply, pricing or service capacity.",
+      "Our current service response times match or beat Vireon's (not in the facts).",
+      "The HCMC service centre (2026-02-01-11) belongs to a competitor other than Vireon; the fact does not name the operator.",
+      "Separator tenders are decided by Nov 2026 (taken from the case text, not a fact id).",
+      "Singapore team visits are funded and staffed as planned.",
+      "Trade settings stay unchanged, so no duty shift alters our cost position."
      ]
     },
     {
@@ -760,36 +1200,38 @@
       "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
       "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
      ],
-     "reaction": "By 2026-10-01, Jessamine Bend and Brindlemoor demand written firm ship dates and a delay-cost clause for US-SEP-2602 and -2603. Orders stay on hold until Vireon confirms a Tampere or Brno build date. If no firm date comes, we shift new separator quotes to Tallgrass's 8-week offer.",
-     "why": "Brno assembly hours are below the 300-hour line and the tripwire is 400, so Brno cannot be trusted to deliver. Our open orders depend on Brno hours, and our margins depend on firm dates.",
+     "reaction": "Within 30 days, ask Vireon in writing for firm delivery dates and assembly site for US-SEP-2602 and US-SEP-2603, with Tampere named as fallback if Brno hours stay under 400 a week. Hold new separator orders until it answers. Renew lapsed service contracts only with a discount.",
+     "why": "Brno's US hours are already below the 400-hour tripwire, so the planned 870 and 620 Brno assembly hours on our two open orders are at risk. We will not commit new spend without written dates.",
      "cites": [
       "decisions.csv#brno-assembly",
       "us_separator_orders_open.csv#US-SEP-2602",
-      "us_separator_orders_open.csv#US-SEP-2603"
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "people.csv#aino"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US separator order intake",
+       "metric": "New US separator order intake",
        "direction": "down",
-       "why": "Buyers hold new orders until dates are confirmed and move quotes to Tallgrass."
+       "why": "We and other customers hold new orders until delivery dates are confirmed in writing."
+      },
+      {
+       "metric": "Timing of net revenue on US-SEP-2602 and US-SEP-2603 (EUR 389,620 and 476,630)",
+       "direction": "down",
+       "why": "Assembly moves or slips at Brno could push delivery and revenue recognition out."
       },
       {
        "metric": "US service contract renewals",
        "direction": "down",
-       "why": "We renew lapsed contracts only with a discount, and prior discount requests ended in lapses."
-      },
-      {
-       "metric": "Brno-assembled US separator revenue",
-       "direction": "down",
-       "why": "Open orders may move to Tampere or competitors, and the Brno assembly plan may not deliver its expected outcome."
+       "why": "We renew lapsed contracts only if a discount is granted."
       }
      ],
-     "early_signal": "Vireon's written reply on delivery dates and assembly hours for -2602 and -2603, and Brno's first weekly US assembly hours due 2026-09-08.",
+     "early_signal": "Vireon's weekly Brno US assembly-hours report (due 2026-09-08) showing hours under 400 for consecutive weeks, or no written delivery dates from Vireon.",
      "assumptions": [
-      "We act for the two water-utility buyers on -2602 and -2603; the 2026-10-01 deadline is our own choice.",
-      "Tampere can take the open orders on a date we can accept; no capacity or transfer timing is in the facts.",
-      "Tallgrass's 8-week lead time and firm dates are from the case narrative, not verified.",
-      "Harbor Ridge and other buyers behave as described; we do not know their order plans."
+      "The September figure below 300 hours and Brno's request to Tampere come from the case narrative and have no fact id.",
+      "The weekly hours file has no values, so the 400-hour status is unverified.",
+      "Vireon's written answer timing (30 days) and the 2026-09-08 report date come from the case narrative, not the facts file.",
+      "Other US buyers and Harbor Ridge behave as the case describes and are not modelled in detail.",
+      "We have no visibility of Vireon's internal Tampere standby plan beyond the narrative split."
      ]
     },
     {
@@ -808,43 +1250,36 @@
       "dosing_pump_market_annual.csv#2025-1",
       "headcount_monthly.csv#Singapore"
      ],
-     "reaction": "Singapore procurement lead, with Indonesia and Vietnam buyers, keeps Vireon on separator shortlists only if it commits in writing to local service response times by 2026-10-15. We request references from two current Vireon SE Asia customers by 2026-10-13, keep the HCMC regional competitor on every shortlist, and decide separator tenders by Nov 2026.",
-     "why": "The HCMC competitor's service centre sets a local service benchmark. Our tenders close in Nov 2026, so we need written service terms and references before then. Vireon's US assembly problems are not our concern.",
+     "reaction": "Singapore procurement lead, with the Indonesia and Vietnam buyers, keeps Vireon on the shortlist only on condition of written local service response times. We request references from two current Vireon SE Asia customers within 6 weeks, add the HCMC service centre to every shortlist, and decide separator tenders by November 2026. No long-term renewal before then.",
+     "why": "Vireon's US assembly move does not touch our supply, but the Singapore team's churn and the HCMC entrant make service coverage the deciding factor. Vireon must prove it before we commit.",
      "cites": [
       "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "company_profile.csv#Customers",
       "sites.csv#Singapore",
       "headcount_monthly.csv#Singapore",
-      "company_profile.csv#Southeast Asia",
-      "dosing_pump_market_annual.csv#2025-1"
+      "decisions.csv#brno-assembly",
+      "events_log.csv#2026-09-01-19"
      ],
      "effects_on_vireon": [
       {
-       "metric": "SE Asia separator shortlist inclusion",
+       "metric": "SE Asia separator tender shortlist retention",
        "direction": "down",
-       "why": "Vireon stays shortlisted only if it commits to written local service response times, and the HCMC competitor is always on the list."
+       "why": "Vireon must give written response-time commitments and references, and the HCMC centre is on every list. Without both, Vireon risks losing shortlist places."
       },
       {
-       "metric": "SE Asia separator tender wins by Nov 2026",
+       "metric": "SE Asia dosing pump net revenue",
        "direction": "down",
-       "why": "Tenders are decided by Nov 2026 against a competitor with a local HCMC service centre."
-      },
-      {
-       "metric": "Service renewals with SE Asia distributors",
-       "direction": "down",
-       "why": "Renewal commitments depend on the Singapore team's ability to meet written service terms."
-      },
-      {
-       "metric": "Singapore team time on customer commitments",
-       "direction": "up",
-       "why": "Vireon must spend Sep-Nov visits and reference support to meet our conditions."
+       "why": "Tenders are decided by November 2026 and renewals wait on service proof. Slow or unproven commitments could shift volume to the HCMC competitor."
       }
      ],
-     "early_signal": "Whether Vireon sends a written local service response-time commitment before 2026-10-15, and whether two SE Asia reference customers agree to talk. Watch the Singapore team headcount, which had one leaver in Aug 2026.",
+     "early_signal": "Whether Vireon's Singapore team returns written response-time commitments and reference-customer contacts during the September-November visits, and whether Singapore headcount stabilises after the August leaver.",
      "assumptions": [
-      "Vireon's Singapore team is the only Vireon service provider for our SE Asia accounts.",
-      "The HCMC competitor's service centre is real and active, as stated in the event log, but its actual response times are unknown.",
-      "Brno's US assembly shortfall does not affect SE Asia separator delivery.",
-      "Our tender decision dates and reference timing are the team's own choices, not supplier-imposed."
+      "Brno's US separator assembly does not change SE Asia supply, lead times or pricing.",
+      "SE Asia orders are not sourced from the US separator pipeline.",
+      "The HCMC competitor's service quality and capacity are unknown beyond the centre's opening.",
+      "No separator market size or Vireon separator share for SE Asia is given; only 2025 dosing pump figures are available.",
+      "Vireon's SE Asia list prices stay flat, as stated in round 1, with no surcharge."
      ]
     },
     {
@@ -863,34 +1298,39 @@
       "decisions.csv#hold-us-prices",
       "people.csv#aino"
      ],
-     "reaction": "Hold all trade settings through November 2026: keep the US tariff on EU process equipment at its current 5 percent, leave Vietnam and Singapore EU-made pump and separator duties at 0 percent, and make no change to local-content or procurement rules. Publish the next US tariff-rate reading on its 31-day cadence, with no ad hoc announcements in the Sep-Nov window.",
-     "why": "The tariff reading is holding at 5 percent, well below the 10 percent revisit threshold, so changing settings now would add noise to Vireon's Brno and Tampere decisions. Stable settings let Vireon's US pricing hold through the tariff.",
+     "reaction": "Hold the US tariff on EU process equipment at its present 5% level, keep Vietnam and Singapore duties on EU-made pumps and separators at 0%, and publish the next US tariff-rate reading on its 31-day cadence. No change to ASEAN procurement rules through Nov 2026.",
+     "why": "The tariff reading is holding and below the 10% revisit point, and both ASEAN duties are fixed under trade agreements. Keeping settings unchanged gives all parties a stable base while Brno and Tampere ship.",
      "cites": [
       "instruments.csv#tariff-rate",
       "instrument_readings.csv#tariff-rate-1",
       "tariff_schedule.csv#Vietnam-6",
       "tariff_schedule.csv#Singapore-5",
-      "decisions.csv#hold-us-prices"
+      "decisions.csv#hold-us-prices",
+      "us_tariffs_end_probability_daily.csv#monthly"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US margin pressure from the tariff",
-       "direction": "down",
-       "why": "The tariff stays at 5 percent, so the hold-us-prices decision can absorb it in the margin without a surcharge."
+       "metric": "US margin headroom on Tampere-built separators",
+       "direction": "up",
+       "why": "A 5% tariff holding below the 10% tripwire keeps the absorb-in-margin pricing decision valid."
       },
       {
-       "metric": "SE Asia landed cost of EU-made separators",
+       "metric": "Landed cost of EU-made separators in Vietnam and Singapore",
        "direction": "down",
-       "why": "Vietnam and Singapore duties stay at 0 percent under the trade agreement, keeping EU-made product price-competitive in the region."
+       "why": "Duties stay at 0%, so no added cost is passed to SE Asia buyers or Vireon's margin there."
+      },
+      {
+       "metric": "Pricing and tariff-driven volatility for Vireon",
+       "direction": "down",
+       "why": "No scheduled policy change in the next three months reduces the chance of a forced surcharge decision."
       }
      ],
-     "early_signal": "The next US trade bulletin reading (about 31 days after 2026-08-03) moving from 5 percent toward 10 percent, which would breach the revisit threshold.",
+     "early_signal": "The next US trade bulletin reading, due about 31 days after 2026-08-03 (around early September). A value of 10 or higher would signal the weakened or not-holding state and trigger Vireon's pricing tripwire.",
      "assumptions": [
-      "Next tariff-rate reading falls around 2026-09-03 on the 31-day cadence.",
-      "The 5 percent tariff holds through November 2026.",
-      "Vietnam and Singapore 0 percent duties stay in force through the period.",
-      "Prediction-market probabilities on US tariffs ending are not used for action.",
-      "Local-content and procurement rules need no change in this window."
+      "The 31-day cadence places the next reading around 2026-09-03; the exact date is not in the facts.",
+      "Trade policy settings can be held without a change in ASEAN procurement rules; procurement rules are not otherwise specified in the facts.",
+      "The Brno assembly shortfall and Harbor Ridge's demands do not change US tariff settings.",
+      "The 10 to 15 and 15+ thresholds apply to the same tariff-rate instrument readings."
      ]
     },
     {
@@ -909,40 +1349,39 @@
       "assumptions.csv#brno-hours",
       "us_separator_orders_open.csv#US-SEP-2604"
      ],
-     "reaction": "Sales backs moving open US separator orders to Tampere now. Within two weeks, US sales commits firm ship dates in writing only after Tampere confirms slots for US-SEP-2604 to -2607. Juniper Reach stays at list price. US selling time goes to water utilities. US hires stay frozen.",
-     "why": "Brno is below the 300-hour not-holding line and headcount is slipping, so firm dates from Brno are not credible. Harbor Ridge's paused quotes and the buyers' order holds hurt volume. Written dates from Tampere are the only way to restart both channels.",
+     "reaction": "Sales asks Operations this week for a firm ship date per open US order (US-SEP-2604 first) and quotes only dates Tampere or Brno can confirm. Sales holds list price, offers no discounts, and sells Juniper Reach and other water-utility accounts on confirmed dates. The US hiring freeze stays.",
+     "why": "Harbor Ridge has paused quotes until firm dates arrive, and customers hold orders pending delivery confirmation. Firm dates are the only lever that restores volume without discounting, which the list-price hold already rules out.",
      "cites": [
-      "events_log.csv#2026-09-01-19",
-      "headcount_monthly.csv#Brno",
-      "harbor_ridge_monthly.csv#last6",
-      "us_separator_orders_open.csv#US-SEP-2604",
+      "decisions.csv#brno-assembly",
       "instruments.csv#brno-assembly-hours",
-      "sites.csv#Czechia"
+      "assumptions.csv#brno-hours",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "harbor_ridge_monthly.csv#last6",
+      "headcount_monthly.csv#Brno"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Harbor Ridge US volume",
-       "direction": "up",
-       "why": "Firm Tampere ship dates can reopen paused quotes, but only if the move is communicated quickly."
-      },
-      {
-       "metric": "Juniper Reach gross margin (31.3% at 5% duty)",
+       "metric": "US separator bookings in the next quarter",
        "direction": "down",
-       "why": "Tampere assembly cost is not in the facts, so the margin may change, and the delay-cost exposure is unpriced."
+       "why": "Harbor Ridge pauses new quotes and customers hold orders until delivery dates are confirmed."
       },
       {
-       "metric": "US order intake from water utilities",
+       "metric": "Harbor Ridge commission cost",
+       "direction": "down",
+       "why": "Commission follows Harbor Ridge volume, which fell to EUR 1121238 in 2026-08 and is paused."
+      },
+      {
+       "metric": "Realised price on US separators",
        "direction": "up",
-       "why": "Selling time is concentrated there and list price is held with no discounts."
+       "why": "List price is held with no discounts, so realised price on new US quotes stays at list."
       }
      ],
-     "early_signal": "Brno's first weekly US assembly-hours figure (due 2026-09-08) against the 300 line, plus Harbor Ridge's September quote count and volume against August's -16.4%.",
+     "early_signal": "Weekly Brno US assembly hours from the staffing plan, and whether Harbor Ridge reopens quotes after firm dates are sent.",
      "assumptions": [
-      "Sales is paid on US order intake or revenue, not on assembly site, so the move is treated as neutral to sales pay.",
-      "Tampere has spare assembly capacity for US-SEP-2604 to -2607; the facts do not confirm this.",
-      "Tampere assembly cost per order is unknown, so the 31.3% margin is held as a planning figure only.",
-      "The delay-cost clause is a finance or legal decision, not a sales one; sales only passes the request on.",
-      "Brno backfill hires arrive within the month, per the operations facts, but their productivity is not known."
+      "Tampere can take Harbor Ridge-committed orders without losing European output.",
+      "Firm dates can be confirmed to customers within the quarter.",
+      "Brno weekly US hours stay below 300 per the surprise, and the instrument file has no values.",
+      "Harbor Ridge volume responds to firm dates within the quarter."
      ]
     },
     {
@@ -961,188 +1400,200 @@
       "instruments.csv#brno-assembly-hours",
       "company_profile.csv#Plants"
      ],
-     "reaction": "Reverse the Brno-for-US decision for open orders: move US separator final assembly for US-SEP-2604 to -2607 and the 2602/2603 orders to Tampere now, and keep Brno on backfill and hour recovery.",
-     "why": "Brno US hours are below the 300-hour not-holding line, so the 400-hour assumption fails. Harbor Ridge needs firm ship dates and has paused Vireon quotes, and Tallgrass competes on 8-week lead times. The decision is reversible.",
+     "reaction": "Revise the Brno decision now. Brno keeps US-SEP-2602, -2603 and the rest of the US queue, with backfill hiring. Tampere takes only the Harbor Ridge-committed US-SEP-2604 to -2607 under a capped engineer allocation, with European orders ring-fenced. Firm ship dates go to Harbor Ridge only once Brno hours are confirmed against the instrument.",
+     "why": "Brno's hours are below the 300 mark, far under the 400 tripwire, and the 400-hour assumption is unverified. Tampere can protect Harbor Ridge commitments without giving up the whole US queue or European output.",
      "cites": [
       "decisions.csv#brno-assembly",
       "assumptions.csv#brno-hours",
       "instruments.csv#brno-assembly-hours",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
       "headcount_monthly.csv#Brno",
+      "events_log.csv#2026-09-01-19",
       "company_profile.csv#Plants"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Brno weekly assembly hours for US orders",
+       "metric": "Harbor Ridge US separator delivery confidence",
+       "direction": "up",
+       "why": "Committed orders -2604 to -2607 get a named assembly site and capped engineer allocation, supporting firm dates."
+      },
+      {
+       "metric": "European separator output in Tampere",
        "direction": "down",
-       "why": "Open US orders move to Tampere, leaving Brno on backfill and rebuilding hours."
+       "why": "Some Tampere engineers move to US orders, so European orders are at risk unless the ring-fence holds."
       },
       {
-       "metric": "Firm US ship-date reliability",
+       "metric": "Brno assembly hours for US orders",
        "direction": "up",
-       "why": "Tampere, beside engineering, can take the open orders without waiting for Brno hours to recover."
+       "why": "Backfill of leavers over the coming month should lift hours from the sub-300 level, though timing is uncertain."
       },
       {
-       "metric": "Tampere assembly engineering load",
-       "direction": "up",
-       "why": "Tampere absorbs open US separator assembly while its standby role is activated."
-      },
-      {
-       "metric": "Brno headcount net change",
-       "direction": "up",
-       "why": "Backfill hires are prioritised once US assembly is no longer drawing on Brno hours."
+       "metric": "US customer order holds (US-SEP-2602, -2603)",
+       "direction": "down",
+       "why": "Holds ease only once Vireon confirms dates and planned Brno assembly hours in writing within 30 days."
       }
      ],
-     "early_signal": "Brno weekly US hours published by 2026-09-08, checked against the 400 and 300 lines; monthly Brno hires versus leavers; whether Harbor Ridge resumes quoting.",
+     "early_signal": "Brno weekly US assembly hours published by 2026-09-08 against the 300 and 400 thresholds, plus Brno hires versus leavers each month.",
      "assumptions": [
-      "Tampere has the assembly capacity and staffing to take open US separator orders (not in facts).",
-      "The 300-hour weekly figure in the surprise is accurate; the weekly hours file has no values.",
-      "Tariff settings stay unchanged for the next three months, so shipping from Tampere carries no new duty.",
-      "Brno backfill hires can be made within the month, as in the round 1 action."
+      "The weekly Brno hours file currently has no values, so the sub-300 September figure is taken from the case surprise, not the file.",
+      "Tampere can release a capped number of engineers for four US orders without slipping European orders; not verified.",
+      "Brno backfill hires arrive within the month; HR timing is not confirmed by facts.",
+      "Harbor Ridge will accept firm dates tied to a split-site plan and a delay-cost clause; not verified."
      ]
     }
    ],
    "control": {
-    "world_update": "Adopted decision still says Brno assembles US orders, but Operations proposes a Tampere reversal. Harbor Ridge pauses quotes until firm Tampere dates by 2026-09-15. US buyers hold orders. Brno headcount is 375 with leavers at or above hires.",
+    "world_update": "Brno took all US separator assembly from 2026-09-01. The weekly hours file has no values, so the 400-hour assumption is unverified. Harbor Ridge has paused quotes, customers hold orders, and Tallgrass competes on 8-week lead times.",
     "chains": [
      {
       "steps": [
        "operations",
        "harbor_ridge",
-       "us_customers",
        "us_competitor"
       ],
-      "description": "Brno hours below the not-holding line push Operations to reverse. Harbor Ridge keeps quotes paused until firm dates, buyers hold orders, and Tallgrass's 8-week offer fills the gap.",
+      "description": "Unverified Brno hours block firm dates. Harbor Ridge stays paused until dates are proven, and Tallgrass pitches firm dates and 8-week lead times into the gap.",
       "cites": [
-       "decisions.csv#brno-assembly",
+       "assumptions.csv#brno-hours",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
        "harbor_ridge_monthly.csv#last6",
-       "us_separator_orders_open.csv#US-SEP-2602",
        "events_log.csv#2026-05-14-13"
       ]
      },
      {
       "steps": [
-       "us_customers",
+       "operations",
        "sales_org",
-       "us_competitor"
+       "us_customers"
       ],
-      "description": "Buyers' 2026-10-01 firm-date deadline and Sales' no-discount stance can push quotes to Tallgrass if Tampere dates are late.",
+      "description": "Operations' Tampere split and firm-date offers feed Sales' no-discount stance. Customers hold orders until written dates arrive, so bookings fall before any delivery is proven.",
       "cites": [
+       "decisions.csv#brno-assembly",
        "us_separator_orders_open.csv#US-SEP-2602",
        "us_separator_orders_open.csv#US-SEP-2603",
+       "headcount_monthly.csv#Brno"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "trade_policy"
+      ],
+      "description": "Ops pulls Tampere engineers onto US orders. The Brno and Tampere split and the tariff hold both depend on stable settings, so any policy change would compound capacity pressure.",
+      "cites": [
+       "events_log.csv#2026-09-01-19",
+       "instrument_readings.csv#tariff-rate-1",
        "decisions.csv#hold-us-prices"
       ]
      },
      {
       "steps": [
        "sea_competitor",
-       "sea_customers",
-       "sea_competitor"
+       "sea_customers"
       ],
-      "description": "The HCMC service centre sets the benchmark. Vireon must commit to response times before 2026-10-15, which pulls Singapore team time into renewals and shortlist work.",
+      "description": "Singapore's locked distributor commitments reduce open shortlist slots. Singapore buyers then demand written response times and references, and the HCMC centre sits on every shortlist.",
       "cites": [
-       "events_log.csv#2026-02-01-11",
        "sites.csv#Singapore",
+       "events_log.csv#2026-02-01-11",
        "headcount_monthly.csv#Singapore"
-      ]
-     },
-     {
-      "steps": [
-       "trade_policy",
-       "sales_org"
-      ],
-      "description": "Holding the 5% tariff keeps US list prices stable under the hold-us-prices decision. Tariff reaching 10% would reopen pricing.",
-      "cites": [
-       "instrument_readings.csv#tariff-rate-1",
-       "decisions.csv#hold-us-prices"
       ]
      }
     ],
     "findings": [
      {
-      "finding": "Actors react to two plans: Brno for open orders (adopted) and Tampere reversal (Operations, Harbor Ridge, Sales). No one has a single firm build site, so no firm ship date can be given.",
+      "finding": "Operations' Brno decision has no tested tripwire. The 400-hour assumption is unverified, the weekly hours file is empty, and the tripwire instrument has no recorded reading.",
       "kind": "weakness",
       "actors": [
        "operations",
-       "harbor_ridge",
-       "sales_org"
+       "aino"
       ],
       "cites": [
-       "decisions.csv#brno-assembly",
-       "headcount_monthly.csv#Brno",
-       "us_separator_orders_open.csv#US-SEP-2604"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "The Brno tripwire (below 400 hours) is already breached by the reported sub-300 hours, yet the decision remains adopted. The instrument shows no fired tripwire in the data.",
-      "kind": "weakness",
-      "actors": [
-       "operations",
-       "sales_org"
-      ],
-      "cites": [
+       "assumptions.csv#brno-hours",
        "instruments.csv#brno-assembly-hours",
-       "assumptions.csv#brno-hours"
+       "brno_assembly_hours_weekly.csv#since-2026-09"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Harbor Ridge needs about EUR 453k of commission on the four open orders protected. Its commission fell from EUR 1.54m in May to EUR 1.12m in August, so its incentive to keep quoting is weakening.",
-      "kind": "interaction",
-      "actors": [
-       "harbor_ridge"
-      ],
-      "cites": [
-       "harbor_ridge_monthly.csv#last6",
-       "company_profile.csv#Harbor Ridge commercial model",
-       "us_separator_orders_open.csv#US-SEP-2604"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "Tampere assembly cost is not in the facts, so the margin of open orders after moving is unknown. The delay-cost clause demanded by Harbor Ridge and buyers is also unpriced.",
+      "finding": "Harbor Ridge's written demand for firm dates and a delay-cost clause puts importer-of-record delay risk on Vireon for committed orders -2604 to -2607 while Brno hours are unconfirmed.",
       "kind": "weakness",
       "actors": [
-       "sales_org",
        "harbor_ridge",
-       "us_customers"
+       "operations"
       ],
       "cites": [
-       "company_profile.csv#Plants",
+       "company_profile.csv#Harbor Ridge commercial model",
+       "us_separator_orders_open.csv#US-SEP-2604",
+       "us_separator_orders_open.csv#US-SEP-2607"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "The ledger reports 7 orders, list EUR 3.7M and net EUR 2.849M. The six cited open orders sum to roughly EUR 3.09M list and EUR 2.38M net, so one order is missing from the cited data.",
+      "kind": "weakness",
+      "actors": [
+       "operations"
+      ],
+      "cites": [
        "us_separator_orders_open.csv#US-SEP-2602",
-       "decisions.csv#hold-us-prices"
+       "us_separator_orders_open.csv#US-SEP-2607"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Price is near par for US separators (101.1), while about 40% of lost US deals are lost on price. Firm delivery, not price cuts, is the opening Tallgrass is exploiting.",
+      "finding": "Firm, capped Tampere allocation for Harbor Ridge orders can restore delivery confidence. Vireon can answer Tallgrass's 8-week lead time with dated commitments rather than discounts, while list prices hold.",
       "kind": "opportunity",
       "actors": [
-       "us_competitor",
-       "sales_org"
+       "operations",
+       "sales_org",
+       "us_competitor"
       ],
       "cites": [
-       "price_position_monthly.csv#latest",
+       "decisions.csv#brno-assembly",
        "us_lost_deals_price_share_monthly.csv#last8",
        "us_pipeline_deals.csv#summary"
       ],
       "euro_impact": "medium"
      },
      {
-      "finding": "Renewals depend on service, not discounts. Lapsed contracts follow discount requests, so the open lever is firm service commitments.",
+      "finding": "Ring-fencing European orders in Tampere is untested. Pulling engineers to US work could slow European output, and no Tampere capacity figure exists in the facts.",
       "kind": "interaction",
       "actors": [
-       "us_customers",
-       "sea_customers"
+       "operations"
       ],
       "cites": [
-       "us_service_renewals_quarterly.csv#2026-Q2",
-       "us_customers"
+       "events_log.csv#2026-09-01-19",
+       "company_profile.csv#Plants"
       ],
-      "euro_impact": "low"
+      "euro_impact": "medium"
      },
      {
-      "finding": "Singapore team headcount has one recent leaver while it must visit distributors and meet written commitments before the November tenders. Capacity is a constraint.",
+      "finding": "Brno headcount is flat at 375 with net leavers in July and August, so backfill alone may not lift hours. The sales hiring freeze limits the team that could address the US backlog.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "sales_org"
+      ],
+      "cites": [
+       "headcount_monthly.csv#Brno",
+       "events_log.csv#2026-09-01-19"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Harbor Ridge commission is 23% of list. Its volume has fallen and it is paused, so its incentive favours shipping and invoicing on time over holding price, and it may shift new bids to Tallgrass.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "us_competitor"
+      ],
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Singapore's small team (24 people, one leaver in August) must visit top distributors Sep-Nov while also providing written response-time commitments and references.",
       "kind": "weakness",
       "actors": [
        "sea_competitor",
@@ -1153,63 +1604,496 @@
        "sites.csv#Singapore",
        "events_log.csv#2026-02-01-11"
       ],
-      "euro_impact": "medium"
+      "euro_impact": "low"
+     },
+     {
+      "finding": "The tariff probability (25%) is a prediction market, not the tariff-rate instrument, which is holding at 5%. The next reading is due around early September, and mixing the two could lead to a wrong pricing call.",
+      "kind": "interaction",
+      "actors": [
+       "trade_policy",
+       "sales_org"
+      ],
+      "cites": [
+       "us_tariffs_end_probability_daily.csv#monthly",
+       "instrument_readings.csv#tariff-rate-1",
+       "decisions.csv#hold-us-prices"
+      ],
+      "euro_impact": "low"
      }
     ],
     "surprise": {
-     "event": "Harbor Ridge gives written notice that it will end Vireon separator distribution on the four open orders unless Tampere dates are firm by 2026-09-15.",
-     "plausible_because": "Harbor Ridge's commission fell sharply and its August volume growth was negative, and it has already paused quotes pending firm dates.",
+     "event": "Harbor Ridge routes its Sep-Nov new US separator bids to Tallgrass and presses the delay-cost clause on US-SEP-2604, the Juniper Reach order that Sales is prioritising.",
+     "plausible_because": "Harbor Ridge already paused quotes pending firm dates and demanded a delay-cost clause. Sales is concentrating on Juniper Reach, which is one of the orders Harbor Ridge has committed.",
      "cites": [
       "harbor_ridge_monthly.csv#last6",
-      "company_profile.csv#Harbor Ridge commercial model",
-      "us_separator_orders_open.csv#US-SEP-2604"
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "decisions.csv#brno-assembly"
      ]
     },
     "assumptions": [
-     "Tampere assembly cost and hours are not in the facts; margin after reversal is unknown.",
-     "Ledger figures (e.g., 30.8% margin, 25% tariff-end probability) are taken as given from the case data.",
-     "The 400- and 300-hour lines apply to US assembly hours per week, as the instruments define."
+     "The 300-hour September figure is taken from the round text, not from a data file; the hours file has no values.",
+     "The seventh US order in the ledger is not in the cited order file; its identity is unknown.",
+     "Tampere engineer capacity and the size of the capped allocation are not given in the facts.",
+     "Singapore team capacity for the Sep-Nov visits is assumed to be limited by its 24-person headcount.",
+     "Harbor Ridge's commission basis is assumed to hold as stated in company_profile.csv for all open orders."
     ]
    },
    "company": {
     "options": [
      {
-      "response": "Stay the course: Brno keeps assembling US separator orders as adopted on 2026-09-01.",
-      "pros": "Keeps the adopted plan and avoids a reversal. US margin of 30.8% on 7 orders (EUR 876,729) stays in play if Brno delivers.",
-      "cons": "Brno headcount is 375 with leavers at or above hires, and hours are below the 300-hour line. Harbor Ridge's 2026-09-15 deadline would likely be missed. [us_separator_orders_open.csv; Round 2 Harbor Ridge]"
+      "response": "Stay the course: Brno keeps the full US queue with backfill hiring; Tampere takes only US-SEP-2604 to -2607 under a capped engineer allocation.",
+      "pros": "Keeps the Brno staffing logic from the original decision and protects European orders with a capped Tampere draw.",
+      "cons": "Brno hours fell below 300 in September against a 400 tripwire, and the weekly hours file has no values, so the queue rests on unverified capacity.",
+      "cites": [
+       "us_separator_orders_open.csv"
+      ]
      },
      {
-      "response": "Reverse to Tampere now for US-SEP-2604 to -2607 and 2602/2603, with Brno on backfill and hour recovery.",
-      "pros": "Gives Harbor Ridge the firm Tampere dates it requires by 2026-09-15 and protects the open US orders' margin. Matches Operations' proposal. [Round 2 Harbor Ridge; us_separator_orders_open.csv]",
-      "cons": "Tampere slot and capacity confirmation is not in the facts. Reversing shows the Brno decision was unstable. [Round 2 Vireon operations]"
+      "response": "Full move: Tampere assembles all US separator orders now, pulling engineers off European orders.",
+      "pros": "Gives Harbor Ridge and US customers the firm ship dates they require and removes reliance on unverified Brno hours.",
+      "cons": "Breaks the European ring-fence, and Tampere capacity for the full US queue is not in the facts.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_lost_deals_price_share_monthly.csv"
+      ]
      },
      {
-      "response": "Split: Tampere builds the four Harbor Ridge orders now; Brno takes 2602/2603 only after its weekly hours hold above 400.",
-      "pros": "Protects the largest-risk distributor orders while keeping Brno in the US flow as hours recover. The 400-hour tripwire is already defined. [Round 1 Aino Niemi decision]",
-      "cons": "Two assembly sites cover US orders, adding coordination load. The 400-hour threshold has no weekly data yet. [Round 1 World update]"
+      "response": "Gated hybrid: Tampere takes US-SEP-2604 to -2607 on a capped allocation; Brno keeps the rest, and any further move to Tampere is triggered by confirmed weekly hours.",
+      "pros": "Meets the Harbor Ridge condition for committed orders, keeps European orders ring-fenced, and releases firm dates for Brno-run orders only once hours are verified.",
+      "cons": "Leaves US-SEP-2602 and -2603 without firm dates until the hours file is published, so customer holds may continue.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_service_renewals_quarterly.csv"
+      ]
      }
     ],
     "chosen": {
-     "response": "Reverse to Tampere now for all open US separator orders, with Brno on backfill and hour recovery.",
-     "why": "Brno hours are below 300 and headcount is falling, while Harbor Ridge will end distribution on four open orders without firm dates by 2026-09-15. Firm Tampere dates protect the EUR 876,729 margin on the open book. [us_separator_orders_open.csv; Round 2 Harbor Ridge]",
-     "change_course_if": "Tampere cannot confirm firm slots by 2026-09-15, or Brno hours hold above 400 a week for consecutive weeks before the first Tampere ship date."
+     "response": "Gated hybrid: Tampere takes US-SEP-2604 to -2607 on a capped allocation; Brno keeps the rest; firm dates for Brno-run orders only after hours are confirmed.",
+     "why": "The 7 open US orders carry EUR 876,729 margin at 30.8%, so protecting Harbor Ridge's committed orders matters most. Brno hours are unverified against the 400 tripwire, so gating dates on confirmed hours limits risk. The tariff instrument has no recorded value, so no tariff-timing bet is made.",
+     "change_course_if": "Brno weekly US assembly hours, published by 2026-09-08, stay under 400 for consecutive weeks, then move the remaining US queue to Tampere; or hours hold above 400 with on-time shipments, then return the queue to Brno."
     },
     "cites": [
      "us_separator_orders_open.csv",
-     "us_lost_deals_price_share_monthly.csv",
      "us_tariffs_end_probability_daily.csv",
-     "us_service_renewals_quarterly.csv",
-     "Round 1 Aino Niemi decision",
-     "Round 2 Harbor Ridge",
-     "Round 2 Vireon operations"
-    ],
-    "assumptions": [
-     "Tampere has capacity and slots for all open US orders; not in the facts.",
-     "The 400-hour Brno threshold is a valid recovery target; no weekly data exists yet.",
-     "Tariff end probability of 25% is unreliable: recorded_value is null, so the tripwire status is unknown.",
-     "Lost-deal price share of 40% is treated as a monthly average; no trend is given.",
-     "Margin figures are as stated in the ledger and exclude Tampere shipping costs, which are not in the facts."
+     "instrument_drift:tariffs-end-probability",
+     "us_lost_deals_price_share_monthly.csv",
+     "us_service_renewals_quarterly.csv"
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 385609131.99,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132783408.0,
+     "Rest of Europe": 186863410.0,
+     "United States": 44159175.99,
+     "Southeast Asia": 21803138.0
+    },
+    "components_2y_eur": {
+     "other_markets": 319646818.0,
+     "us_pumps": 19590708.08,
+     "us_separators": 8139764.1,
+     "us_service": 16473282.83,
+     "hr_rebate": -44579.02,
+     "us_spend": 0.0,
+     "sea_equipment": 14230752.0,
+     "sea_service": 7572386.0,
+     "sea_spend": 0.0
+    }
    }
   },
   {
@@ -1231,40 +2115,39 @@
       "us_separator_orders_open.csv#US-SEP-2605",
       "us_separator_orders_open.csv#US-SEP-2607"
      ],
-     "reaction": "Harbor Ridge keeps its quote pause and makes written Tampere firm ship dates for US-SEP-2604 to -2607, due 2026-09-15, a precondition for reopening. It refuses any delay-cost clause that exposes its commission. It offers buyers other makers' separators meanwhile and resumes Vireon quotes only after the first Tampere shipment ships on time.",
-     "why": "Commission on the four open orders totals about EUR 452,870 (23% of list), and the August commission had already fallen to EUR 1,121,238. Harbor Ridge earns no rebate in any month shown, so it protects commission and customer relationships by not carrying delivery risk.",
+     "reaction": "Harbor Ridge keeps its quote stop on new Vireon separators. It sends Vireon the written condition by 2026-09-15: Tampere confirms firm ship dates for US-SEP-2604 to -2607 and accepts the delay-cost clause. It routes Sep-Nov bids to Tallgrass until the first committed order ships on time.",
+     "why": "Harbor Ridge's commission is on list value, and volume is falling. It protects its customer relationships and its commission by selling only on dates it can deliver. Brno hours are unverified, so it will not commit to Brno-run dates.",
      "cites": [
-      "us_separator_orders_open.csv#US-SEP-2604",
-      "us_separator_orders_open.csv#US-SEP-2605",
-      "us_separator_orders_open.csv#US-SEP-2606",
-      "us_separator_orders_open.csv#US-SEP-2607",
       "harbor_ridge_monthly.csv#last6",
       "company_profile.csv#Harbor Ridge commercial model",
-      "decisions.csv#brno-assembly"
+      "company_profile.csv#United States",
+      "decisions.csv#brno-assembly",
+      "us_separator_orders_open.csv#US-SEP-2604"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US separator volume through Harbor Ridge",
+       "metric": "US separator new bookings via Harbor Ridge",
        "direction": "down",
-       "why": "Quotes stay paused until a Tampere shipment ships on time, and buyers are pointed to other manufacturers."
+       "why": "Quote stop stays until a committed order ships on time, and bids are routed to Tallgrass."
       },
       {
-       "metric": "Net revenue on open US orders 2604-2607 (EUR 1,516,130)",
+       "metric": "Vireon net margin on US-SEP-2604 to -2607",
        "direction": "down",
-       "why": "Buyers may cancel or hold orders while Harbor Ridge sells competitors instead."
+       "why": "Delay-cost clause exposure falls on Vireon as importer of record, and Tampere capacity is capped."
       },
       {
-       "metric": "Harbor Ridge commission flow",
+       "metric": "Harbor Ridge US volume growth",
        "direction": "down",
-       "why": "Commission falls with the quote pause; August was already EUR 1,121,238, down from EUR 1,453,780 in March."
+       "why": "The trend is already negative (2026-08 at -16.4% yoy), and it has no quoting path for new Vireon separators."
       }
      ],
-     "early_signal": "Whether Vireon confirms written Tampere firm dates for -2604 to -2607 by 2026-09-15, and Harbor Ridge's September monthly volume and commission versus August.",
+     "early_signal": "Harbor Ridge's written condition by 2026-09-15, and whether Brno's weekly US assembly hours are published by 2026-09-08 and stay above the 400-hour tripwire.",
      "assumptions": [
-      "Tampere can take the four open orders on the dates Vireon would confirm; no Tampere capacity or slot data is given.",
-      "Harbor Ridge's rebate growth threshold is not given; the zero rebate is taken as reported.",
-      "The 23% commission applies to all four open orders as listed.",
-      "Buyer switching to other makers is assumed, not measured."
+      "The 400-hour tripwire is unverified because the Brno weekly hours file has no values.",
+      "The delay-cost clause terms are not in the facts.",
+      "Harbor Ridge's commission is paid on list value as stated in the commercial model.",
+      "Tallgrass firm-date capacity is unknown beyond its 2026-09-15 confirmation.",
+      "The 3% growth rebate is assumed to stay at EUR 0 while volume falls."
      ]
     },
     {
@@ -1283,39 +2166,37 @@
       "sites.csv#Czechia",
       "assumptions.csv#brno-hours"
      ],
-     "reaction": "Finance sets the discount floor before our first Sep bid. Sales (US bid team) leads every Sep-Nov Vireon-contested bid with our 8-week lead time and a firm date, holds list prices flat, and reports win/loss weekly. Target bids where Harbor Ridge has paused Vireon quotes.",
-     "why": "Vireon's Brno-to-Tampere reversal leaves its US dates unproven. Our 8-week offer and firm dates are the differentiator. Price-driven losses are high, so discounts stay inside the floor.",
+     "reaction": "From September 2026, Tallgrass's US bid team pitches every Vireon-contested separator bid, including Harbor Ridge's routed Sep–Nov bids, leading with the 8-week lead time and a firm delivery date. List prices stay flat, with discounts only inside the pre-set floor. Tallgrass operations confirms firm-date capacity by 2026-09-15.",
+     "why": "Tallgrass has taken 46 of 207 joint-pipeline losses, and price and lead time drive most losses. Vireon's US orders are on hold pending delivery confirmation, so a firm date and 8-week lead time are the strongest bid argument.",
      "cites": [
-      "events_log.csv#2026-05-14-13",
       "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
       "us_lost_deals_price_share_monthly.csv#last8",
-      "events_log.csv#2025-07-01-5",
-      "events_log.csv#2026-03-01-12"
+      "decisions.csv#brno-assembly"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Vireon US separator bid win rate in contested Sep-Nov bids",
+       "metric": "Vireon win rate on Sep–Nov US separator bids",
        "direction": "down",
-       "why": "Our 8-week lead time with a firm date directly answers the lead-time and delivery-date gap buyers are demanding from Vireon."
+       "why": "Tallgrass pitches firm dates and 8-week lead times on the same bids where Vireon is competing."
       },
       {
-       "metric": "Harbor Ridge new Vireon separator quotes",
-       "direction": "down",
-       "why": "Harbor Ridge is pausing Vireon quotes until firm Tampere dates are confirmed, and it has said it will quote us once our shipments run on time."
-      },
-      {
-       "metric": "Vireon US separator price-driven losses",
+       "metric": "Tallgrass US separator bid wins",
        "direction": "up",
-       "why": "Holding list flat and discounting only within the floor leaves Vireon's price position unchanged against our offer, so price stays a loss reason for Vireon."
+       "why": "Harbor Ridge routes its new Sep–Nov bids to Tallgrass while Vireon's quotes are paused."
+      },
+      {
+       "metric": "Vireon US separator lead-time advantage",
+       "direction": "down",
+       "why": "Tallgrass's 8-week offer is now the reference point customers compare against Vireon's unconfirmed dates."
       }
      ],
-     "early_signal": "Whether Vireon confirms written Tampere firm dates for US-SEP-2604 to -2607 by 2026-09-15, and whether Harbor Ridge ends distribution on the open orders.",
+     "early_signal": "Harbor Ridge bids routed to Tallgrass, Vireon ship dates slipping, and Brno weekly US assembly hours reported below 400 once the hours file has values.",
      "assumptions": [
-      "Tallgrass can hold 8-week lead times across Sep-Nov bids; capacity data is not in the facts.",
-      "The Finance discount floor level is not in the facts and will be set internally before the first bid.",
-      "Vireon's Tampere dates will be confirmed or missed by 2026-09-15 as the facts indicate; the outcome is unknown.",
-      "Harbor Ridge will quote Tallgrass if Tallgrass ships on time; no written commitment exists in the facts.",
-      "Local competitor list-price moves in the 2025-2026 events are assumed to continue to set our price position; no further price moves are known."
+      "Tallgrass's discount floor level and US bid count for Sep–Nov are not in the facts.",
+      "Harbor Ridge routing to Tallgrass and Vireon's Brno hours shortfall come from round narrative, not the fact files.",
+      "Tallgrass's 8-week lead-time offer is taken from events_log.csv#2026-05-14-13 and assumed deliverable.",
+      "Tallgrass's firm-date capacity is assumed sufficient, pending its 2026-09-15 confirmation."
      ]
     },
     {
@@ -1334,33 +2215,38 @@
       "dosing_pump_market_annual.csv#2025-1",
       "sites.csv#Singapore"
      ],
-     "reaction": "Singapore sales and service team locks multi-year service and renewal commitments with top water-treatment and food-processing distributors Sep-Nov 2026. We hold SE Asia separator list prices and 0.0% surcharge, and match the HCMC centre with published response-time commitments in every shortlist.",
-     "why": "Our separator price is already near par, so we defend on service, not price. Locking renewals before Vireon's written commitments arrive blocks its shortlist entry. Vireon's US supply turmoil does not change our regional position.",
+     "reaction": "Singapore sales and service team (with the Singapore procurement lead) visits top water-treatment and food-processing distributors Sep-Nov 2026 to lock in written service response times and renewal commitments before separator tenders close in Nov. Hold SE Asia separator list price at 101.3 with no surcharge change. Request references from two Vireon SE Asia customers by about 2026-10-13.",
+     "why": "Vireon's HCMC service centre targets the service coverage that buyers weigh. Locking distributors into renewals and documented response times before tenders close protects our share. Holding price avoids a price war while Vireon's US supply problems are unresolved.",
      "cites": [
-      "price_position_monthly.csv#latest",
       "events_log.csv#2026-02-01-11",
       "sites.csv#Singapore",
+      "price_position_monthly.csv#latest",
       "dosing_pump_market_annual.csv#2025-1"
      ],
      "effects_on_vireon": [
       {
-       "metric": "SE Asia separator shortlist inclusion",
+       "metric": "Vireon SE Asia separator shortlist inclusion",
        "direction": "down",
-       "why": "Buyers keep Vireon only if it commits in writing to local response times, and we match the HCMC centre's commitments."
+       "why": "Buyers keep Vireon on shortlists only with written local service response times, which we make a hard benchmark."
       },
       {
-       "metric": "SE Asia separator tender win rate",
+       "metric": "Vireon SE Asia service coverage perception",
        "direction": "down",
-       "why": "Locked multi-year renewals with top distributors leave fewer open tenders for Vireon to win by Nov 2026."
+       "why": "Our distributor renewal lock-ins and references process make the HCMC centre's coverage harder to prove."
+      },
+      {
+       "metric": "Vireon SE Asia separator share",
+       "direction": "down",
+       "why": "Fewer tender wins by November limit Vireon's regional growth from its 2.9% dosing share base."
       }
      ],
-     "early_signal": "Whether Vireon gives written local response-time commitments to Singapore procurement by 2026-10-15, and whether distributors sign renewals before then.",
+     "early_signal": "Distributors refusing to commit to renewals, or buyers asking Vireon for written response times and references in the same window.",
      "assumptions": [
-      "Our own SE Asia separator share and revenue are not in the facts.",
-      "Vireon's SE Asia separator pricing and surcharge are not in the facts; only its dosing share (2.9%) is.",
-      "The US Brno-to-Tampere reversal does not change Vireon's SE Asia supply or response capacity.",
-      "HCMC centre capacity and service staffing are unknown.",
-      "Distributor renewal willingness is assumed, not observed."
+      "The 101.3 SE Asia separator position is Vireon's price position relative to local competitors; our own price position is not in the facts.",
+      "Vireon's Brno/Tampere US assembly disruption does not change Vireon's SE Asia supply or pricing, since no fact links them.",
+      "Round narratives are not in the fact ID set; only listed fact IDs are cited.",
+      "The six-week reference window is counted from 2026-09-01.",
+      "Our own service network size and distributor terms are not in the facts."
      ]
     },
     {
@@ -1379,40 +2265,41 @@
       "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
       "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
      ],
-     "reaction": "Brindlemoor and Jessamine Bend purchasing require Vireon's written Tampere build date and firm ship dates for US-SEP-2602 and -2603 by 2026-10-01, with a delay-cost clause. Orders stay on hold until then. Lapsed service renewals stay lapsed unless a discount is granted.",
-     "why": "The Brno plan that our orders were booked against has been reversed, and hours were already short. Without a firm Tampere date, we cannot plan installation. Tallgrass offers an 8-week lead time.",
+     "reaction": "We keep holding US-SEP-2602 and US-SEP-2603 and sign no new separator orders. By 2026-10-01 we require Vireon's written firm delivery dates with Tampere named as fallback. If that is not received, we move our next separator bid to Tallgrass and offer no discount on lapsed service renewals.",
+     "why": "Brno has taken all US assembly, its hours are unverified, and the file shows under 300 in September. Our two open orders are Brno-run, so we need a credible fallback before committing cash or accepting a delay.",
      "cites": [
       "decisions.csv#brno-assembly",
       "us_separator_orders_open.csv#US-SEP-2602",
       "us_separator_orders_open.csv#US-SEP-2603",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
       "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
       "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
-      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+      "people.csv#aino"
      ],
      "effects_on_vireon": [
       {
-       "metric": "US-SEP-2602 and -2603 order retention",
+       "metric": "US separator order intake from our accounts",
        "direction": "down",
-       "why": "If no firm Tampere date arrives by 2026-10-01, we shift new separator quotes to Tallgrass's 8-week offer."
+       "why": "We hold new orders and may move the next bid to Tallgrass if no firm, fallback-backed dates arrive by 2026-10-01."
+      },
+      {
+       "metric": "Net revenue on open orders US-SEP-2602 and US-SEP-2603 (EUR 866,250 combined)",
+       "direction": "down",
+       "why": "Revenue slips or is lost if Brno cannot confirm assembly hours and Tampere fallback is not committed."
       },
       {
        "metric": "US service contract renewals",
        "direction": "down",
-       "why": "Renewals proceed only if a discount is granted, and prior discount requests led to lapses."
-      },
-      {
-       "metric": "Planned assembly hours on open US orders",
-       "direction": "down",
-       "why": "Hold on orders and possible switch to Tallgrass remove the planned Brno hours (620 and 870) from Vireon's book."
+       "why": "Lapsed contracts stay lapsed unless a discount is granted, and we already have three lapsed contracts."
       }
      ],
-     "early_signal": "Written Tampere slot confirmation for 2602/2603 before 2026-10-01, and any Harbor Ridge or Tallgrass quote movement.",
+     "early_signal": "Brno's weekly US assembly hours file, due 2026-09-08, showing values under 400 hours, or no written Tampere fallback by 2026-10-01.",
      "assumptions": [
-      "Tampere capacity and slots for US-SEP-2602/2603 are not confirmed in the facts.",
-      "Round text items (Harbor Ridge, Tallgrass, Singapore) have no fact ids, so they are not cited.",
-      "Whether a delay-cost clause would be granted is unknown.",
-      "Our orders' current build site after the Tampere reversal is assumed to be Tampere, not confirmed.",
-      "Harbor Ridge's commercial terms and Tallgrass pricing beyond the stated 8-week lead time are unknown."
+      "We are the customer side only; we have no internal Vireon data beyond these facts.",
+      "The 30-day written-request window runs to about 2026-10-01.",
+      "Tallgrass can deliver firm 8-week dates, as its bid pitch states, though its capacity confirmation is pending.",
+      "Cancellation terms for the open orders are not in the facts and are assumed to allow a delay without penalty.",
+      "The US tariff stays at 5% on EU process equipment, so duty does not change our cost comparison."
      ]
     },
     {
@@ -1431,38 +2318,40 @@
       "dosing_pump_market_annual.csv#2025-1",
       "headcount_monthly.csv#Singapore"
      ],
-     "reaction": "Keep Vireon on separator shortlists only as a conditional bidder. Require a written local service response-time commitment by 2026-10-15 and two Vireon SE Asia references by 2026-10-13. Put the HCMC competitor on every shortlist. Decide tenders by Nov 2026. Hold multi-year renewals until Vireon's commitments are verified.",
-     "why": "The HCMC competitor's service centre is a live alternative, so Vireon must match its service. Our tender deadline is November, so we cannot wait for Vireon's US supply fixes to settle.",
+     "reaction": "Keep Vireon on separator shortlists only if it gives written local service response times by 2026-09-15. Request references from two current Vireon SE Asia customers by 2026-10-13. Add the HCMC service centre to every shortlist. Decide separator tenders in November 2026 and sign no long-term renewal before then.",
+     "why": "The US assembly split at Brno and Tampere is not a supply guarantee for our region. A regional competitor already has a local HCMC service centre, so service response times are our main selection test. Vireon's SE Asia position is small, so it must prove local service.",
      "cites": [
       "events_log.csv#2026-02-01-11",
       "company_profile.csv#Southeast Asia",
+      "decisions.csv#brno-assembly",
+      "dosing_pump_market_annual.csv#2025-1",
       "company_profile.csv#Customers",
       "sites.csv#Singapore"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Presence on SE Asia separator shortlists",
+       "metric": "SE Asia separator tender shortlist presence",
        "direction": "down",
-       "why": "Shortlisting depends on a written response-time commitment that Vireon has not yet given, so it stays at risk if it does not deliver one by 2026-10-15."
+       "why": "Shortlisting depends on written service commitments and references that Vireon has not yet provided."
       },
       {
-       "metric": "Win rate in SE Asia separator tenders decided by Nov 2026",
+       "metric": "Win probability in November 2026 separator tenders",
        "direction": "down",
-       "why": "The HCMC competitor is on every shortlist with published response-time commitments, which Vireon must match."
+       "why": "The HCMC centre is on every shortlist, so Vireon competes against a local service presence."
       },
       {
-       "metric": "Multi-year service and renewal commitments with distributors",
+       "metric": "Long-term service renewals signed before November",
        "direction": "down",
-       "why": "We will not lock in renewals until Vireon's service commitments are verified, which slows the Singapore team's Sep-Nov lock-in plan."
+       "why": "No long-term renewal is signed before tenders are decided."
       }
      ],
-     "early_signal": "Whether Vireon's written response-time commitment and two references arrive by 2026-10-13 and 2026-10-15, and whether the Singapore sales and service team's headcount holds after the 2026-08 leaver.",
+     "early_signal": "Vireon's written response with response-time commitments and named reference customers by mid-October 2026, and any change in Singapore team visit outcomes.",
      "assumptions": [
-      "Vireon's Brno-to-Tampere reversal for US separator orders does not change SE Asia separator lead times or supply (no fact links them).",
-      "The HCMC competitor's response times are unknown beyond the fact that its service centre opened in Feb 2026.",
-      "Headcount_monthly for Singapore refers to Vireon's own sales and service team, which the company profile suggests but does not state explicitly.",
-      "Tender volumes and our own timing constraints beyond the November 2026 decision date are not in the facts.",
-      "The buyer group (Singapore lead with Indonesia and Vietnam buyers) acts together, as described in the scenario."
+      "SE Asia separator tender count, values and scope are not in the facts.",
+      "SE Asia separator supply is not affected by the US Brno assembly split.",
+      "The HCMC service centre competitor is not named in the facts.",
+      "Vireon's current SE Asia service response times are unknown.",
+      "Indonesia and Vietnam buyers agree to the same conditions."
      ]
     },
     {
@@ -1481,32 +2370,34 @@
       "decisions.csv#hold-us-prices",
       "people.csv#aino"
      ],
-     "reaction": "Hold all trade settings through Nov 2026: keep the US tariff on EU process equipment at 5%, keep Vietnam and Singapore EU-made pump and separator duties at 0%, and make no ad hoc announcements. Publish the next US tariff-rate reading on its 31-day cadence.",
-     "why": "The tariff reading is holding and the Round 2 position is a stable hold. An ad hoc change in Sep-Nov would add uncertainty to Vireon's Tampere reversal and to bidders' pricing.",
+     "reaction": "Hold the US tariff on EU process equipment at 5% through Nov 2026. Keep Vietnam and Singapore duties on EU-made pumps and separators at 0%. Publish the next US tariff-rate reading on its 31-day cadence, due about 2026-09-03. Make no change to ASEAN procurement rules through Nov 2026.",
+     "why": "A stable 5% setting keeps Vireon's US pricing decision valid. Changes would only add uncertainty for buyers and Vireon, and the 10% pricing tripwire stays out of reach.",
      "cites": [
       "instruments.csv#tariff-rate",
       "instrument_readings.csv#tariff-rate-1",
       "tariff_schedule.csv#Vietnam-6",
-      "tariff_schedule.csv#Singapore-5"
+      "tariff_schedule.csv#Singapore-5",
+      "decisions.csv#hold-us-prices"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Predictability of US and SE Asia duty costs for Tampere and Brno build and shipping plans",
+       "metric": "US margin on Tampere-built separators at list price",
        "direction": "up",
-       "why": "Settings are held through November, so Vireon can fix ship dates without a mid-quarter duty change."
+       "why": "A 5% tariff held steady lets the decision to absorb the duty in margin keep working."
       },
       {
-       "metric": "Pressure to pass the US tariff through to list prices",
+       "metric": "Pricing-revisit risk from a tariff change",
        "direction": "down",
-       "why": "The tariff stays at 5%, below the 10% revisit point, so the flat-list-price decision (hold-us-prices) is not tested in this window."
+       "why": "No tariff move through Nov means no trigger to revisit US list prices."
       }
      ],
-     "early_signal": "The next US trade bulletin reading on the 31-day cadence after 2026-08-03 (about early Sep). A value at or above 10 would move the tariff out of holding and trigger a pricing review.",
+     "early_signal": "A US trade bulletin reading at 10% or above, or a reading that moves past the 5% holding level, at the next 31-day release.",
      "assumptions": [
-      "Tampere-built separators count as EU process equipment under the US tariff line.",
-      "The next reading falls about 31 days after 2026-08-03, around 2026-09-03.",
-      "No new trade deal, retaliation or local-content rule is introduced in Sep-Nov 2026.",
-      "Vireon's Brno and Tampere moves do not change the tariff or duty settings I control."
+      "The next tariff-rate reading is due about 2026-09-03 on the 31-day cadence.",
+      "The 5% rate applies to Vireon's EU-made process equipment.",
+      "Brno assembly hours and Harbor Ridge's demands are outside my control and not in my facts.",
+      "The prediction market (about 24-25%) is a market signal, not a policy action, and I take no action on it.",
+      "No new trade or procurement events occur through Nov 2026 beyond the stated settings."
      ]
     },
     {
@@ -1525,38 +2416,45 @@
       "assumptions.csv#brno-hours",
       "us_separator_orders_open.csv#US-SEP-2604"
      ],
-     "reaction": "Sales will stop waiting on Brno. By 2026-09-08 I'll get Tampere to confirm written slots for US-SEP-2604 to -2607 and 2602/2603. I'll commit firm ship dates to Harbor Ridge only after those slots are confirmed, and before 2026-09-15. I'll keep Juniper Reach at list, hold US hires, and run Tallgrass bids inside Finance's floor.",
-     "why": "Brno hours already sit at the tripwire and the headcount trend is flat-to-down. Harbor Ridge will drop the four open orders without firm dates by 09-15, and buyers are holding orders. Sales needs bookable dates, not a Brno promise.",
+     "reaction": "Sales stops quoting US separator dates that Brno cannot confirm. It sells US-SEP-2604 to -2607 only on Tampere-confirmed dates within the capped allocation, and prioritises Juniper Reach on that basis. Sales holds list price with no discounts, keeps the US hiring freeze, and asks Operations for a weekly Brno hours reading from the instrument before quoting any Brno-run order.",
+     "why": "Harbor Ridge has paused quotes and routed Sep-Nov bids to Tallgrass, so lost bookings cost more commission than discounting would recover. Brno hours are below the 400 tripwire and the 400-hour assumption is unverified, so quoting Brno dates risks more delay-cost exposure.",
      "cites": [
-      "decisions.csv#brno-assembly",
-      "instruments.csv#brno-assembly-hours",
+      "harbor_ridge_monthly.csv#last6",
       "headcount_monthly.csv#Brno",
+      "instruments.csv#brno-assembly-hours",
+      "assumptions.csv#brno-hours",
       "us_separator_orders_open.csv#US-SEP-2604",
-      "harbor_ridge_monthly.csv#last6"
+      "decisions.csv#brno-assembly"
      ],
      "effects_on_vireon": [
       {
-       "metric": "Harbor Ridge US channel volume and commission",
+       "metric": "Harbor Ridge US volume and commission",
        "direction": "up",
-       "why": "Firm Tampere dates keep the distributor quoting and avoid losing the four open orders."
+       "why": "Quotes resume once Tampere-committed orders ship on time, reversing the pause (Aug 2026 volume -16.4% yoy)."
       },
       {
-       "metric": "US-SEP-2604 margin",
-       "direction": "up",
-       "why": "List price is held with no discount; margin stays at the 31.3% at 5% duty figure."
-      },
-      {
-       "metric": "Sales cost of US hiring",
+       "metric": "US separator bookings won in Sep-Nov",
        "direction": "down",
-       "why": "Frozen US hires keep the cost base flat while the channel recovers."
+       "why": "Harbor Ridge routes new bids to Tallgrass and Brno-run orders are held until dates are confirmed."
+      },
+      {
+       "metric": "Juniper Reach net revenue (EUR 381,920) and margin (31.3%)",
+       "direction": "up",
+       "why": "Selling on a confirmed Tampere date with list price and no discount protects both, though the 5% duty (EUR 24,800) is already in the margin figure."
+      },
+      {
+       "metric": "Discount and rebate spend",
+       "direction": "down",
+       "why": "Sales holds list price and offers no discounts, so no rebate or discount cost is added."
       }
      ],
-     "early_signal": "Tampere written slot confirmations by 2026-09-08 and Harbor Ridge's reply on 2026-09-15; the first weekly Brno US hours report, due by 2026-09-08.",
+     "early_signal": "Weekly Brno US assembly hours from the instrument (below 300 in Sept signals a worsening trend), Harbor Ridge's written reply on US-SEP-2604 to -2607 by 2026-09-15, and whether Tampere confirms ship dates.",
      "assumptions": [
-      "Sales pay is tied to bookings and commission; the prompt does not state it.",
-      "Tampere has spare assembly capacity for US separators; no Tampere hours data is given.",
-      "The formal decision change needs Aino Niemi's sign-off; Sales only acts within the current adopted decision until then.",
-      "Juniper Reach stays at list price through the decision window."
+      "Sales is paid on bookings and commission, so lost Harbor Ridge volume hurts Sales directly.",
+      "Tampere can staff the capped allocation for US-SEP-2604 to -2607 without touching European orders.",
+      "Brno's September hours below 300 (from the surprise) persist into Q4.",
+      "Juniper Reach accepts a Tampere-confirmed date and the delay-cost clause does not change the order value.",
+      "No Brno hours figure has been published in the weekly file, so the current level is unverified."
      ]
     },
     {
@@ -1575,8 +2473,8 @@
       "instruments.csv#brno-assembly-hours",
       "company_profile.csv#Plants"
      ],
-     "reaction": "Revise the adopted Brno-for-US decision now. Move final assembly of open US separator orders US-SEP-2602 to -2607 to Tampere, with Aino Niemi approving the change by 2026-09-08. Confirm firm Tampere ship dates to Harbor Ridge by 2026-09-15 and to Jessamine Bend and Brindlemoor by 2026-10-01. Keep Brno on backfill and hour recovery.",
-     "why": "Brno hours fall below the 300-hour not-holding line, leavers match or exceed hires, and the 400-hour assumption is unproven. Harbor Ridge will end distribution unless Tampere dates are firm by 2026-09-15.",
+     "reaction": "Revise the Brno-only decision now. Brno keeps US-SEP-2602, -2603 and the rest of the US queue, with backfill hiring. Tampere takes US-SEP-2604 to -2607 on a capped engineer allocation, with European orders ring-fenced. Brno hours are logged weekly from 2026-09-08. No firm ship dates to Harbor Ridge until hours are confirmed.",
+     "why": "The tripwire is already met: hours are reported below 300, and the 400-hour assumption is unverified. Harbor Ridge needs firm dates on -2604 to -2607 by 2026-09-15, so Tampere covers that committed set while Brno backfills.",
      "cites": [
       "decisions.csv#brno-assembly",
       "assumptions.csv#brno-hours",
@@ -1588,139 +2486,176 @@
      ],
      "effects_on_vireon": [
       {
-       "metric": "Harbor Ridge retention of open US orders",
+       "metric": "On-time delivery of committed US separator orders (-2604 to -2607)",
        "direction": "up",
-       "why": "Firm Tampere dates by 2026-09-15 answer its written ultimatum."
+       "why": "Tampere assembles the Harbor Ridge-committed set, which is the order the delay-cost clause targets."
       },
       {
-       "metric": "Brno US assembly hours per week",
+       "metric": "Tampere engineer availability for European orders",
        "direction": "down",
-       "why": "Open orders move out, so Brno loses its US workload while backfilling."
+       "why": "Engineers move to US assembly on a capped allocation, so European capacity is reduced even with ring-fencing."
       },
       {
-       "metric": "Tampere engineering assembly load",
+       "metric": "Brno assembly hours for US orders",
+       "direction": "down",
+       "why": "Brno hours are already below 300 after more leavers than hires, and the file has no values to confirm recovery."
+      },
+      {
+       "metric": "Harbor Ridge quoting of new Vireon separators",
        "direction": "up",
-       "why": "Tampere takes US separator final assembly for six orders."
-      },
-      {
-       "metric": "Risk of US order cancellation or hold",
-       "direction": "down",
-       "why": "Written dates and delay-cost terms address buyer demands."
+       "why": "Quoting resumes only after the first committed order ships on time, so firm dates on the committed set are the gate."
       }
      ],
-     "early_signal": "Tampere slot confirmation before 2026-09-15, Brno weekly US hours in brno_assembly_hours_weekly.csv, and monthly Brno hires versus leavers in headcount_monthly.csv.",
+     "early_signal": "Weekly Brno US assembly hours from 2026-09-08 against the 400 threshold; Harbor Ridge's written condition by 2026-09-15; Brno hires versus leavers in the monthly headcount file.",
      "assumptions": [
-      "Tampere has free assembly slots and engineers for six US orders; no capacity data is in the facts.",
-      "Brno can recover to 400 hours a week; no recovery timeline is in the facts.",
-      "Brno weekly hour data for US orders is not yet published, so current hours are inferred from the surprise, not measured.",
-      "A delay-cost clause can be agreed without Finance approval; no approval rule is given.",
-      "Harbor Ridge's 2026-09-15 deadline holds and it will resume quoting after the first on-time Tampere shipment."
+      "Hours below 300 in September come from the scenario surprise; the weekly hours file contains no values.",
+      "The engineer cap for Tampere is not specified in the facts and is set by Operations.",
+      "Backfill hiring timing and volume at Brno are not in the facts.",
+      "Tampere can staff the -2604 to -2607 set without affecting European order dates; not verified in the facts.",
+      "The 8-week lead-time comparison with Tallgrass is not quantified in the facts."
      ]
     }
    ],
    "control": {
-    "world_update": "The adopted Brno decision (2026-09-01) still stands in the log, but Operations and Sales now push a Tampere reversal for US-SEP-2602 to -2607. Harbor Ridge needs firm Tampere dates by 2026-09-15, and Jessamine Bend and Brindlemoor by 2026-10-01. Brno hours are below the tripwire.",
+    "world_update": "Brno has taken all US separator assembly since 2026-09-01, but its hours file has no values. Harbor Ridge has paused quotes, Tallgrass is pitching 8-week lead times, and Operations has split the committed set (US-SEP-2604 to -2607) to Tampere on a capped allocation.",
     "chains": [
      {
       "steps": [
-       "harbor_ridge",
-       "sales_org",
        "operations",
-       "harbor_ridge"
-      ],
-      "description": "Harbor Ridge's 2026-09-15 ultimatum forces Sales to commit dates only after Tampere confirms slots. Operations must move final assembly to Tampere. Harbor Ridge resumes quotes only after the first Tampere shipment ships on time.",
-      "cites": [
-       "harbor_ridge_monthly.csv#last6",
-       "decisions.csv#brno-assembly",
-       "us_separator_orders_open.csv#US-SEP-2604",
-       "company_profile.csv#Harbor Ridge commercial model"
-      ]
-     },
-     {
-      "steps": [
        "harbor_ridge",
        "us_competitor",
-       "us_customers"
+       "sales_org"
       ],
-      "description": "Harbor Ridge's quote pause opens contested bids to Tallgrass's 8-week offer. Buyers on 2602/2603 who lack firm dates by 2026-10-01 move to Tallgrass, compounding the pause.",
+      "description": "Unverified Brno hours block firm dates. Harbor Ridge keeps its quote stop and routes Sep-Nov bids to Tallgrass, which pitches firm dates. Sales, holding list price, can only sell Tampere-confirmed dates, so bookings fall.",
       "cites": [
-       "us_pipeline_deals.csv#summary",
-       "events_log.csv#2026-05-14-13",
-       "us_separator_orders_open.csv#US-SEP-2602"
+       "assumptions.csv#brno-hours",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "harbor_ridge_monthly.csv#last6",
+       "us_pipeline_deals.csv#summary"
       ]
      },
      {
       "steps": [
        "us_customers",
-       "operations",
-       "harbor_ridge"
+       "sea_customers",
+       "operations"
       ],
-      "description": "Two separate firm-date deadlines (2026-09-15 and 2026-10-01) need the same Tampere slot confirmation. A slip on one delays the other.",
+      "description": "US customers hold orders and demand Tampere as fallback by 2026-10-01. If Operations cannot confirm, customers move bids to Tallgrass, which compounds the Harbor Ridge routing loss.",
       "cites": [
-       "decisions.csv#brno-assembly",
-       "us_separator_orders_open.csv#US-SEP-2603"
+       "us_separator_orders_open.csv#US-SEP-2602",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "decisions.csv#brno-assembly"
       ]
      },
      {
       "steps": [
-       "sea_competitor",
-       "sea_customers"
+       "us_customers",
+       "sales_org"
       ],
-      "description": "Singapore's renewal lock-in with distributors reduces open tenders. Shortlist access depends on Vireon's written response-time commitment by 2026-10-15, with the HCMC centre on every shortlist.",
+      "description": "Lapsed US service renewals ask for discounts; Sales refuses, so the contracts stay lapsed and renewal revenue erodes.",
       "cites": [
-       "sites.csv#Singapore",
-       "events_log.csv#2026-02-01-11",
-       "dosing_pump_market_annual.csv#2025-1"
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+       "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+       "us_service_contract_renewals.csv#SC-US-073-2026-Q3"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "description": "Tampere's capped allocation for -2604 to -2607 is the gate for Harbor Ridge quoting to resume. Resumption depends on the first committed order shipping on time, so delivery performance on Tampere builds directly drives channel volume.",
+      "cites": [
+       "harbor_ridge_monthly.csv#last6",
+       "company_profile.csv#Harbor Ridge commercial model",
+       "decisions.csv#brno-assembly"
       ]
      },
      {
       "steps": [
        "trade_policy",
-       "sales_org",
-       "us_competitor"
+       "sales_org"
       ],
-      "description": "Held duties keep US and SE Asia cost inputs predictable, so Sales can hold list prices and quote firm dates without a mid-quarter duty shock.",
+      "description": "A stable 5% US tariff keeps the duty absorbed in margin and the list price hold valid. A move to the 10% pricing tripwire would reopen pricing and discounting.",
       "cites": [
        "instrument_readings.csv#tariff-rate-1",
-       "tariff_schedule.csv#Vietnam-6",
-       "tariff_schedule.csv#Singapore-5"
+       "decisions.csv#hold-us-prices"
       ]
      }
     ],
     "findings": [
      {
-      "finding": "The adopted decision still assigns US assembly to Brno while the reversal is proposed. Brno hours are below the 400 assumption, so the tripwire has already fired. The decision log needs a formal revision.",
+      "finding": "The 400-hour assumption is load-bearing and unverified; the hours file has no values, so the Brno-only decision and every Brno-run firm date rest on an unmeasured figure.",
       "kind": "weakness",
       "actors": [
        "operations",
-       "sales_org"
+       "us_customers",
+       "harbor_ridge"
       ],
       "cites": [
-       "decisions.csv#brno-assembly",
        "assumptions.csv#brno-hours",
-       "instruments.csv#brno-assembly-hours",
-       "brno_assembly_hours_weekly.csv#since-2026-09"
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "instruments.csv#brno-assembly-hours"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Tampere slot capacity is not in the facts. The reversal assumes Tampere can take six orders while holding engineering work, so this is unverified.",
+      "finding": "Brno headcount is flat with hires equal to leavers each month, so backfill is not closing the gap. The sub-300 hours claim in the reactions is not supported by any file value.",
       "kind": "weakness",
       "actors": [
        "operations"
       ],
       "cites": [
-       "company_profile.csv#Plants",
-       "us_separator_orders_open.csv#US-SEP-2604"
+       "headcount_monthly.csv#Brno",
+       "brno_assembly_hours_weekly.csv#since-2026-09"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Moving US-SEP-2604 to -2607 to Tampere pulls engineers from European orders, which the plan says are ring-fenced; the trade-off against European capacity is not quantified.",
+      "kind": "interaction",
+      "actors": [
+       "operations"
+      ],
+      "cites": [
+       "decisions.csv#brno-assembly",
+       "company_profile.csv#Plants"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Open Brno-run orders US-SEP-2602 and -2603 carry EUR 866,250 net revenue that waits on confirmed dates by 2026-10-01; this is the exposure if Brno cannot confirm.",
+      "kind": "weakness",
+      "actors": [
+       "us_customers",
+       "operations"
+      ],
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2602",
+       "us_separator_orders_open.csv#US-SEP-2603"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "Holding list price and offering discounts only inside a floor leaves Vireon's price-loss share near 40 to 45 percent. The 8-week lead time plus firm dates is the only differentiator against Tallgrass.",
-      "kind": "weakness",
+      "finding": "Harbor Ridge commission is the channel's economic lever: August commission was EUR 1,121,238 and volume is down 16.4% yoy, so restoring quoting is worth far more than any discount.",
+      "kind": "opportunity",
       "actors": [
-       "us_competitor",
+       "harbor_ridge",
        "sales_org"
+      ],
+      "cites": [
+       "harbor_ridge_monthly.csv#last6",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Price is the leading lost-deal reason, yet Sales holds list price with no discount. US separator list price sits at 101.1, and 40% of August losses were on price, so the hold conflicts with win rate.",
+      "kind": "interaction",
+      "actors": [
+       "sales_org",
+       "us_competitor"
       ],
       "cites": [
        "us_lost_deals_price_share_monthly.csv#last8",
@@ -1730,21 +2665,7 @@
       "euro_impact": "medium"
      },
      {
-      "finding": "Open orders 2604 to 2607 carry net revenue of EUR 1,516,130 and Harbor Ridge commission of EUR 452,870. Losing these to the ultimatum removes most of the ledger's US margin base.",
-      "kind": "weakness",
-      "actors": [
-       "harbor_ridge",
-       "sales_org"
-      ],
-      "cites": [
-       "us_separator_orders_open.csv#US-SEP-2604",
-       "us_separator_orders_open.csv#US-SEP-2607",
-       "harbor_ridge_monthly.csv#last6"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "Service renewal lapses after discount requests are recorded in three contracts, yet the ledger reports zero lapses. Discount-led renewal recovery is a risk the ledger does not show.",
+      "finding": "Lapsed US service renewals total about EUR 280,000 a year and stay lapsed under the no-discount rule, a recurring revenue leak.",
       "kind": "weakness",
       "actors": [
        "us_customers",
@@ -1758,61 +2679,45 @@
       "euro_impact": "medium"
      },
      {
-      "finding": "The Harbor Ridge 2026-09-15 date and the customer 2026-10-01 date both depend on one Tampere slot confirmation. Confirming it by 09-08 serves both.",
-      "kind": "interaction",
+      "finding": "Firm Tampere dates on US-SEP-2604 to -2607 are the cleanest path to unlock Harbor Ridge and protect the Juniper Reach order (EUR 381,920 net), which is the first order the delay-cost clause targets.",
+      "kind": "opportunity",
       "actors": [
+       "operations",
        "harbor_ridge",
-       "us_customers",
        "sales_org"
       ],
       "cites": [
-       "decisions.csv#brno-assembly",
-       "us_separator_orders_open.csv#US-SEP-2602"
+       "us_separator_orders_open.csv#US-SEP-2604",
+       "harbor_ridge_monthly.csv#last6"
       ],
       "euro_impact": "high"
      },
      {
-      "finding": "The US tariff end-probability reads 25 percent with no recorded instrument reading or tripwire outcome. A policy shift is possible even though trade policy holds settings through November.",
+      "finding": "Southeast Asia is a separate chain: shortlisting needs written service response times and references, and the HCMC centre is already on every shortlist. US supply fixes do not transfer to SEA tenders.",
+      "kind": "interaction",
+      "actors": [
+       "sea_customers",
+       "sea_competitor"
+      ],
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "sites.csv#Singapore",
+       "dosing_pump_market_annual.csv#2025-1"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The ledger's tariff-end probability (25%) has no recorded reading or outcome; treat it as unverified and not a basis for pricing change.",
       "kind": "weakness",
       "actors": [
        "trade_policy",
        "sales_org"
       ],
       "cites": [
-       "us_tariffs_end_probability_daily.csv",
-       "instruments.csv#tariff-rate",
-       "instrument_readings.csv#tariff-rate-1"
+       "instrument_readings.csv#tariff-rate-1",
+       "decisions.csv#hold-us-prices"
       ],
-      "euro_impact": "medium"
-     },
-     {
-      "finding": "A firm Tampere date with an 8-week offer answers Tallgrass directly. Harbor Ridge has said it will resume quoting once shipments run on time, so an on-time first shipment reopens the channel.",
-      "kind": "opportunity",
-      "actors": [
-       "sales_org",
-       "harbor_ridge",
-       "us_competitor"
-      ],
-      "cites": [
-       "harbor_ridge_monthly.csv#last6",
-       "events_log.csv#2026-05-14-13",
-       "us_separator_orders_open.csv#US-SEP-2604"
-      ],
-      "euro_impact": "high"
-     },
-     {
-      "finding": "SE Asia separator pricing is near par and the tariff is 0 percent. Vireon can defend on written service response times rather than price, meeting the HCMC centre on every shortlist.",
-      "kind": "opportunity",
-      "actors": [
-       "sea_customers",
-       "sea_competitor"
-      ],
-      "cites": [
-       "price_position_monthly.csv#latest",
-       "tariff_schedule.csv#Singapore-5",
-       "events_log.csv#2026-02-01-11"
-      ],
-      "euro_impact": "medium"
+      "euro_impact": "low"
      }
     ],
     "surprise": null
@@ -1820,50 +2725,476 @@
    "company": {
     "options": [
      {
-      "response": "Stay the course: Brno assembles all US separator orders per the 2026-09-01 decision.",
-      "pros": "No reversal cost and keeps the adopted staffing plan intact.",
-      "cons": "Weekly Brno hours are below the 300-hour line and the 400 tripwire, and headcount is 375 with leavers at or above hires. Harbor Ridge needs Tampere dates by 2026-09-15.",
-      "chosen": false
+      "response": "Stay the course: Brno assembles all US separator orders, including US-SEP-2604 to -2607, with backfill hiring.",
+      "pros": "Keeps the original single-site plan and keeps Tampere engineers on European orders. Brno's ledger margin base is 30.8% on the open US book (us_separator_orders_open.csv).",
+      "cons": "Brno hours are unverified because the weekly file has no values, and the brief reports hours below 300. Harbor Ridge needs firm dates by 2026-09-15, which Brno cannot yet confirm."
      },
      {
-      "response": "Split: Tampere assembles US-SEP-2604 to -2607 now; Brno keeps US-SEP-2602 and -2603 until hours recover.",
-      "pros": "Gives Harbor Ridge the Tampere dates it needs fastest while Brno retains some work.",
-      "cons": "Two sites to coordinate. Brno cannot firm dates for Jessamine Bend and Brindlemoor by 2026-10-01 while hours sit below the tripwire.",
-      "chosen": false
+      "response": "Gated hybrid: Tampere takes US-SEP-2604 to -2607 on a capped engineer allocation; Brno keeps US-SEP-2602, -2603 and the rest; firm dates only after Brno hours are logged.",
+      "pros": "Meets Harbor Ridge's committed set without betting all US volume on unverified Brno hours. European orders stay ring-fenced.",
+      "cons": "Two sites to coordinate and a capped allocation that limits Tampere. Brno hours still have to be logged weekly from 2026-09-08 before any Brno-run date can be quoted."
      },
      {
-      "response": "Full reversal: Tampere assembles all open US orders (2602 to 2607); Brno focuses on backfill and hour recovery.",
-      "pros": "One build site with firm dates for all distributor and utility buyers. Protects most of the 30.8% margin on open orders.",
-      "cons": "Tampere slot capacity is unconfirmed. Tampere engineering must absorb the load and stay on standby.",
-      "chosen": true
+      "response": "Move all US separator assembly to Tampere now and release Brno's capacity to backfill.",
+      "pros": "Gives the most certain near-term delivery for all seven open US orders, which are the largest margin pool at 876,729 EUR (us_separator_orders_open.csv).",
+      "cons": "Pulls engineers off European orders, which the brief says must be ring-fenced. Tampere is the fallback for the committed set only, so capacity for the full US queue is unproven."
      }
     ],
     "chosen": {
-     "response": "Full reversal to Tampere for all open US separator orders (2602 to 2607), with Brno on backfill and hour recovery.",
-     "why": "Brno hours are below the 400 tripwire and the 300 not-holding line, while Harbor Ridge and both utilities need firm Tampere dates. Open US orders carry 876,729 EUR margin at 30.8% net of 2.849M revenue, which depends on shipping on time.",
-     "change_course_if": "Tampere cannot confirm written slots by 2026-09-08 (then split), or Brno weekly US assembly hours stay above 400 for consecutive weeks with leavers below hires (then revert)."
+     "response": "Gated hybrid: Tampere takes US-SEP-2604 to -2607 on a capped allocation; Brno keeps the rest; quote firm dates for Brno-run orders only after hours are confirmed.",
+     "why": "It protects the Harbor Ridge-committed margin and the 30.8% open-book margin while keeping European orders ring-fenced. Customer renewals remain at 94.4% (us_service_renewals_quarterly.csv). Assumes Brno hours stay below 300 until backfill lands.",
+     "change_course_if": "Shift more US work to Tampere if Brno's logged weekly US assembly hours stay below 400 for consecutive weeks from 2026-09-08. Revert to Brno-only if hours recover above 400 and the file is populated. Also reassess once the tariff-end instrument has a recorded value, since the current entry is null (us_tariffs_end_probability_daily.csv)."
     },
     "cites": [
      "us_separator_orders_open.csv",
-     "us_lost_deals_price_share_monthly.csv",
      "us_service_renewals_quarterly.csv",
-     "us_tariffs_end_probability_daily.csv"
-    ],
-    "assumptions": [
-     "Tampere has capacity for all six open orders; not in facts.",
-     "Ledger counts 7 US orders while the rounds name 6 (2602 to 2607); the mapping is unverified.",
-     "Delay-cost clause exposure is not quantified in facts.",
-     "The 25% tariff-end probability is unreliable: recorded_value is null (instrument drift), so it is not used in the decision.",
-     "Brno weekly hours are referenced only against thresholds; no actual weekly figures are given."
+     "us_tariffs_end_probability_daily.csv",
+     "us_lost_deals_price_share_monthly.csv"
     ]
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_duty_process_pct": [
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4,
+      41.4
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4,
+      94.4
+     ],
+     "hr_effort_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ],
+     "brno_us_hours_week": [
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_spend_eur_m": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "sea_price_vs_local": [
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4,
+      100.4
+     ],
+     "sales_effort_sea_index": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+     ]
+    },
+    "gross_margin_2y_eur": 385609131.99,
+    "delta_vs_previous_round_eur": 0.0,
+    "drivers": [],
+    "vs_no_move_eur": 0.0,
+    "by_market_2y_eur": {
+     "Nordics": 132783408.0,
+     "Rest of Europe": 186863410.0,
+     "United States": 44159175.99,
+     "Southeast Asia": 21803138.0
+    },
+    "components_2y_eur": {
+     "other_markets": 319646818.0,
+     "us_pumps": 19590708.08,
+     "us_separators": 8139764.1,
+     "us_service": 16473282.83,
+     "hr_rebate": -44579.02,
+     "us_spend": 0.0,
+     "sea_equipment": 14230752.0,
+     "sea_service": 7572386.0,
+     "sea_spend": 0.0
+    }
    }
   }
  ],
+ "waterfall": [],
+ "world_summary": {
+  "no_move_gross_margin_2y_eur": 385609131.99,
+  "final_gross_margin_2y_eur": 385609131.99,
+  "total_change_eur": 0.0,
+  "waterfall_sum_eur": 0,
+  "lever_effects_valid": 0,
+  "lever_effects_invalid": 0,
+  "lever_effects_valid_pct": null,
+  "control_lever_mismatches": 0,
+  "assumptions": {
+   "SEA_REV_PER_EUR": 3.0,
+   "US_REV_PER_EUR": 3.0,
+   "RAMP_MONTHS": 9.0,
+   "SPEND_MONTHS": 12.0,
+   "HR_EFFORT_ELASTICITY": 1.0,
+   "WIP_FINAL_ASSEMBLY": 0.9,
+   "WIP_IN_ASSEMBLY": 0.5,
+   "SEA_ELASTICITY_TRANSFER": 1.0
+  }
+ },
  "debrief": {
   "findings": [
    {
     "id": "F1",
-    "finding": "The Brno 400-hour assumption carries the adopted decision, but the weekly hours file is empty and the tripwire has no recorded reading. Reported sub-300 hours already breach the line, yet the decision stays adopted.",
+    "finding": "The Brno decision rests on a 400-hour weekly assumption. The weekly hours file has no values, so the tripwire cannot be tested. The instrument is read every 31 days, but the tripwire is weekly.",
     "kind": "weakness",
     "first_round": 1,
     "actors": [
@@ -1873,56 +3204,49 @@
     "cites": [
      "assumptions.csv#brno-hours",
      "brno_assembly_hours_weekly.csv#since-2026-09",
-     "instruments.csv#brno-assembly-hours",
-     "decisions.csv#brno-assembly"
+     "instruments.csv#brno-assembly-hours"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F2",
-    "finding": "Two build plans are live: the adopted Brno-for-US decision and the Tampere reversal. No single firm build site exists, so no firm ship date can be given to Harbor Ridge or US buyers.",
+    "finding": "Brno headcount is flat at 375, with leavers matching or exceeding hires in June and August. The 400-hour load is at real risk, and backfill alone may not lift hours.",
     "kind": "weakness",
-    "first_round": 2,
+    "first_round": 1,
     "actors": [
-     "operations",
-     "harbor_ridge",
-     "sales_org"
+     "operations"
     ],
     "cites": [
-     "decisions.csv#brno-assembly",
-     "headcount_monthly.csv#Brno",
-     "us_separator_orders_open.csv#US-SEP-2604"
+     "headcount_monthly.csv#Brno"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F3",
-    "finding": "Tampere slot capacity for six orders is not in the facts. One written slot confirmation by 2026-09-08 gates both the Harbor Ridge date (09-15) and the customer date (10-01).",
-    "kind": "weakness",
-    "first_round": 3,
+    "finding": "Harbor Ridge has paused new Vireon quotes and wants firm dates plus a delay-cost clause, which shifts DDP delay and duty risk onto Vireon. Its commission is 23% of list, August commission was EUR 1,121,238, and volume is down 16.4% yoy, so restoring quoting is worth more than any discount.",
+    "kind": "interaction",
+    "first_round": 1,
     "actors": [
-     "operations",
      "harbor_ridge",
-     "us_customers"
+     "us_customers",
+     "sales_org"
     ],
     "cites": [
-     "company_profile.csv#Plants",
-     "us_separator_orders_open.csv#US-SEP-2604",
-     "decisions.csv#brno-assembly"
+     "company_profile.csv#Harbor Ridge commercial model",
+     "harbor_ridge_monthly.csv#last6"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F4",
-    "finding": "Open orders 2604 to 2607 carry net revenue of EUR 1,516,130 and Harbor Ridge commission of EUR 452,870. Harbor Ridge commission fell from EUR 1.54m in May to EUR 1.12m in August, so its incentive to keep quoting is weakening.",
+    "finding": "Ledger shows 7 open US orders at EUR 3.7M list and EUR 2.849M net. The cited order files cover only 6 orders, and US-SEP-2605 to -2607 have no cited figures, so total exposure is unverified.",
     "kind": "weakness",
-    "first_round": 2,
+    "first_round": 1,
     "actors": [
-     "harbor_ridge",
-     "sales_org"
+     "operations",
+     "harbor_ridge"
     ],
     "cites": [
-     "harbor_ridge_monthly.csv#last6",
      "us_separator_orders_open.csv#US-SEP-2604",
      "us_separator_orders_open.csv#US-SEP-2607"
     ],
@@ -1930,85 +3254,102 @@
    },
    {
     "id": "F5",
-    "finding": "Harbor Ridge will resume Vireon quotes only after the first Tampere shipment ships on time. A firm Tampere date with the 8-week offer answers Tallgrass directly and can reopen the channel.",
-    "kind": "opportunity",
+    "finding": "Brno-run orders US-SEP-2602 and -2603 carry EUR 866,250 net that waits on confirmed dates due by 2026-10-01. This is the exposure if Brno cannot confirm hours.",
+    "kind": "weakness",
     "first_round": 3,
     "actors": [
-     "sales_org",
-     "harbor_ridge",
-     "us_competitor"
+     "us_customers",
+     "operations"
     ],
     "cites": [
-     "harbor_ridge_monthly.csv#last6",
-     "events_log.csv#2026-05-14-13",
-     "us_separator_orders_open.csv#US-SEP-2604"
+     "us_separator_orders_open.csv#US-SEP-2602",
+     "us_separator_orders_open.csv#US-SEP-2603"
     ],
     "euro_impact": "high"
    },
    {
     "id": "F6",
-    "finding": "About 40 to 50 percent of recent US lost deals are lost on price, while Vireon's price sits near par (101.1). Holding list price and discounting only inside a floor leaves share loss; firm delivery is the only differentiator against Tallgrass.",
-    "kind": "weakness",
-    "first_round": 1,
+    "finding": "Firm, capped Tampere dates on US-SEP-2604 to -2607 are the cleanest route to unlock Harbor Ridge and protect the Juniper Reach order (EUR 381,920 net), the first order the delay-cost clause targets.",
+    "kind": "opportunity",
+    "first_round": 2,
     "actors": [
-     "us_competitor",
+     "operations",
+     "harbor_ridge",
      "sales_org"
     ],
     "cites": [
-     "us_lost_deals_price_share_monthly.csv#last8",
-     "us_pipeline_deals.csv#summary",
-     "price_position_monthly.csv#latest"
+     "us_separator_orders_open.csv#US-SEP-2604",
+     "harbor_ridge_monthly.csv#last6",
+     "decisions.csv#brno-assembly"
     ],
-    "euro_impact": "medium"
+    "euro_impact": "high"
    },
    {
     "id": "F7",
-    "finding": "Tampere standby for US orders conflicts with keeping Tampere for European orders. A Brno shortfall would shift cost onto European delivery.",
+    "finding": "Tampere takes US-SEP-2604 to -2607 under a capped engineer allocation, drawing on the same engineers that support ring-fenced European orders. The trade-off is untested, and no Tampere capacity figure exists in the facts.",
     "kind": "interaction",
-    "first_round": 1,
+    "first_round": 2,
     "actors": [
-     "operations",
-     "us_customers"
+     "operations"
     ],
     "cites": [
+     "events_log.csv#2026-09-01-19",
+     "company_profile.csv#Plants",
      "decisions.csv#brno-assembly"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F8",
-    "finding": "Tampere assembly cost is not in the facts, so post-move order margin is unknown. The delay-cost clause demanded by Harbor Ridge and buyers is also unpriced.",
-    "kind": "weakness",
-    "first_round": 2,
+    "finding": "Price is the leading lost-deal reason, at 40–50% of losses, with US separator list price at 101.1. Sales holds list with no discounts, which conflicts with win rate. A floor-bounded discount is an untapped option.",
+    "kind": "interaction",
+    "first_round": 1,
     "actors": [
      "sales_org",
-     "harbor_ridge",
-     "us_customers"
+     "us_competitor"
     ],
     "cites": [
-     "company_profile.csv#Plants",
-     "us_separator_orders_open.csv#US-SEP-2602",
+     "us_lost_deals_price_share_monthly.csv#last8",
+     "price_position_monthly.csv#latest",
      "decisions.csv#hold-us-prices"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F9",
-    "finding": "Brno headcount is flat at 375, with leavers at or above hires. The workforce that must deliver the 400 hours is not growing, and the September leavers push hours down.",
+    "finding": "Lapsed US service renewals total about EUR 280,000 a year and stay lapsed under the no-discount rule. This is a recurring revenue leak.",
     "kind": "weakness",
-    "first_round": 1,
+    "first_round": 3,
     "actors": [
-     "operations"
+     "us_customers",
+     "sales_org"
     ],
     "cites": [
-     "headcount_monthly.csv#Brno",
-     "events_log.csv#2026-05-14-13"
+     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+     "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+     "us_service_contract_renewals.csv#SC-US-073-2026-Q3"
     ],
     "euro_impact": "medium"
    },
    {
     "id": "F10",
-    "finding": "The US tariff end-probability reads 25 percent with no recorded instrument reading or tripwire outcome. The 10 percent repricing tripwire cannot be monitored as recorded, though settings hold through November.",
+    "finding": "Southeast Asia is a separate chain. Shortlisting needs written local service response times and references, and the HCMC centre is already on every shortlist. The Singapore team of 24, with one August leaver, must do this work alongside visits, so US supply fixes do not transfer.",
+    "kind": "interaction",
+    "first_round": 2,
+    "actors": [
+     "sea_customers",
+     "sea_competitor"
+    ],
+    "cites": [
+     "headcount_monthly.csv#Singapore",
+     "sites.csv#Singapore",
+     "events_log.csv#2026-02-01-11"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F11",
+    "finding": "The 25% tariff-end figure is a prediction market with no recorded reading or outcome. The tariff-rate instrument holds at 5%. The two should not be mixed, and the 25% figure should not drive any pricing change.",
     "kind": "weakness",
     "first_round": 1,
     "actors": [
@@ -2018,120 +3359,93 @@
     "cites": [
      "instrument_readings.csv#tariff-rate-1",
      "instruments.csv#tariff-rate",
-     "us_tariffs_end_probability_daily.csv"
-    ],
-    "euro_impact": "medium"
-   },
-   {
-    "id": "F11",
-    "finding": "Service renewals are at 94.4% with no discount-driven lapses reported, yet three contracts lapsed after discount requests. Renewals depend on written service commitments, not discounts.",
-    "kind": "interaction",
-    "first_round": 1,
-    "actors": [
-     "us_customers",
-     "sales_org"
-    ],
-    "cites": [
-     "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
-     "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
-     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
-     "us_pipeline_deals.csv#summary"
-    ],
-    "euro_impact": "low"
-   },
-   {
-    "id": "F12",
-    "finding": "The Singapore team has a recent leaver and must visit distributors and meet written commitments before November tenders. SE Asia pricing is near par and the tariff is 0 percent, so Vireon can defend on response times against the HCMC centre.",
-    "kind": "opportunity",
-    "first_round": 2,
-    "actors": [
-     "sea_competitor",
-     "sea_customers"
-    ],
-    "cites": [
-     "headcount_monthly.csv#Singapore",
-     "sites.csv#Singapore",
-     "events_log.csv#2026-02-01-11",
-     "price_position_monthly.csv#latest",
-     "tariff_schedule.csv#Singapore-5"
+     "us_tariffs_end_probability_daily.csv#monthly"
     ],
     "euro_impact": "low"
    }
   ],
   "decision_points": [
    {
-    "decide": "Ratify reversal of open US separator orders US-SEP-2602 to -2607 to Tampere and formally revise the adopted Brno-for-US decision.",
+    "decide": "Whether Brno-run firm dates are quoted at all, or Tampere is named as fallback",
     "by": "2026-09-08",
-    "on_signal": "Written Tampere slot confirmation for all six orders, and Aino Niemi's approval of the change."
+    "on_signal": "First weekly Brno US assembly hours logged from the instrument. No firm Brno date is quoted without a logged value."
    },
    {
-    "decide": "Commit firm Tampere ship dates to Harbor Ridge for US-SEP-2604 to -2607.",
+    "decide": "Commit Tampere capped allocation for US-SEP-2604 to -2607 and accept or refuse Harbor Ridge's delay-cost clause",
     "by": "2026-09-15",
-    "on_signal": "Tampere slots confirmed by 2026-09-08; Harbor Ridge's written ultimatum still open."
+    "on_signal": "Harbor Ridge's written condition received, and Tampere confirms ship dates and a capacity cap that keeps European orders ring-fenced."
    },
    {
-    "decide": "Give Jessamine Bend and Brindlemoor a written Tampere build date and firm ship dates for US-SEP-2602 and -2603, and decide whether to accept a delay-cost clause.",
+    "decide": "Confirm or move Brno-run dates for US-SEP-2602 and -2603, or name Tampere as fallback",
     "by": "2026-10-01",
-    "on_signal": "Tampere build date confirmed; delay-cost clause priced against Tampere cost, which is not yet in the facts."
+    "on_signal": "Instrument-logged Brno hours at or above 400 a week. Below that, Tampere fallback is named in writing."
    },
    {
-    "decide": "Set the Finance discount floor for Tallgrass-contested bids and hold list prices flat.",
-    "by": "Before the first September US bid",
-    "on_signal": "Price-loss share in the 40 to 50 percent band and Harbor Ridge's quote pause."
+    "decide": "Whether to introduce a floor-bounded discount on US separator bids",
+    "by": "Before Sep–Nov bid quoting (assumed: next monthly review)",
+    "on_signal": "Price share of US losses stays at 40–50% and list position stays near 101.1 in the latest readings."
    },
    {
-    "decide": "Commit written local service response times and two Vireon SE Asia references, or drop to conditional bidder.",
-    "by": "2026-10-13 (references) and 2026-10-15 (commitments)",
-    "on_signal": "Singapore team capacity to meet visits and commitments before the November tenders."
+    "decide": "Whether to commit SEA shortlist terms and references",
+    "by": "2026-09-15 for written response times; 2026-10-13 for references",
+    "on_signal": "Singapore procurement lead confirms that buyers in Indonesia and Vietnam require written response times to keep Vireon shortlisted."
+   },
+   {
+    "decide": "Whether any tariff-driven price change is made",
+    "by": "2026-09-03 (next tariff-rate reading, due about this date)",
+    "on_signal": "Reading published on the 31-day cadence. Any change requires the tariff-rate instrument, not the prediction market."
    }
   ],
   "tripwires": [
    {
-    "question": "Is Brno US separator assembly holding at 400 hours a week?",
-    "look_at": "brno_assembly_hours_weekly.csv#since-2026-09 and instruments.csv#brno-assembly-hours",
-    "holding": "At or above 400 hours a week, with the weekly reading published by 2026-09-08.",
-    "weakened": "Between 300 and 400 hours a week, or the weekly file stays empty.",
-    "not_holding": "Below 300 hours a week. The surprise reports this line already breached.",
-    "revisit_when": "Now. The adopted decision's 400-hour line is breached and the weekly reading is due by 2026-09-08."
+    "question": "Is Brno US separator assembly at or above 400 hours a week?",
+    "look_at": "brno_assembly_hours_weekly.csv#since-2026-09 (instrument brno-assembly-hours)",
+    "holding": "Weekly values logged from 2026-09-08 and at or above 400.",
+    "weakened": "Values between 300 and 400, or the instrument is read only every 31 days.",
+    "not_holding": "Values below 300, or the file remains empty so the figure cannot be verified.",
+    "revisit_when": "Any logged week below 400, or the file is still empty on 2026-09-08."
    },
    {
-    "question": "Will Harbor Ridge resume quoting Vireon separators?",
-    "look_at": "harbor_ridge_monthly.csv#last6 and Tampere shipment records for US-SEP-2604 to -2607",
-    "holding": "Firm Tampere dates confirmed by 2026-09-15 and the first Tampere shipment ships on time.",
-    "weakened": "Firm dates confirmed late, or Harbor Ridge commission keeps falling from its August level.",
-    "not_holding": "Written notice ending distribution on the four open orders, or the quote pause continues after the first shipment.",
-    "revisit_when": "2026-09-15, and again at each Tampere shipment date."
+    "question": "Has Harbor Ridge accepted the Tampere-confirmed dates and lifted its quote stop?",
+    "look_at": "harbor_ridge_monthly.csv#last6 and Harbor Ridge's written condition by 2026-09-15",
+    "holding": "Written acceptance of firm dates for US-SEP-2604 to -2607 with the delay-cost clause, and quoting resumes.",
+    "weakened": "Acceptance received but the first committed order has not yet shipped on time.",
+    "not_holding": "No written acceptance by 2026-09-15, or Harbor Ridge routes further bids to Tallgrass.",
+    "revisit_when": "2026-09-15, or the first committed order's ship date."
    },
    {
-    "question": "Is the US price-loss share falling as firm delivery dates reach buyers?",
-    "look_at": "us_lost_deals_price_share_monthly.csv#last8 and us_pipeline_deals.csv#summary",
-    "holding": "Share of lost deals on price falls below the recent 40 to 50 percent band.",
-    "weakened": "Share stays inside the 40 to 50 percent band with Tallgrass bids unchanged.",
-    "not_holding": "Share rises further, or Tallgrass keeps winning bids on its 8-week offer.",
-    "revisit_when": "Monthly, through the September to November 2026 bid window."
+    "question": "Is the list-price hold costing US separator wins?",
+    "look_at": "us_lost_deals_price_share_monthly.csv#last8 and price_position_monthly.csv#latest",
+    "holding": "Price share of losses stays below the current 40–50% and position stays near 101.1.",
+    "weakened": "Price share stays at 40–50% with no change in position.",
+    "not_holding": "Price share rises further while the list hold continues, with confirmed lost bids to Tallgrass.",
+    "revisit_when": "Next monthly loss reading, before Sep–Nov bid quoting."
    },
    {
-    "question": "Has the US tariff end-probability reached the 10 percent repricing line?",
-    "look_at": "instrument_readings.csv#tariff-rate-1 and us_tariffs_end_probability_daily.csv",
-    "holding": "No ad hoc policy change; settings hold through November and the reading stays under 10 percent.",
-    "weakened": "A recorded reading above 10 percent, or a missing reading on the 31-day cadence.",
-    "not_holding": "A confirmed change to US tariff settings on EU process equipment.",
-    "revisit_when": "At each 31-day US tariff-rate publication through November 2026."
+    "question": "Is the US tariff on EU process equipment still at 5%?",
+    "look_at": "instrument_readings.csv#tariff-rate-1 and the next tariff-rate reading",
+    "holding": "Reading published on schedule at 5%.",
+    "weakened": "Reading delayed or published without a clear value.",
+    "not_holding": "Any reading other than 5%. The 25% prediction-market figure does not count as a reading.",
+    "revisit_when": "Next reading, due about 2026-09-03."
    }
   ],
   "strengthen": [
-   "Get Tampere to confirm written slots for all six open orders by 2026-09-08, which serves both the 09-15 and 10-01 dates.",
-   "Have Finance price the Tampere assembly cost and the delay-cost clause before any firm date is promised.",
-   "Lead every Tallgrass-contested bid with the 8-week lead time and a firm Tampere date, and report win/loss weekly.",
-   "Formally log the Brno tripwire as fired and publish weekly Brno US hours from 2026-09-08.",
-   "Protect renewals with written service response times rather than discounts, and staff the Singapore visits before November tenders."
+   "Get the Brno hours instrument populated and read weekly, not every 31 days, before any Brno-run firm date is quoted.",
+   "Verify the 7 open US orders and EUR 3.7M list figure, including US-SEP-2605 to -2607, before committing delay-cost terms.",
+   "Set Tampere's capped allocation in writing with a specific engineer count, and ring-fence European orders explicitly.",
+   "Add a hiring plan for Brno to close the leaver gap, and review the US hiring freeze against confirmed Harbor Ridge volume.",
+   "Replace the flat-price hold with a floor-bounded discount on US bids where price is the stated loss reason.",
+   "Pursue renewal of the about EUR 280,000 lapsed US service contracts with a limited discount, not a blanket freeze.",
+   "Run SEA shortlisting as its own workstream, with written response times and references, separate from US supply fixes."
   ],
   "assumptions": [
-   "The 10 percent repricing line applies to the US tariff end-probability reading.",
-   "Tampere can take six orders in the window; this is not verified in the facts.",
-   "Tampere assembly cost and margin are unknown; no figure is used here.",
-   "The 40 to 50 percent price-loss band is read as the threshold for judging share movement; no official target is given.",
-   "The 2026-05-14-13 and 2026-02-01-11 events are cited as recorded; their full content is not in the facts."
+   "The 400-hour threshold is taken from the decision record and is unverified because the hours file has no values.",
+   "Tampere capacity is not quantified in the facts, so the size of the capped allocation is a Operations decision.",
+   "The 7-order ledger figure is used for total exposure; only 6 orders are cited in the order files.",
+   "The next monthly review date is assumed to be the decision point for the discount question.",
+   "The Juniper Reach order is taken to be US-SEP-2604, as the facts state.",
+   "The Singapore team size of 24 is taken from headcount_monthly.csv as cited."
   ]
  }
 }
