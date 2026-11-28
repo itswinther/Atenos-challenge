@@ -188,7 +188,7 @@ function renderDecide() {
   const tg = el("div", "trig"); tg.style.marginTop = "14px"; add(tg, el("span", "tag sig", "Trigger"), " ", d.trigger); add(box, tg);
   add(box, el("h2", null, "Signals to watch"));
   const sg = el("div", "sigs");
-  d.signals.forEach(x => { const r = el("div"); add(r, x.name, el("br"), el("span", "chip", x.file)); add(sg, r); });
+  d.signals.forEach(x => { const r = el("div"); { const ch = el("span", "chip", x.file); ch.title = x.file; add(r, x.name, el("br"), ch); } add(sg, r); });
   add(box, sg);
 }
 function canPick(id) { return !!moveCfg(id) && (!isReplayOnly() || id === S.cfg.replay.move); }
@@ -265,8 +265,8 @@ function cellNode(c, actor, idx, r) {
   const x = reactionOf(round, actor);
   const sum = sumRows(rowsFor(round, actor));
   const gi = gist(x);
-  const l1 = el("div", "gist", gi.text); if (gi.more > 0) add(l1, el("span", "more", "+" + gi.more + " more"));
-  const so = setsOff(round, actor), l2 = el("div", "l2"); add(l2, eur(sum, "ce")); if (so > 0) add(l2, setsOffTag(so));
+  const l1 = el("div", "gist", gi.text); l1.title = gi.text + (gi.more > 0 ? " (+" + gi.more + " more)" : ""); if (gi.more > 0) add(l1, el("span", "more", "+" + gi.more + " more"));
+  const mc = mainChain(round), so = mc && mc.first === actor ? mc.n : 0, l2 = el("div", "l2"); add(l2, eur(sum, "ce")); if (so > 0) add(l2, setsOffTag(so));
   add(d, l1, l2);
   if (S.sel && S.sel.k === "cell" && S.sel.round === c && S.sel.actor === actor) d.className += " sel";
   d.onclick = () => select({k: "cell", round: c, actor});
@@ -278,7 +278,7 @@ function vireonCell(c, round) {
   if (!known) { d.className += " empty"; return d; }
   if (!round && !inProgress(c)) { d.className += " empty"; return d; }
   const label = c === 1 ? moveShort(g.move) : splitOption(vireonText(c)).label;
-  d.appendChild(el("div", "gist vl", label));
+  { const vl = el("div", "gist vl", label); vl.title = c === 1 ? ((moveCfg(g.move) || {}).title || label) : vireonText(c); d.appendChild(vl); }
   if (round) { const rows = rowsFor(round, "vireon"); if (rows.length && shown(c, 8)) add(d, eur(sumRows(rows), "ce")); }
   if (S.sel && S.sel.k === "vireon" && S.sel.round === c) d.className += " sel";
   d.onclick = () => select({k: "vireon", round: c});
@@ -332,9 +332,9 @@ function renderBoard(area) {
       add(h, el("div", "h1", "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000))));
     } else if (r && !revealing(c)) {
       add(h, el("div", "h1", "Round " + c));
-      const mv = biggestMover(r); if (mv) { const l2 = el("div", "h2"); add(l2, mv.text, eur(mv.sum)); add(h, l2); }
+      const mv = biggestMover(r); if (mv) { const l2 = el("div", "h2"); add(l2, mv.text, eur(mv.sum)); l2.title = mv.text + fm(mv.sum); add(h, l2); }
       const n = ordActors(r).filter(a => near0(sumRows(rowsFor(r, a)))).length + (ACTORS.length - ordActors(r).length);
-      if (n > 0) add(h, el("div", "sub", n + " of " + ACTORS.length + " with no priced effect"));
+      if (n > 0) h.title = n + " of " + ACTORS.length + " with no priced effect";
       if (S.sel && S.sel.k === "round" && S.sel.round === c) h.className += " sel";
       h.onclick = () => select({k: "round", round: c});
     } else { add(h, el("div", "h1", "Round " + c)); if (!r) add(h, el("div", "sub", "to play")); h.style.cursor = "default"; }
@@ -418,6 +418,15 @@ function renderMobileBoard(area) {
 
 /* chain connectors (brief 6.1): SVG paths in each round column's left gutter */
 function validSteps(ch) { return ch.steps.filter((a, k) => LANE_IDS.has(a) && ch.steps.indexOf(a) === k); }
+function mainChain(round) {
+  let best = null;
+  (round.chains || []).forEach(ch => {
+    const st = validSteps(ch); if (st.length < 2) return;
+    const v = Math.abs(sumRows(rowsFor(round, st[0])));
+    if (!best || v > best.v) best = {v, first: st[0], n: st.length - 1};
+  });
+  return best;
+}
 function setsOff(round, actor) {
   const down = new Set();
   (round.chains || []).forEach(ch => { const st = validSteps(ch); if (st.length > 1 && st[0] === actor) st.slice(1).forEach(a => down.add(a)); });
@@ -533,7 +542,15 @@ function renderEvalH(vals) {
 
 /* ---------- drawer ---------- */
 function sec(d, label) { return add(d, el("div", "lbl", label)); }
-function chipsOf(d, cites) { const w = el("div"); (cites || []).forEach(k => add(w, el("span", "chip", k))); return add(d, w); }
+function chipsOf(d, cites) {
+  const w = el("div");
+  (cites || []).forEach(k => {
+    const c = el("span", "chip cite"), i = String(k).indexOf("#"); c.title = k;
+    if (i > 0) add(c, el("span", "cf", k.slice(0, i)), el("span", "cf", k.slice(i))); else add(c, el("span", "cf", k));
+    add(w, c);
+  });
+  return add(d, w);
+}
 function euroLines(d, rows) {
   const w = el("div", "rows");
   if (!rows.length) add(w, el("div", null, "No priced effect this round."));
@@ -683,17 +700,16 @@ function submitResponse() {
 }
 function renderOutcomeBar(bar) {
   const g = S.game, o = g.outcome, grid = el("div", "ab-grid"), left = el("div"), side = el("div", "ab-side");
-  const l1 = el("div", "res1"); add(l1, "Result: ", eur(o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur), " vs doing nothing over 24 months · one play, not a forecast"); add(left, l1);
-  const l2 = el("div", "res2");
-  if (o.hold_baseline_eur != null && o.vs_hold_eur != null) {
-    add(l2, "Move rows ", eur(o.move_sum_eur), " minus the doing-nothing baseline ", eur(o.hold_baseline_eur), " = ", eur(o.vs_hold_eur));
-    if (!o.reconciles) l2.appendChild(el("span", "amberbox", " The rows do not add up to the result; treat it with caution."));
-    add(l2, el("span", "small muted", "  (computed by the ledger)"));
-  } else add(l2, "The doing-nothing baseline is not available for this play, so the rows cannot be reconciled to the result.");
-  add(left, l2);
+  const l1 = el("div", "res1"), vh = o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur;
+  add(l1, "Result: ", eur(vh), " vs doing nothing over 24 months");
+  if (o.hold_baseline_eur != null && o.vs_hold_eur != null) add(l1, el("span", "rec", " = move rows "), eur(o.move_sum_eur), el("span", "rec", " minus the doing-nothing baseline "), eur(o.hold_baseline_eur));
+  add(l1, el("span", "rec", " · one play, not a forecast · computed by the ledger"));
+  if (o.hold_baseline_eur != null && o.vs_hold_eur != null && !o.reconciles) add(l1, el("span", "amberbox", " The rows do not add up to the result; treat it with caution."));
+  if (o.hold_baseline_eur == null || o.vs_hold_eur == null) add(l1, el("span", "rec", " The doing-nothing baseline is not available, so the rows cannot be reconciled."));
+  add(left, l1);
   if (o.findings.length) {
     add(left, el("h3", null, "What the debrief found"));
-    o.findings.slice(0, 5).forEach((f, i) => {
+    o.findings.slice(0, 3).forEach((f, i) => {
       const r = el("div", "find" + (S.sel && S.sel.k === "finding" && S.sel.i === i ? " sel" : ""));
       const tx = el("span", null, cut(f.finding, 140)); tx.title = f.finding; add(r, el("span", "tag", findingKind(f.kind)), tx);
       r.onclick = () => select({k: "finding", i}); r.tabIndex = 0; r.onkeydown = e => { if (e.key === "Enter") { e.stopPropagation(); select({k: "finding", i}); } };
