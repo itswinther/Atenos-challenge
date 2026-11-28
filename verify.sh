@@ -49,6 +49,7 @@ step "backtest leak probe: 0 leaks"        "$PY" -I eval/backtest.py --probe
 step "backtest judge sanity (offline)"     env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --check
 step "backtest runs saw no later facts"    "$PY" -I eval/backtest.py --audit
 step "backtest scores replay offline"      env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score
+step "backtest leadership-baseline scores replay offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score --lead
 step "world model unit checks"            "$PY" -I sim/world.py
 step "typed run replays offline"          env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --typed --run-id eng-sea-all-in-s1
 step "typed run: waterfall = total, >=80% lever effects valid" "$PY" -I sim/engine.py --check runs/eng-sea-all-in-s1/transcript.json

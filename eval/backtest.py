@@ -11,8 +11,11 @@ Usage:
   python -I eval/backtest.py --probe          leak probe: outcome words in everything a prompt can see; exit 1 on a leak
   python -I eval/backtest.py --check          judge sanity per case: key vs itself -> all items, empty -> 0
   python -I eval/backtest.py --run [--cases renew,hold,brno]   seeds 1,2 x {simulation, baseline}; writes runs/bt-*
+  python -I eval/backtest.py --run --lead [--cases ...]   leadership-view baselines bt-<case>-lead-s<seed> (run sequentially)
+  python -I eval/backtest.py --score --lead [--strict]   simulation vs leadership-view baseline (K1') vs god-view baseline
   python -I eval/backtest.py --audit          post-run: every fact id given to a prompt was visible at the case date
   python -I eval/backtest.py --score [--json PATH]   score recorded runs (replays from the LLM cache)
+  python -I eval/backtest.py --score --strict [--json PATH]   post-hoc robustness: the judge also requires the direction
 
 Two leaks outside the CSVs are closed here, the same way for the simulation and the baseline (so their prompts stay
 comparable): the ledger's fixed 15%-duty scenario (names the October tariff before it was known; dropped before
@@ -91,9 +94,12 @@ PROBES = [
 ]
 
 
+_FULL_STATE = ledger.baseline_state  # the unpatched ledger (backtest_world patches ledger.baseline_state itself)
+
+
 def masked_state() -> dict:
     """ledger.baseline_state() without the parts that name later outcomes (see module docstring)."""
-    s = ledger.baseline_state()
+    s = _FULL_STATE()
     d = data.as_of()
     if d and d < "2026-10-21":
         s.pop("us_separators_at_15pct", None)
@@ -116,21 +122,23 @@ def _rewrite(text: str, as_of: str) -> str:
 
 @contextmanager
 def backtest_world(as_of: str):
-    """Patch, for the duration of one run: the ledger state both prompts see, and the actor prompt's case date."""
+    """Patch, for the duration of one run: the ledger state both prompts see, and the actor prompt's case date.
+    sim.ledger.baseline_state is patched too, so visibility.ledger_for (the leadership view's ledger, which imports
+    it at call time) is masked the same way."""
     import sim.engine as engine
     import eval.baseline as baseline
-    orig_engine, orig_base, orig_chat = engine.baseline_state, baseline.baseline_state, llm.chat_json
+    orig_engine, orig_base, orig_chat, orig_ledger = engine.baseline_state, baseline.baseline_state, llm.chat_json, ledger.baseline_state
 
     def chat_json(messages, **kw):
         msgs = [{**m, "content": _rewrite(m["content"], as_of)} for m in messages]
         return orig_chat(msgs, **kw)
 
-    engine.baseline_state = baseline.baseline_state = masked_state
+    engine.baseline_state = baseline.baseline_state = ledger.baseline_state = masked_state
     llm.chat_json = chat_json
     try:
         yield
     finally:
-        engine.baseline_state, baseline.baseline_state, llm.chat_json = orig_engine, orig_base, orig_chat
+        engine.baseline_state, baseline.baseline_state, llm.chat_json, ledger.baseline_state = orig_engine, orig_base, orig_chat, orig_ledger
         data.set_as_of(None)
 
 
@@ -157,6 +165,13 @@ def visible_texts(as_of: str) -> list[tuple[str, str]]:
         out.append(("ledger(masked)", json.dumps(masked_state())))
     finally:
         data.set_as_of(None)
+    from sim import visibility  # the leadership view's ledger, exactly as its baseline gets it inside backtest_world
+    with backtest_world(as_of):
+        data.set_as_of(as_of)
+        lead = visibility.ledger_for("leadership")
+        full = masked_state()
+    assert all(full.get(k) == v for k, v in lead.items()), "leadership ledger is not a subset of the masked ledger"
+    out.append(("ledger(leadership, masked)", json.dumps(lead)))
     m = move_for(case["case_id"])
     out.append(("move", m["title"] + " " + m["text"]))
     from sim.actors import ACTORS  # the static part of every actor prompt (the query only steers retrieval)
@@ -182,8 +197,14 @@ def probe() -> tuple[list[str], int]:
     return lines, leaks
 
 
-def judge(findings: list[dict], case_id: str, label: str) -> dict:
-    """Same approach as eval/score.py: Sonnet, temperature 0, one finding per key item, same mechanism not topic."""
+STRICT_RULE = (" STRICT RULE: a finding matches only if it states the direction of the response: what rises or falls, "
+               "who does what, or what is asked for. A finding that only says an assumption is untested, unverified, "
+               "load-bearing, fragile or at risk, or that something is uncertain, does not match.")
+
+
+def judge(findings: list[dict], case_id: str, label: str, strict: bool = False) -> dict:
+    """Same approach as eval/score.py: Sonnet, temperature 0, one finding per key item, same mechanism not topic.
+    `strict` (post-hoc robustness check, --strict): adds STRICT_RULE; the default prompt is unchanged so it replays."""
     items = CASES[case_id]["items"]
     if not findings:
         return {"label": label, "hits": [], "n_key": len(items), "n_findings": 0, "items": []}
@@ -194,12 +215,13 @@ def judge(findings: list[dict], case_id: str, label: str) -> dict:
                                       "(same actors or levers, same direction). Same topic is not enough: a finding that "
                                       "mentions tariffs in general does not match a tariff that rises, and a finding about "
                                       "staffing in general does not match fitters who resign. Exact numbers need not match. "
-                                      "If none matches, use null. Answer with one JSON object only."},
+                                      "If none matches, use null. Answer with one JSON object only."
+                                      + (STRICT_RULE if strict else "")},
         {"role": "user", "content": f"WHAT REALLY HAPPENED:\n{json.dumps([{'id': k['id'], 'response': k['response']} for k in items], ensure_ascii=False)}\n\n"
                                     f"FINDINGS:\n{json.dumps(fl, ensure_ascii=False)}\n\n"
                                     'JSON: {"items": [{"key_id": str, "finding_id": str or null, "why": "max 20 words"}]}'},
     ]
-    out = llm.chat_json(msgs, model=JUDGE, seed=0, temperature=0.0, tag=f"judge-bt:{label}")
+    out = llm.chat_json(msgs, model=JUDGE, seed=0, temperature=0.0, tag=f"judge-bt{'-strict' if strict else ''}:{label}")
     ids = {f["id"] for f in fl}
     keyids = {k["id"] for k in items}
     hits = sorted({i["key_id"] for i in out.get("items", []) if i.get("finding_id") in ids and i.get("key_id") in keyids})
@@ -212,10 +234,10 @@ def lead_days(case_id: str, key_id: str) -> int:
     return (_date.fromisoformat(k["date_known"]) - _date.fromisoformat(c["as_of"])).days
 
 
-def check() -> int:
+def check(strict: bool = False) -> int:
     ok = True
     for cid, c in CASES.items():
-        full = judge([{"id": f"F{i + 1}", "finding": k["response"]} for i, k in enumerate(c["items"])], cid, f"sanity-key-{cid}")
+        full = judge([{"id": f"F{i + 1}", "finding": k["response"]} for i, k in enumerate(c["items"])], cid, f"sanity-key-{cid}", strict)
         empty = judge([], cid, f"sanity-empty-{cid}")
         good = len(full["hits"]) == full["n_key"] and not empty["hits"]
         ok &= good
@@ -227,14 +249,26 @@ def run_ids(case_id: str, seed: int) -> tuple[str, str]:
     return f"bt-{case_id}-s{seed}", f"bt-{case_id}-base-s{seed}"
 
 
-def run_all(case_ids: list[str], model_key: str = "haiku") -> None:
-    """One process per case (sim.data's as-of date is process-global, so cases must not share a process)."""
+def lead_run_id(case_id: str, seed: int) -> str:
+    """The leadership-view baseline (board pack only; kill criterion K1')."""
+    return f"bt-{case_id}-lead-s{seed}"
+
+
+def run_all(case_ids: list[str], model_key: str = "haiku", lead: bool = False) -> None:
+    """One process per case (sim.data's as-of date is process-global, so cases must not share a process).
+    `lead`: run only the leadership-view baselines bt-<case>-lead-s<seed>. Run these sequentially: concurrent runs
+    with identical prompts overwrite each other's cache entry."""
     from sim import engine
     import eval.baseline as baseline
     for cid in case_ids:
         c = CASES[cid]
         move = move_for(cid)
         for seed in SEEDS:
+            if lead:
+                print(f"{cid} lead seed {seed}: spent before ${llm.spent_usd():.3f}", file=sys.stderr)
+                with backtest_world(c["as_of"]):
+                    baseline.run(move, seed, model_key, view="leadership", as_of=c["as_of"], run_id=lead_run_id(cid, seed))
+                continue
             sim_id, base_id = run_ids(cid, seed)
             print(f"{cid} seed {seed}: spent before ${llm.spent_usd():.3f}", file=sys.stderr)
             with backtest_world(c["as_of"]):
@@ -243,19 +277,20 @@ def run_all(case_ids: list[str], model_key: str = "haiku") -> None:
                 baseline.run(move, seed, model_key, view="god", as_of=c["as_of"], run_id=base_id)
 
 
-def score_all() -> dict:
+def score_all(strict: bool = False, lead: bool = False) -> dict:
     res = {"judge": JUDGE, "key_sha256_note": "see evidence/backtest-key-freeze.txt", "cases": {}}
     for cid in CASES:
         row = {}
         for seed in SEEDS:
-            for cond, rid in zip(("sim", "base"), run_ids(cid, seed)):
+            conds = list(zip(("sim", "base"), run_ids(cid, seed))) + ([("lead", lead_run_id(cid, seed))] if lead else [])
+            for cond, rid in conds:
                 p = ROOT / "runs" / rid / "transcript.json"
                 if not p.exists():
                     row[f"{cond}-s{seed}"] = None
                     continue
                 t = json.loads(p.read_text(encoding="utf-8"))
                 assert t.get("as_of") == CASES[cid]["as_of"], f"{rid} was not run at the case's as_of"
-                s = judge(t["debrief"].get("findings", []), cid, rid)
+                s = judge(t["debrief"].get("findings", []), cid, rid, strict)
                 s["lead_days"] = {k: lead_days(cid, k) for k in s["hits"]}
                 row[f"{cond}-s{seed}"] = s
         res["cases"][cid] = row
@@ -273,7 +308,7 @@ def audit() -> tuple[list[str], int]:
         finally:
             data.set_as_of(None)
         for seed in SEEDS:
-            for rid in run_ids(cid, seed):
+            for rid in (*run_ids(cid, seed), lead_run_id(cid, seed)):
                 p = ROOT / "runs" / rid / "transcript.json"
                 if not p.exists():
                     lines.append(f"skip {rid}: not run")
@@ -294,6 +329,27 @@ def audit() -> tuple[list[str], int]:
                              f"{c['as_of']}{(' ' + ', '.join(bad[:5])) if bad else ''}; {len(ghost)} cited ids not in the "
                              f"visible facts (invented or mistyped ids, not given){(': ' + ', '.join(ghost[:4])) if ghost else ''}")
     return lines, bad_total
+
+
+def table_lead_md(res: dict) -> str:
+    """Simulation vs the leadership-view baseline (K1') and the god-view baseline, per case."""
+    cols = ("sim-s1", "sim-s2", "lead-s1", "lead-s2", "base-s1", "base-s2")
+    L = ["| case (as_of) | key | sim s1 | sim s2 | leadership baseline s1 | leadership baseline s2 | god baseline s1 | god baseline s2 |",
+         "|---|---|---|---|---|---|---|---|"]
+    tot, nkey = {k: 0 for k in cols}, 0
+    for cid, row in res["cases"].items():
+        nkey += len(CASES[cid]["items"])
+        cells = []
+        for k in cols:
+            s = row.get(k)
+            if s is None:
+                cells.append("not run")
+                continue
+            tot[k] += len(s["hits"])
+            cells.append(f"{len(s['hits'])}/{s['n_key']} ({', '.join(h.split('-')[0] for h in s['hits']) or '-'})")
+        L.append(f"| {cid} ({CASES[cid]['as_of']}) | {len(CASES[cid]['items'])} | " + " | ".join(cells) + " |")
+    L.append(f"| **total** | {nkey} | " + " | ".join(f"**{tot[k]}/{nkey}**" for k in cols) + " |")
+    return "\n".join(L)
 
 
 def table_md(res: dict) -> str:
@@ -324,6 +380,8 @@ if __name__ == "__main__":
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--audit", action="store_true")
+    ap.add_argument("--lead", action="store_true", help="with --run: only the leadership-view baselines; with --score: add them")
+    ap.add_argument("--strict", action="store_true", help="with --score: post-hoc strict judge (direction must be stated)")
     ap.add_argument("--run", action="store_true")
     ap.add_argument("--cases", default=",".join(CASES), help="comma-separated case ids for --run")
     ap.add_argument("--score", action="store_true")
@@ -348,16 +406,16 @@ if __name__ == "__main__":
         print(f"{'PASS' if not leaks else 'FAIL'}: {leaks} leaks")
         sys.exit(1 if leaks else 0)
     if a.check:
-        sys.exit(check())
+        sys.exit(check(a.strict))
     if a.audit:
         lines, bad = audit()
         print("\n".join(lines))
         print(f"{'PASS' if not bad else 'FAIL'}: {bad} fact ids given that were not visible at the case date")
         sys.exit(1 if bad else 0)
     if a.run:
-        run_all(a.cases.split(","))
+        run_all(a.cases.split(","), lead=a.lead)
     if a.score:
-        res = score_all()
-        print(table_md(res))
+        res = score_all(a.strict, a.lead)
+        print(table_lead_md(res) if a.lead else table_md(res))
         if a.json:
             Path(a.json).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")

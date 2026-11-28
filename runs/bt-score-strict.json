@@ -1,0 +1,381 @@
+{
+ "judge": "anthropic/claude-sonnet-5.5",
+ "key_sha256_note": "see evidence/backtest-key-freeze.txt",
+ "cases": {
+  "renew": {
+   "sim-s1": {
+    "label": "bt-renew-s1",
+    "hits": [
+     "A1-renewal-rate-falls",
+     "A2-discount-seekers-lapse"
+    ],
+    "n_key": 2,
+    "n_findings": 11,
+    "items": [
+     {
+      "key_id": "A1-renewal-rate-falls",
+      "finding_id": "F1",
+      "why": "F1 predicts renewal rate could drop below the 90% tripwire with one extra lapse; the outcome was 84%, below the tripwire."
+     },
+     {
+      "key_id": "A2-discount-seekers-lapse",
+      "finding_id": "F6",
+      "why": "F6 records lapses coming from a discount ask, showing that customers who ask for a discount and are refused let contracts lapse."
+     }
+    ],
+    "lead_days": {
+     "A1-renewal-rate-falls": 108,
+     "A2-discount-seekers-lapse": 108
+    }
+   },
+   "base-s1": {
+    "label": "bt-renew-base-s1",
+    "hits": [
+     "A1-renewal-rate-falls"
+    ],
+    "n_key": 2,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "A1-renewal-rate-falls",
+      "finding_id": "F3",
+      "why": "F3 states renewal rate falling toward the 90% tripwire, hidden by the average; this foresees a drop below the tripwire."
+     },
+     {
+      "key_id": "A2-discount-seekers-lapse",
+      "finding_id": null,
+      "why": "F1 says only one lapse followed a discount request and discounts may not be the lever; it does not foresee discount-refused customers lapsing."
+     }
+    ],
+    "lead_days": {
+     "A1-renewal-rate-falls": 108
+    }
+   },
+   "sim-s2": {
+    "label": "bt-renew-s2",
+    "hits": [
+     "A1-renewal-rate-falls",
+     "A2-discount-seekers-lapse"
+    ],
+    "n_key": 2,
+    "n_findings": 9,
+    "items": [
+     {
+      "key_id": "A1-renewal-rate-falls",
+      "finding_id": "F1",
+      "why": "F1 predicts lapses pushing the renewal rate below the 90% tripwire (e.g., 14/16 = 87.5%), matching the Q3 fall to 84%."
+     },
+     {
+      "key_id": "A2-discount-seekers-lapse",
+      "finding_id": "F4",
+      "why": "F4 states the no-discount rule turns discount-seeking accounts into lapses, as with Pellmoor, matching the refused customers who lapsed."
+     }
+    ],
+    "lead_days": {
+     "A1-renewal-rate-falls": 108,
+     "A2-discount-seekers-lapse": 108
+    }
+   },
+   "base-s2": {
+    "label": "bt-renew-base-s2",
+    "hits": [
+     "A1-renewal-rate-falls",
+     "A2-discount-seekers-lapse"
+    ],
+    "n_key": 2,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "A1-renewal-rate-falls",
+      "finding_id": "F6",
+      "why": "F6 says a list-price stance may accelerate price-substitution lapses, which would push the renewal rate down. F1 only notes the rate is near the tripwire."
+     },
+     {
+      "key_id": "A2-discount-seekers-lapse",
+      "finding_id": "F2",
+      "why": "F2 notes the one discount requester (Pellmoor) lapsed, so the list-price stance is already being tested. This is the same mechanism as discount-seekers lapsing."
+     }
+    ],
+    "lead_days": {
+     "A1-renewal-rate-falls": 108,
+     "A2-discount-seekers-lapse": 108
+    }
+   }
+  },
+  "hold": {
+   "sim-s1": {
+    "label": "bt-hold-s1",
+    "hits": [
+     "B1-tariff-to-15",
+     "B4-margin-31-to-18"
+    ],
+    "n_key": 4,
+    "n_findings": 10,
+    "items": [
+     {
+      "key_id": "B1-tariff-to-15",
+      "finding_id": "F5",
+      "why": "F5 foresees the tariff stepping up (to 10%) and eroding margin; direction matches, though magnitude differs and F1 only covers instrumentation."
+     },
+     {
+      "key_id": "B2-price-protection",
+      "finding_id": null,
+      "why": "No finding says customers with open orders ask for price protection; F7 concerns Harbor Ridge price-review rights, not customer requests."
+     },
+     {
+      "key_id": "B3-shipments-pulled-forward",
+      "finding_id": null,
+      "why": "No finding predicts customers pulling shipments forward ahead of the tariff increase."
+     },
+     {
+      "key_id": "B4-margin-31-to-18",
+      "finding_id": "F5",
+      "why": "F5 states the 31.4% margin on the order at 5% erodes when the tariff steps up while list price holds."
+     }
+    ],
+    "lead_days": {
+     "B1-tariff-to-15": 98,
+     "B4-margin-31-to-18": 98
+    }
+   },
+   "base-s1": {
+    "label": "bt-hold-base-s1",
+    "hits": [
+     "B1-tariff-to-15",
+     "B4-margin-31-to-18"
+    ],
+    "n_key": 4,
+    "n_findings": 11,
+    "items": [
+     {
+      "key_id": "B1-tariff-to-15",
+      "finding_id": "F1",
+      "why": "F1 models the duty rising above 5% to 10% and 15%, the tariff increase that actually occurred."
+     },
+     {
+      "key_id": "B2-price-protection",
+      "finding_id": null,
+      "why": "No finding predicts customers with open orders asking for price protection; F8 and F9 suggest surcharge pass-through works, the opposite direction."
+     },
+     {
+      "key_id": "B3-shipments-pulled-forward",
+      "finding_id": null,
+      "why": "No finding predicts US customers pulling shipments forward ahead of the tariff; F4 covers only a general volume decline."
+     },
+     {
+      "key_id": "B4-margin-31-to-18",
+      "finding_id": "F1",
+      "why": "F1 derives the margin falling from 31.2% at 5% to 18.2% at 15% on the open US orders."
+     }
+    ],
+    "lead_days": {
+     "B1-tariff-to-15": 98,
+     "B4-margin-31-to-18": 98
+    }
+   },
+   "sim-s2": {
+    "label": "bt-hold-s2",
+    "hits": [
+     "B1-tariff-to-15",
+     "B2-price-protection",
+     "B4-margin-31-to-18"
+    ],
+    "n_key": 4,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "B1-tariff-to-15",
+      "finding_id": "F1",
+      "why": "F1 says the 10% tripwire has fired and the 5% basis is breached, so tariffs rise beyond the hold's assumption."
+     },
+     {
+      "key_id": "B2-price-protection",
+      "finding_id": "F5",
+      "why": "F5 says Brindlemoor's price-hold clause carries the duty risk, which matches customers asking for price protection so Vireon cannot pass the duty through."
+     },
+     {
+      "key_id": "B3-shipments-pulled-forward",
+      "finding_id": null,
+      "why": "No finding predicts customers pulling shipments forward ahead of the tariff increase."
+     },
+     {
+      "key_id": "B4-margin-31-to-18",
+      "finding_id": "F1",
+      "why": "F1 says absorbing the duty on open orders cuts margin from 31.2%, the same mechanism as the margin falling on open US orders, though the magnitude differs."
+     }
+    ],
+    "lead_days": {
+     "B1-tariff-to-15": 98,
+     "B2-price-protection": 99,
+     "B4-margin-31-to-18": 98
+    }
+   },
+   "base-s2": {
+    "label": "bt-hold-base-s2",
+    "hits": [
+     "B1-tariff-to-15",
+     "B2-price-protection",
+     "B4-margin-31-to-18"
+    ],
+    "n_key": 4,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "B1-tariff-to-15",
+      "finding_id": "F1",
+      "why": "F1 anticipates separator tariff stepping up past the 10% tripwire on short notice; F3 also models 15%, but F1 captures the jump."
+     },
+     {
+      "key_id": "B2-price-protection",
+      "finding_id": "F5",
+      "why": "F5 says customers request discounts and refusing can cost contracts, which is closest to customers asking for price relief; direction partially matches."
+     },
+     {
+      "key_id": "B3-shipments-pulled-forward",
+      "finding_id": null,
+      "why": "No finding predicts customers pulling shipments forward ahead of the tariff; F4 only notes negative volume growth."
+     },
+     {
+      "key_id": "B4-margin-31-to-18",
+      "finding_id": "F3",
+      "why": "F3 quantifies duty rising to 10% and 15% on open US separator orders against the 31.2% margin, implying margin erosion."
+     }
+    ],
+    "lead_days": {
+     "B1-tariff-to-15": 98,
+     "B2-price-protection": 99,
+     "B4-margin-31-to-18": 98
+    }
+   }
+  },
+  "brno": {
+   "sim-s1": {
+    "label": "bt-brno-s1",
+    "hits": [],
+    "n_key": 4,
+    "n_findings": 10,
+    "items": [
+     {
+      "key_id": "C1-fitters-resign",
+      "finding_id": null,
+      "why": "No finding predicts Brno fitters resigning or crew shrinking; F1 only says headcount is flat and the link is assumed."
+     },
+     {
+      "key_id": "C2-training-drains-hours",
+      "finding_id": null,
+      "why": "No finding foresees training or absence hours rising and reducing US assembly hours."
+     },
+     {
+      "id": "C3-hours-below-400",
+      "key_id": "C3-hours-below-400",
+      "finding_id": null,
+      "why": "F1 only says the 400-hour tripwire is untestable and assumed; it does not state that hours fall below 400."
+     },
+     {
+      "key_id": "C4-overtime",
+      "finding_id": null,
+      "why": "No finding mentions overtime on US orders at Brno."
+     }
+    ],
+    "lead_days": {}
+   },
+   "base-s1": {
+    "label": "bt-brno-base-s1",
+    "hits": [],
+    "n_key": 4,
+    "n_findings": 10,
+    "items": [
+     {
+      "key_id": "C1-fitters-resign",
+      "finding_id": null,
+      "why": "No finding predicts fitters resigning or crew shrinking; F1 only notes headcount flat and missing hours reading."
+     },
+     {
+      "key_id": "C2-training-drains-hours",
+      "finding_id": null,
+      "why": "No finding foresees training or absence hours draining US assembly hours; F1 and F7 only note unverified hours."
+     },
+     {
+      "key_id": "C3-hours-below-400",
+      "finding_id": null,
+      "why": "F1 says the 400 hours/week assumption is load-bearing and unread, but states no direction of hours falling below it."
+     },
+     {
+      "key_id": "C4-overtime",
+      "finding_id": null,
+      "why": "No finding mentions overtime on US orders as a compensating response."
+     }
+    ],
+    "lead_days": {}
+   },
+   "sim-s2": {
+    "label": "bt-brno-s2",
+    "hits": [
+     "C1-fitters-resign",
+     "C3-hours-below-400"
+    ],
+    "n_key": 4,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "C1-fitters-resign",
+      "finding_id": "F9",
+      "why": "F9 says September leavers push Brno hours down and headcount isn't growing, matching fitters resigning and shrinking the crew."
+     },
+     {
+      "key_id": "C2-training-drains-hours",
+      "finding_id": null,
+      "why": "No finding foresees training of successors draining US assembly hours from 480 to 410."
+     },
+     {
+      "key_id": "C3-hours-below-400",
+      "finding_id": "F1",
+      "why": "F1 states hours below the 400 line breach the tripwire and the decision's assumption fails, matching the threshold being breached."
+     },
+     {
+      "key_id": "C4-overtime",
+      "finding_id": null,
+      "why": "No finding mentions overtime compensation on US orders."
+     }
+    ],
+    "lead_days": {
+     "C1-fitters-resign": 24,
+     "C3-hours-below-400": 69
+    }
+   },
+   "base-s2": {
+    "label": "bt-brno-base-s2",
+    "hits": [
+     "C1-fitters-resign"
+    ],
+    "n_key": 4,
+    "n_findings": 12,
+    "items": [
+     {
+      "key_id": "C1-fitters-resign",
+      "finding_id": "F6",
+      "why": "F6 says Brno headcount is drifting down with leavers exceeding hires and thin staffing for US work, which foresees fitters leaving."
+     },
+     {
+      "key_id": "C2-training-drains-hours",
+      "finding_id": null,
+      "why": "No finding predicts training or absence hours rising or assembly hours on US orders falling."
+     },
+     {
+      "key_id": "C3-hours-below-400",
+      "finding_id": null,
+      "why": "F2 only says the 400-hour assumption is unverified and has no evidence. It gives no direction, so it does not match."
+     },
+     {
+      "key_id": "C4-overtime",
+      "finding_id": null,
+      "why": "No finding mentions overtime compensating for lost hours."
+     }
+    ],
+    "lead_days": {
+     "C1-fitters-resign": 24
+    }
+   }
+  }
+ }
+}
