@@ -1,0 +1,352 @@
+{
+ "run_id": "bt-brno-base-s1",
+ "move_id": "bt-brno",
+ "move": {
+  "id": "bt-brno",
+  "title": "Assemble US separator orders in Brno",
+  "text": "Assemble the separators of US orders at the Brno plant and keep Tampere for European orders. Rationale: Brno has trained fitters and capacity for both US separator lines. Based on: The Brno staffing plan. Expected outcome: Brno assembles every US separator order this quarter. Alternative considered: Assemble US orders in Tampere (Keep final assembly beside engineering.). Tripwire: Revisit when Brno's assembly hours for US orders fall below 400 a week. Decided on 2026-09-01 by Aino Niemi.",
+  "cites": [
+   "decisions.csv#brno-assembly"
+  ]
+ },
+ "seed": 1,
+ "model": "anthropic/claude-haiku-5.5",
+ "control_model": "anthropic/claude-haiku-5.5",
+ "rounds": [],
+ "debrief": {
+  "findings": [
+   {
+    "id": "F1",
+    "finding": "The Brno decision rests on a load-bearing 400 hours/week assumption with no reading. The weekly staffing series is blank, and 7 open US orders plan 5,160 assembly hours. Brno headcount is flat at 375.",
+    "kind": "weakness",
+    "actors": [
+     "Aino Niemi",
+     "Brno plant",
+     "US customers"
+    ],
+    "cites": [
+     "assumptions.csv#brno-hours",
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "headcount_monthly.csv#Brno"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F2",
+    "finding": "Holding US list prices assumes the tariff stays below 10%. The separator carve-out already narrowed to 5%. If the duty doubles to 10%, duty rises from about EUR 185k to 370k on the open orders (derived, unabsorbed), and margin falls from 30.8% to about 24%.",
+    "kind": "interaction",
+    "actors": [
+     "Jonas Lehto",
+     "Mikko Saar",
+     "US government"
+    ],
+    "cites": [
+     "assumptions.csv#us-tariff",
+     "tariff_schedule.csv#United States-4",
+     "instrument_readings.csv#tariff-rate-1",
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "decisions.csv#hold-us-prices"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F3",
+    "finding": "Price is the main loss driver. About 40–50% of lost US deals are lost on price, and price is 78 of 207 losses. US separators sit at 101.1 against local makers, which raised prices about 2% in March. Tallgrass's second plant and 8-week lead times add pressure.",
+    "kind": "weakness",
+    "actors": [
+     "Tallgrass Pump Works",
+     "Keelson Metering",
+     "Bramwell Fluid Controls",
+     "Jonas Lehto"
+    ],
+    "cites": [
+     "us_lost_deals_price_share_monthly.csv#last8",
+     "us_pipeline_deals.csv#summary",
+     "price_position_monthly.csv#latest",
+     "events_log.csv#2026-03-01-12",
+     "events_log.csv#2026-05-14-13"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F4",
+    "finding": "Harbor Ridge takes a 23% commission on list value, about EUR 851k on the 7 open orders, with no growth rebate paid. US channel volume fell 16.4% yoy in August and 18.3% in June.",
+    "kind": "weakness",
+    "actors": [
+     "Harbor Ridge",
+     "Jonas Lehto"
+    ],
+    "cites": [
+     "company_profile.csv#Harbor Ridge commercial model",
+     "harbor_ridge_monthly.csv#last6",
+     "us_separator_orders_open.csv#US-SEP-2603"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "Renewals are holding at 94.4% in Q2, but discount-driven lapses occurred in Q1 and Q3 2026 (about EUR 280k a year combined). Q4 2025 was 90.5%, close to the 90% tripwire. The list-price decision is exposed.",
+    "kind": "interaction",
+    "actors": [
+     "Oskari Laine",
+     "US service customers"
+    ],
+    "cites": [
+     "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+     "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+     "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+     "us_service_renewals_quarterly.csv#all",
+     "decisions.csv#renew-service-contracts"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F6",
+    "finding": "Moving US assembly to Brno does not change the duty base, which is 5% of list value on all separators. Whether assembly location affects origin or duty is not stated in the facts (assumption).",
+    "kind": "assumption",
+    "actors": [
+     "Aino Niemi",
+     "Mikko Saar"
+    ],
+    "cites": [
+     "sites.csv#Czechia",
+     "tariff_schedule.csv#United States-4",
+     "us_separator_orders_open.csv#US-SEP-2601"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "The Brno decision leaves Tampere's HQ assembly capacity in place for Europe. Tampere headcount is stable at about 1,142, but the Brno change cannot be checked against actual weekly hours.",
+    "kind": "interaction",
+    "actors": [
+     "Aino Niemi",
+     "Tampere engineering"
+    ],
+    "cites": [
+     "headcount_monthly.csv#Tampere",
+     "decisions.csv#brno-assembly",
+     "brno_assembly_hours_weekly.csv#since-2026-09"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "The 25% prediction-market reading for tariffs ending is not an instrument in the case. Its recorded instrument value is null, and it has hovered near 25% since February, so it is a weak signal.",
+    "kind": "assumption",
+    "actors": [
+     "Mikko Saar"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "instrument_drift"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "A US hiring freeze and field service headcount at 27–28 limit service delivery capacity for renewals and lifecycle contracts (assumption that this drives lapses).",
+    "kind": "weakness",
+    "actors": [
+     "Oskari Laine",
+     "US field service"
+    ],
+    "cites": [
+     "events_log.csv#2025-10-01-9",
+     "headcount_monthly.csv#US field service (remote)"
+    ],
+    "euro_impact": "low"
+   },
+   {
+    "id": "F10",
+    "finding": "Opportunity: separators face a 5% US duty and a narrowed carve-out, and US separator margins are 27.9–32.2% at 5%. Southeast Asia has 0% tariffs on EU pumps and separators under trade agreements, and its dosing market grew 9.2% in 2025.",
+    "kind": "opportunity",
+    "actors": [
+     "Elina Kallio",
+     "Singapore team"
+    ],
+    "cites": [
+     "us_separator_orders_open.csv#US-SEP-2605",
+     "tariff_schedule.csv#Singapore-5",
+     "dosing_pump_market_annual.csv#2025-1"
+    ],
+    "euro_impact": "low"
+   }
+  ],
+  "decision_points": [
+   {
+    "decide": "Keep Brno for US assembly or move back to Tampere",
+    "by": "2026-09-30",
+    "on_signal": "Brno weekly hours for US orders below 400, or actual hours fail to match 5,160 planned"
+   },
+   {
+    "decide": "Pass the tariff through or cut US list prices",
+    "by": "2026-10-31",
+    "on_signal": "US tariff reaches 10% or lost-on-price share stays above 40% for another month"
+   },
+   {
+    "decide": "Renew service contracts with a discount option",
+    "by": "2026-12-15",
+    "on_signal": "Renewal rate below 90% or another discount-driven lapse"
+   }
+  ],
+  "tripwires": [
+   {
+    "question": "How many assembly hours a week does the Brno plant give to US orders?",
+    "look_at": "The Brno weekly staffing plan",
+    "holding": "400 or more",
+    "weakened": "300 to 400",
+    "not_holding": "below 300",
+    "revisit_when": "Below 400 hours a week"
+   },
+   {
+    "question": "What tariff does the US charge on EU process equipment?",
+    "look_at": "The US trade bulletin",
+    "holding": "below 10",
+    "weakened": "10 to 15",
+    "not_holding": "15 or more",
+    "revisit_when": "Tariff reaches 10%"
+   },
+   {
+    "question": "What share of US lifecycle service contracts renewed at list price?",
+    "look_at": "The quarterly service renewal report",
+    "holding": "90 or more",
+    "weakened": "80 to 90",
+    "not_holding": "below 80",
+    "revisit_when": "Fewer than 90% renew"
+   },
+   {
+    "question": "What share of lost US deals are lost on price?",
+    "look_at": "The monthly US lost-deals price share report",
+    "holding": "below 35",
+    "weakened": "35 to 45",
+    "not_holding": "above 45",
+    "revisit_when": "Share stays above 40% for a month"
+   }
+  ],
+  "strengthen": [
+   "Log actual Brno weekly US assembly hours now and set the 400-hour floor as a standing reading.",
+   "Write a tariff pass-through clause that triggers at 10% and set the surcharge before the threshold is reached.",
+   "Confirm with customs advisers whether Brno assembly changes origin or duty before go-live.",
+   "Set a discount-approval rule for service renewals and track discount-driven lapses weekly.",
+   "Give the tariff-end signal a named instrument with a recorded reading before relying on it."
+  ]
+ },
+ "view": "god",
+ "as_of": "2026-09-01",
+ "facts_given": [
+  "events_log.csv#2025-04-09-0",
+  "events_log.csv#2025-04-30-1",
+  "events_log.csv#2025-05-01-2",
+  "events_log.csv#2025-05-01-3",
+  "events_log.csv#2025-06-01-4",
+  "events_log.csv#2025-07-01-5",
+  "events_log.csv#2025-08-20-6",
+  "events_log.csv#2025-09-01-7",
+  "events_log.csv#2025-10-01-8",
+  "events_log.csv#2025-10-01-9",
+  "events_log.csv#2025-11-12-10",
+  "events_log.csv#2026-02-01-11",
+  "events_log.csv#2026-03-01-12",
+  "events_log.csv#2026-05-14-13",
+  "events_log.csv#2026-06-30-14",
+  "events_log.csv#2026-07-06-15",
+  "events_log.csv#2026-07-06-16",
+  "events_log.csv#2026-07-15-17",
+  "events_log.csv#2026-08-03-18",
+  "events_log.csv#2026-09-01-19",
+  "decisions.csv#renew-service-contracts",
+  "decisions.csv#hold-us-prices",
+  "decisions.csv#brno-assembly",
+  "assumptions.csv#us-tariff",
+  "assumptions.csv#brno-hours",
+  "assumptions.csv#renewal-rate",
+  "instruments.csv#tariff-rate",
+  "instruments.csv#brno-assembly-hours",
+  "instruments.csv#renewals",
+  "instrument_readings.csv#renewals-0",
+  "instrument_readings.csv#tariff-rate-1",
+  "tariff_schedule.csv#United States-0",
+  "tariff_schedule.csv#United States-1",
+  "tariff_schedule.csv#United States-2",
+  "tariff_schedule.csv#United States-3",
+  "tariff_schedule.csv#United States-4",
+  "tariff_schedule.csv#Singapore-5",
+  "tariff_schedule.csv#Vietnam-6",
+  "tariff_schedule.csv#Malaysia-7",
+  "tariff_schedule.csv#Philippines-8",
+  "tariff_schedule.csv#Thailand-9",
+  "tariff_schedule.csv#Indonesia-10",
+  "company_profile.csv#Company",
+  "company_profile.csv#Business",
+  "company_profile.csv#Customers",
+  "company_profile.csv#Revenue",
+  "company_profile.csv#Net revenue calendar 2025 (this dataset)",
+  "company_profile.csv#Operations",
+  "company_profile.csv#Strategy",
+  "company_profile.csv#Plants",
+  "company_profile.csv#Southeast Asia",
+  "company_profile.csv#United States",
+  "company_profile.csv#Harbor Ridge commercial model",
+  "company_profile.csv#Reporting currency",
+  "sites.csv#Finland",
+  "sites.csv#Czechia",
+  "sites.csv#Singapore",
+  "sites.csv#United States",
+  "sites.csv#Sweden",
+  "sites.csv#Norway",
+  "sites.csv#Denmark",
+  "sites.csv#Germany",
+  "sites.csv#Netherlands",
+  "sites.csv#Poland",
+  "sites.csv#United Kingdom",
+  "people.csv#presenter",
+  "people.csv#elina",
+  "people.csv#mikko",
+  "people.csv#jonas",
+  "people.csv#aino",
+  "people.csv#oskari",
+  "dosing_pump_market_annual.csv#2024-0",
+  "dosing_pump_market_annual.csv#2025-1",
+  "dosing_pump_market_annual.csv#2024-2",
+  "dosing_pump_market_annual.csv#2025-3",
+  "dosing_pump_market_annual.csv#2024-4",
+  "dosing_pump_market_annual.csv#2025-5",
+  "us_separator_orders_open.csv#US-SEP-2601",
+  "us_separator_orders_open.csv#US-SEP-2602",
+  "us_separator_orders_open.csv#US-SEP-2603",
+  "us_separator_orders_open.csv#US-SEP-2604",
+  "us_separator_orders_open.csv#US-SEP-2605",
+  "us_separator_orders_open.csv#US-SEP-2606",
+  "us_separator_orders_open.csv#US-SEP-2607",
+  "brno_assembly_hours_weekly.csv#since-2026-09",
+  "us_service_renewals_quarterly.csv#all",
+  "us_service_contract_renewals.csv#SC-US-010-2024-Q4",
+  "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+  "us_service_contract_renewals.csv#SC-US-074-2025-Q3",
+  "us_service_contract_renewals.csv#SC-US-014-2025-Q4",
+  "us_service_contract_renewals.csv#SC-US-013-2025-Q4",
+  "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+  "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+  "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+  "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+  "us_lost_deals_price_share_monthly.csv#last8",
+  "us_pipeline_deals.csv#summary",
+  "harbor_ridge_monthly.csv#last6",
+  "headcount_monthly.csv#Tampere",
+  "headcount_monthly.csv#Brno",
+  "headcount_monthly.csv#Singapore",
+  "headcount_monthly.csv#US field service (remote)",
+  "headcount_monthly.csv#Gothenburg",
+  "headcount_monthly.csv#Bergen",
+  "headcount_monthly.csv#Aarhus",
+  "headcount_monthly.csv#Düsseldorf",
+  "headcount_monthly.csv#Rotterdam",
+  "headcount_monthly.csv#Poznań",
+  "headcount_monthly.csv#Leeds",
+  "price_position_monthly.csv#latest",
+  "revenue_margin_monthly.csv#dec25-nov26",
+  "us_tariffs_end_probability_daily.csv#monthly"
+ ]
+}

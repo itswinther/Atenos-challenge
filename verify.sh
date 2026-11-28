@@ -44,6 +44,11 @@ step "html report self-test"               "$PY" -I sim/html_report.py --selftes
 step "live seat replays offline (picks 1,3,2)" env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/live.py --script 1,3,2
 step "live run export matches case columns" "$PY" -I sim/export.py "$LIVE" --check
 step "live run html report renders"        "$PY" -I sim/html_report.py "$LIVE" --check
+step "backtest masks cover all 31 CSVs"    "$PY" -I eval/backtest.py --masks
+step "backtest leak probe: 0 leaks"        "$PY" -I eval/backtest.py --probe
+step "backtest judge sanity (offline)"     env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --check
+step "backtest runs saw no later facts"    "$PY" -I eval/backtest.py --audit
+step "backtest scores replay offline"      env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score
 
 if [ "$steps" -eq 0 ]; then
   echo "FAIL  no checks configured yet: add at least one step line to verify.sh"

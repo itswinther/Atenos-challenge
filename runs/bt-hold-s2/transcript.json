@@ -1,0 +1,2214 @@
+{
+ "run_id": "bt-hold-s2",
+ "move_id": "bt-hold",
+ "move": {
+  "id": "bt-hold",
+  "title": "Hold US list prices through the tariff",
+  "text": "Keep US list prices on Tampere-built separators and absorb the US tariff on EU process equipment in the margin. Rationale: At a 5 percent tariff the US equipment margin absorbs the cost. Based on: The US trade bulletin and the US margin forecast. Expected outcome: US orders keep their list price through the year. Alternative considered: Add a tariff surcharge to US invoices (Pass the tariff on and protect the margin.). Tripwire: Revisit US pricing when the tariff reaches 10 percent. Decided on 2026-07-15 by Jonas Lehto.",
+  "cites": [
+   "decisions.csv#hold-us-prices"
+  ]
+ },
+ "seed": 2,
+ "model": "anthropic/claude-haiku-5.5",
+ "control_model": "anthropic/claude-haiku-5.5",
+ "as_of": "2026-07-15",
+ "view": "god",
+ "rounds": [
+  {
+   "round": 1,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "events_log.csv#2025-06-01-4",
+      "assumptions.csv#us-tariff",
+      "headcount_monthly.csv#US field service (remote)",
+      "sites.csv#United States"
+     ],
+     "reaction": "Harbor Ridge accepts the list-price hold and stops any tariff surcharge on US invoices. In July-September 2026 I will (1) tell top US accounts in writing, by 2026-07-31, that Vireon list prices hold through the year; (2) move my sales effort to Tampere separators with lifecycle service contracts, starting with the largest accounts; (3) ask Jonas Lehto to confirm in writing by 2026-07-31 whether the hold covers pump lines.",
+     "why": "My commission is 23% of list value, so a stable list price protects my base. The rebate has paid EUR 0 for six months of volume decline, so I need volume growth to earn it. Customers buying on price certainty are my retention lever.",
+     "cites": [
+      "company_profile.csv#Harbor Ridge commercial model",
+      "company_profile.csv#United States",
+      "harbor_ridge_monthly.csv#last6",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US equipment margin",
+       "direction": "down",
+       "why": "Vireon absorbs the US tariff on EU process equipment in its margin under the adopted decision."
+      },
+      {
+       "metric": "US order volume",
+       "direction": "up",
+       "why": "Customers keep list price with no surcharge, which should support orders if the hold holds. Volume has fallen in every month of 2026 so far."
+      }
+     ],
+     "early_signal": "Monthly Harbor Ridge US volume growth turning from negative toward zero or positive, and any account pausing orders after the price-hold notice.",
+     "assumptions": [
+      "The hold on Tampere separators does not extend to EU pump lines unless Vireon confirms in writing.",
+      "Vireon's US tariff exposure stays below the 10 percent tripwire (assumptions.csv#us-tariff, owner Mikko Saar).",
+      "Competitor pricing in the US is not in the facts.",
+      "US field service headcount freeze (headcount_monthly.csv#US field service (remote)) may limit service-contract capacity; I assume Vireon can still deliver contracts I sell."
+     ]
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2025-07-01-5",
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "Tallgrass holds its US list prices through 2026-10-15 and does not add a Q3 increase. Sales leadership (owner assumed) sells the 8-week lead time from the second plant into accounts where Vireon's quotes are price-led. Targeted quotes start within 30 days, with lead time as the headline.",
+     "why": "Vireon's hold removes its price cover, and 2026 price losses are rising. Lead time is our edge, and the second plant can serve it.",
+     "cites": [
+      "events_log.csv#2026-05-14-13",
+      "us_pipeline_deals.csv#summary",
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "events_log.csv#2026-03-01-12",
+      "events_log.csv#2025-07-01-5",
+      "events_log.csv#2025-06-01-4",
+      "decisions.csv#hold-us-prices",
+      "assumptions.csv#us-tariff"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US price-driven deal losses",
+       "direction": "up",
+       "why": "Vireon holds list prices while we hold ours and push lead time, so price-sensitive buyers may still see a gap they can use against Vireon."
+      },
+      {
+       "metric": "US equipment margin",
+       "direction": "down",
+       "why": "Vireon absorbs the tariff in margin, and any competitive discounting would lower it further."
+      }
+     ],
+     "early_signal": "Vireon quote-to-win data on US pipeline deals, plus any new Vireon US price-list or surcharge notice, and monthly lost-on-price share above the 43% trailing average.",
+     "assumptions": [
+      "Tallgrass's current list price levels and sales headcount are not in the facts; the owner is assumed to be Tallgrass sales leadership.",
+      "The second plant's capacity supports 8-week lead times across the targeted accounts.",
+      "Vireon is not named in the pipeline loss-by-competitor data, so its share of the joint pipeline is unknown.",
+      "The US tariff stays below 10 percent, so Vireon has no trigger to change its US pricing in the next three months.",
+      "Tallgrass's Q3 price hold is a commercial choice; no cost data is given."
+     ]
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-11-12-10",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2025-07-01-5",
+      "events_log.csv#2026-03-01-12",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "By 2026-08-15, our SEA commercial lead keeps current separator and dosing list prices and renews top distributor agreements with firm service-response terms. By 2026-10-15, we add field-service capacity in Vietnam, matching the HCMC service presence rivals are building. We do not copy Vireon's US surcharge.",
+     "why": "Vireon's US move affects its US margin, not our SEA base. Vireon's SEA pricing sits near par, so our lever is distributor lock-in and service coverage, not price cuts.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2026-02-01-11",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Southeast Asia separator share",
+       "direction": "down",
+       "why": "Renewed distributor terms and added service capacity make it harder for Vireon to win accounts on service."
+      },
+      {
+       "metric": "Southeast Asia dosing pump price position",
+       "direction": "up",
+       "why": "If we hold price, Vireon has less room to undercut and its near-par position is less contested."
+      }
+     ],
+     "early_signal": "Monthly price-position moves in SEA for Vireon, distributor requests for re-pricing or exclusivity changes, and service tickets citing Vireon response times.",
+     "assumptions": [
+      "Our firm does not sell in the US market, so Vireon's US tariff and pricing moves do not directly change our prices there.",
+      "The HCMC service centre (events_log.csv#2026-02-01-11) belongs to a rival, not to us.",
+      "Our distributor contracts can be renewed within three months.",
+      "Vireon's price position figures show its position against local competitors in SEA."
+     ]
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "decisions.csv#renew-service-contracts",
+      "events_log.csv#2025-06-01-4",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+     ],
+     "reaction": "As Brindlemoor's buyer, I'd lock US-SEP-2603 now: get Vireon to confirm in writing that list price and no tariff surcharge apply through delivery, then sign before the 2026 surcharge risk grows. Owner: Brindlemoor procurement lead, by 2026-07-31.",
+     "why": "Vireon held list prices and is absorbing the 5% duty, but it added an 8% surcharge to US pump prices in 2025, and the stated tripwire is 10%. A written price hold removes that risk for this EUR 619,000 order.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator order retention (US-SEP-2603)",
+       "direction": "up",
+       "why": "A locked price term lowers the chance Brindlemoor delays or cancels the order."
+      },
+      {
+       "metric": "Margin on US-SEP-2603",
+       "direction": "down",
+       "why": "If the tariff rises toward the 10% tripwire and the price is held, Vireon absorbs the extra duty; the 31.4% margin is computed at 5%."
+      }
+     ],
+     "early_signal": "Whether Vireon accepts a written price-hold clause on US-SEP-2603, and any change in the US tariff rate in the trade bulletin.",
+     "assumptions": [
+      "The tariff stays at 5% until delivery.",
+      "Brindlemoor can obtain comparable separators from other suppliers (not in the facts).",
+      "Delivery date is not in the facts; the price hold is assumed to need to cover the assembly period (620 planned hours)."
+     ]
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-07-15-17",
+      "decisions.csv#hold-us-prices",
+      "company_profile.csv#Customers",
+      "events_log.csv#2025-11-12-10",
+      "sites.csv#Singapore",
+      "headcount_monthly.csv#Singapore",
+      "people.csv#jonas",
+      "dosing_pump_market_annual.csv#2025-1"
+     ],
+     "reaction": "Over Aug–Oct 2026, our Singapore sourcing team will run a competitive tender for dosing and separation pumps across Singapore, Indonesia and Vietnam. We will shortlist Vireon only if it commits in writing to local service coverage and provides Southeast Asian service references. We will also invite the regional pump maker that opened its Ho Chi Minh City centre.",
+     "why": "The US pricing decision does not change our Southeast Asia quotes. A competitor now has a local service centre in Vietnam, so local service is a stronger test of supplier fit for our water and food processing sites.",
+     "cites": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "company_profile.csv#Customers",
+      "events_log.csv#2026-07-15-17",
+      "headcount_monthly.csv#Singapore",
+      "dosing_pump_market_annual.csv#2025-1"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Southeast Asia tender shortlist placement",
+       "direction": "down",
+       "why": "Vireon must show local service commitments, and the rival with a Vietnam centre will be in the same round."
+      },
+      {
+       "metric": "Local service commitments Vireon must make in Vietnam and Indonesia",
+       "direction": "up",
+       "why": "Buyers will require written service coverage and regional references before shortlisting."
+      }
+     ],
+     "early_signal": "Vireon may see RFQs or tender documents asking for local service commitments, Southeast Asian references, or a Vietnam service plan, and whether the Ho Chi Minh City competitor is invited to shortlists.",
+     "assumptions": [
+      "US tariff and list-price decisions do not change Southeast Asia quotes or terms.",
+      "Our tender timing (Aug–Oct 2026) and scope are illustrative, not from the facts.",
+      "Local service requirements apply equally to Indonesia and Vietnam sites.",
+      "No specific tender values or volumes are known; none are invented here."
+     ]
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "instruments.csv#tariff-rate",
+      "assumptions.csv#us-tariff",
+      "tariff_schedule.csv#Vietnam-6",
+      "tariff_schedule.csv#Singapore-5",
+      "events_log.csv#2026-07-15-17",
+      "us_tariffs_end_probability_daily.csv#monthly",
+      "events_log.csv#2025-05-01-3",
+      "events_log.csv#2026-07-06-15",
+      "events_log.csv#2025-09-01-7"
+     ],
+     "reaction": "Hold the announced 5% US tariff on EU process equipment from 1 August 2026 with no increase or surcharge change in the next three months. Publish the next tariff bulletin on the 31-day cadence, reconfirming the rate, and set no review trigger before the 10% tripwire.",
+     "why": "The 5% rate is below the 10% holding band, so changing it now adds risk without a clear gain. Vireon's hold-price decision depends on a stable rate. Stability also protects US trade-policy credibility while ASEAN partners stay at 0%.",
+     "cites": [
+      "events_log.csv#2026-07-06-15",
+      "instruments.csv#tariff-rate",
+      "decisions.csv#hold-us-prices",
+      "tariff_schedule.csv#Vietnam-6",
+      "tariff_schedule.csv#Singapore-5",
+      "events_log.csv#2025-09-01-7"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US equipment margin",
+       "direction": "down",
+       "why": "Vireon absorbs the 5% tariff on EU process equipment in margin, as the hold decision states."
+      },
+      {
+       "metric": "US order price risk",
+       "direction": "down",
+       "why": "A stable 5% rate keeps the hold-price decision valid through the year."
+      }
+     ],
+     "early_signal": "The next 31-day tariff bulletin: a rate above 5% or a move toward the 10% tripwire would be the first sign the rate is changing.",
+     "assumptions": [
+      "I act as the US tariff authority; no stated US intent to raise the rate beyond 5% in the next three months.",
+      "The 15.0% effective rate on EU dosing pumps (2025-09) covers a different product scope and does not apply to process equipment now.",
+      "ASEAN procurement rules beyond the 0% tariff schedule are not in the facts; no ASEAN action is assumed.",
+      "The 5% rate applies to EU process equipment as announced; no other product scope is assumed."
+     ]
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "company_profile.csv#United States",
+      "harbor_ridge_monthly.csv#last6",
+      "assumptions.csv#us-tariff",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "people.csv#presenter",
+      "events_log.csv#2025-06-01-4",
+      "events_log.csv#2026-03-01-12"
+     ],
+     "reaction": "US sales team, with Harbor Ridge's account managers, runs a 3-month recovery push on separators at the held list price. Targeted, time-limited deal support goes only to deals that add US volume, and service-contract renewals are prioritised. No tariff surcharge is added.",
+     "why": "Harbor Ridge volume has fallen yoy in every month of 2026 and the 3% growth rebate has paid EUR 0. Winning volume back is the only way to earn that rebate. Holding list price keeps the commission base intact, so the push is funded by selective support rather than list cuts.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "events_log.csv#2026-03-01-12",
+      "assumptions.csv#us-tariff",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator volume",
+       "direction": "up",
+       "why": "Targeted deal support and renewal focus aim to reverse the yoy declines."
+      },
+      {
+       "metric": "US equipment margin",
+       "direction": "down",
+       "why": "Selective deal support reduces realised price while list is held and the tariff is absorbed."
+      },
+      {
+       "metric": "Harbor Ridge rebate payout",
+       "direction": "up",
+       "why": "Any positive volume growth would trigger the 3% rebate that is currently EUR 0."
+      }
+     ],
+     "early_signal": "Harbor Ridge monthly volume growth yoy for July and August 2026 (June was -18.3%), plus the share of US quotes that need deal support, and local pump maker list price moves.",
+     "assumptions": [
+      "Sales is measured on US volume and Harbor Ridge commission, not on realised margin (not stated in facts).",
+      "Lifecycle service contracts are not affected by the EU process equipment tariff (not stated in facts).",
+      "Discounts do not reduce the Harbor Ridge commission base, which is set on list value (per company_profile; discount effect on base assumed).",
+      "Rebate triggers on any positive yoy growth (threshold not stated in facts).",
+      "No data on current discount depth or deal pipeline size."
+     ]
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "headcount_monthly.csv#US field service (remote)",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "decisions.csv#hold-us-prices",
+      "headcount_monthly.csv#Brno",
+      "company_profile.csv#Plants",
+      "events_log.csv#2026-07-15-17",
+      "headcount_monthly.csv#Tampere",
+      "events_log.csv#2025-06-01-4",
+      "people.csv#jonas",
+      "us_separator_orders_open.csv#US-SEP-2603"
+     ],
+     "reaction": "Operations will not commit Brno capacity beyond what the 400-hour weekly US plan supports. Brno will run a staffing check before September, with a hiring plan to offset leavers. Field service will set US coverage priorities within the frozen headcount.",
+     "why": "Brno has 377 staff with hires matching leavers, while US separator work needs 400 hours a week from September. Pricing is held, so ops must protect delivery and service capacity and avoid unfunded hours.",
+     "cites": [
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "headcount_monthly.csv#Brno",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "headcount_monthly.csv#US field service (remote)",
+      "decisions.csv#hold-us-prices"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Brno assembly capacity headroom for US orders",
+       "direction": "down",
+       "why": "Plan needs 400 hours a week from September against a flat workforce with net-zero hiring."
+      },
+      {
+       "metric": "US field service coverage",
+       "direction": "down",
+       "why": "US hiring freeze with 28 headcount and one leaver in June."
+      },
+      {
+       "metric": "US-SEP-2603 gross margin",
+       "direction": "down",
+       "why": "Margin is 31.4% at 5% tariff and falls further if the tariff rises toward the 10% tripwire; duty would be about 61,900 EUR at 10%, derived from the list value."
+      }
+     ],
+     "early_signal": "Weekly Brno hours booked against the 400-hour plan, Brno leavers versus hires in July and August, US field service requests queued without an assigned engineer, and any US tariff notice moving toward 10%.",
+     "assumptions": [
+      "Tariff stays at 5% through the next three months unless a notice shows otherwise.",
+      "Brno hiring can be increased; no lead times or costs are given in the facts.",
+      "The 10% duty figure is derived from the list value, not a stated fact.",
+      "The 2025 8% surcharge on pump price lists is not assumed to apply to separators."
+     ]
+    }
+   ],
+   "control": {
+    "world_update": "Vireon holds US separator list prices and absorbs the 5% duty. Harbor Ridge, sales and Brindlemoor are moving on the hold. Tallgrass answers with lead time, Brno capacity is tight from September, and SEA rivals compete on local service. The tripwire is 10%, and the instrument shows a 19% tariff-end probability with no recorded outcome.",
+    "chains": [
+     {
+      "steps": [
+       "vireon",
+       "harbor_ridge",
+       "sales_org",
+       "us_customers"
+      ],
+      "description": "The hold removes the surcharge. Harbor Ridge tells top accounts, the recovery push starts, and Brindlemoor is asked to lock US-SEP-2603 at list.",
+      "cites": [
+       "decisions.csv#hold-us-prices",
+       "events_log.csv#2025-06-01-4",
+       "us_separator_orders_open.csv#US-SEP-2603"
+      ]
+     },
+     {
+      "steps": [
+       "vireon",
+       "us_competitor",
+       "us_customers"
+      ],
+      "description": "Tallgrass matches the price hold and sells its 8-week lead time from the second plant, so price-led buyers see a lead-time alternative.",
+      "cites": [
+       "events_log.csv#2026-05-14-13",
+       "us_pipeline_deals.csv#summary",
+       "us_lost_deals_price_share_monthly.csv#last8"
+      ]
+     },
+     {
+      "steps": [
+       "us_customers",
+       "operations",
+       "vireon"
+      ],
+      "description": "The Brindlemoor order needs 620 assembly hours. Brno's 400-hour weekly plan from September, with net-zero hiring, leaves little headroom to deliver the locked order and US service.",
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "headcount_monthly.csv#Brno"
+      ]
+     },
+     {
+      "steps": [
+       "trade_policy",
+       "vireon",
+       "us_customers"
+      ],
+      "description": "A stable 5% rate keeps the hold valid. A move to the 10% tripwire would make Vireon absorb more duty while the price is locked for Brindlemoor.",
+      "cites": [
+       "events_log.csv#2026-07-06-15",
+       "instruments.csv#tariff-rate",
+       "decisions.csv#hold-us-prices"
+      ]
+     },
+     {
+      "steps": [
+       "sea_competitor",
+       "sea_customers",
+       "vireon"
+      ],
+      "description": "A rival's Vietnam service centre and distributor lock-in lead SEA tenders to ask for local service commitments, which Vireon must match in writing.",
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "events_log.csv#2026-07-15-17",
+       "headcount_monthly.csv#Singapore"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "The tripwire is weakly defined. The decision revisits pricing at 10%, but the tariff instrument's bands and the 2025 15% EU dosing-pump duty are not reconciled with the 5% basis. Pricing is held on a threshold that may already be breached for some products.",
+      "kind": "weakness",
+      "actors": [
+       "vireon",
+       "trade_policy"
+      ],
+      "cites": [
+       "decisions.csv#hold-us-prices",
+       "instruments.csv#tariff-rate",
+       "events_log.csv#2025-09-01-7"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Price is not the only loss driver. Lost-on-price share is 50% in June, but lead time is also a loss reason, and Tallgrass's second plant targets that gap. A hold alone may not reverse losses.",
+      "kind": "weakness",
+      "actors": [
+       "us_competitor",
+       "vireon"
+      ],
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv#last8",
+       "us_pipeline_deals.csv#summary",
+       "events_log.csv#2026-05-14-13"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Brindlemoor's written price-hold clause carries the tariff risk. If the duty rises to 10%, duty on the 619,000 list value roughly doubles to about 61,900, eroding the 31.4% margin, with Brno capacity also constrained.",
+      "kind": "weakness",
+      "actors": [
+       "us_customers",
+       "operations",
+       "vireon"
+      ],
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "events_log.csv#2026-07-06-15",
+       "brno_assembly_hours_weekly.csv#since-2026-09"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Harbor Ridge is paid on list value (23% commission). A held list price protects its base, and the 3% growth rebate pays only if volume turns positive, which creates a clear incentive to back the recovery push.",
+      "kind": "opportunity",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "US separator price position is 101.6, close to par, while US dosing pumps sit at 109.2 with a 12% surcharge. Separators are the held line, so the hold may be an opening to win separator volume where pumps are overpriced.",
+      "kind": "opportunity",
+      "actors": [
+       "vireon",
+       "us_customers"
+      ],
+      "cites": [
+       "price_position_monthly.csv#latest",
+       "decisions.csv#hold-us-prices"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The SEA tender sets a service bar. Vireon needs local Vietnam and Indonesia service commitments and references, and the decision does not cover this. The hold does not protect SEA shortlists.",
+      "kind": "weakness",
+      "actors": [
+       "sea_customers",
+       "sea_competitor",
+       "vireon"
+      ],
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Southeast Asia",
+       "dosing_pump_market_annual.csv#2025-1"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The tariff-end instrument shows 19% probability, with no recorded value, time or outcome, and the tripwire-fired field is empty. The decision cannot be tested against the tripwire yet.",
+      "kind": "weakness",
+      "actors": [
+       "trade_policy",
+       "vireon"
+      ],
+      "cites": [
+       "us_tariffs_end_probability_daily.csv",
+       "instruments.csv#tariff-rate"
+      ],
+      "euro_impact": "low"
+     }
+    ],
+    "surprise": {
+     "event": "The next 31-day US trade bulletin raises the rate on EU process equipment from 5% to 10%, the tripwire, while Brindlemoor's price-hold clause is pending.",
+     "plausible_because": "The rate is a 5% level with a 10% tripwire and a weakened band at 10-15%. EU dosing pumps already faced a 15% duty in 2025, and the tariff-end probability is only 19%.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "events_log.csv#2025-09-01-7",
+      "us_tariffs_end_probability_daily.csv",
+      "us_separator_orders_open.csv#US-SEP-2603"
+     ]
+    }
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: keep US separator list prices and absorb the 10% tariff in margin.",
+      "pros": "Holds list price on the 3 open orders and the Harbor Ridge and sales commitments already made.",
+      "cons": "Margin falls below the 31.2% at 5% (us_separator_orders_open.csv). Half of lost deals cite price (us_lost_deals_price_share_monthly.csv)."
+     },
+     {
+      "response": "Pass the full tariff through as a surcharge on all US invoices.",
+      "pros": "Protects margin on new and open orders fully.",
+      "cons": "Reverses the stated hold, breaks the Harbor Ridge and Brindlemoor commitments, and risks losing price-led deals to Tallgrass."
+     },
+     {
+      "response": "Hybrid: keep the 3 open orders at list, pass the 5-point increase on new US separator quotes from the bulletin date, and keep service renewal terms unchanged.",
+      "pros": "Protects margin on new quotes while honoring open orders. Service renewals are protected, where renewal is 94.4% with zero lapses after discount requests (us_service_renewals_quarterly.csv).",
+      "cons": "Breaks the hold for new quotes. Some price-led deals may be lost."
+     }
+    ],
+    "chosen": {
+     "response": "Hybrid: keep the 3 open orders at list, pass the 5-point increase on new US separator quotes from the bulletin date, and keep service renewal terms unchanged.",
+     "why": "The 10% tripwire has fired per the surprise. Half of lost deals are price-driven, so absorbing the full increase erodes margin on every new quote. Service renewals hold without discounts, so they need no price concession.",
+     "change_course_if": "A recorded tariff-end outcome or a bulletin reverting the rate below 10%. The 19% end probability is unreliable: recorded_value and tripwire_fired_in_data are null (us_tariffs_end_probability_daily.csv)."
+    },
+    "cites": [
+     "us_separator_orders_open.csv",
+     "us_lost_deals_price_share_monthly.csv",
+     "us_service_renewals_quarterly.csv",
+     "us_tariffs_end_probability_daily.csv"
+    ],
+    "assumptions": [
+     "Tripwire firing at 10% is taken from the round-1 surprise, not from a recorded data file.",
+     "The 5-point increase applies to list value on new quotes; the tariff base is not specified in the facts.",
+     "Price-led deal losses from the hybrid option are not quantified in the facts."
+    ]
+   }
+  },
+  {
+   "round": 2,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "events_log.csv#2025-06-01-4",
+      "assumptions.csv#us-tariff",
+      "headcount_monthly.csv#US field service (remote)",
+      "sites.csv#United States"
+     ],
+     "reaction": "Harbor Ridge will honour the three open orders at list and any quote issued before the bulletin date. From the bulletin date, new US separator quotes carry the 5-point increase, and I will tell top accounts in writing by 2026-07-31 that the list-price hold has ended. I will prioritise lifecycle service renewals at unchanged terms.",
+     "why": "Our 2026 volume is falling year on year, so the rebate is at zero. Lifecycle service contracts are the lever I control. The earlier written hold promise must be corrected, not left standing, to protect account trust.",
+     "cites": [
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "decisions.csv#hold-us-prices",
+      "assumptions.csv#us-tariff",
+      "events_log.csv#2025-06-01-4",
+      "headcount_monthly.csv#US field service (remote)"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator new-quote volume via Harbor Ridge",
+       "direction": "down",
+       "why": "The 5-point increase on new quotes and the rival lead-time offer (Tallgrass) reduce conversion; volume already fell in every month of 2026 to June."
+      },
+      {
+       "metric": "US lifecycle service contract renewals",
+       "direction": "up",
+       "why": "Renewal terms are unchanged and prioritised, and US accounts are already buyers of these contracts."
+      },
+      {
+       "metric": "US separator realised price on new quotes",
+       "direction": "up",
+       "why": "The 5-point increase applies from the bulletin date on new quotes; open orders stay at list."
+      },
+      {
+       "metric": "Harbor Ridge growth rebate",
+       "direction": "down",
+       "why": "Volume growth is negative year on year, so the EUR 0 rebate is likely to continue (assumption)."
+      }
+     ],
+     "early_signal": "Quote-to-order conversion on new post-bulletin quotes, and whether Brindlemoor signs US-SEP-2603 or asks for a lock at the old price.",
+     "assumptions": [
+      "The 5-point increase flows through to Harbor Ridge list value, so commission on list value rises per unit.",
+      "The hold does not cover pump lines until Jonas Lehto confirms in writing.",
+      "Service renewal demand holds given the US field service hiring freeze (one leaver, zero hires in June 2026)."
+     ]
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2025-07-01-5",
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "Tallgrass holds US list prices through 2026-10-15 with no Q3 increase. Sales leadership (owner assumed) targets Vireon-contested quotes within 30 days, by 2026-08-14, with the 8-week second-plant lead time as the headline, starting with price-led accounts.",
+     "why": "Vireon's 10% surcharge on new quotes creates a price gap we can hold. Price is the top loss reason, and lead time is our strongest counter.",
+     "cites": [
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12",
+      "events_log.csv#2025-07-01-5",
+      "events_log.csv#2025-06-01-4",
+      "us_pipeline_deals.csv#summary",
+      "us_lost_deals_price_share_monthly.csv#last8"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Vireon win rate on price-led US quotes",
+       "direction": "down",
+       "why": "Tallgrass holds list while Vireon's new quotes carry a 5-point increase, widening the price gap."
+      },
+      {
+       "metric": "Vireon share of US separator quotes won on lead time",
+       "direction": "down",
+       "why": "Tallgrass sells 8-week delivery from its second plant, which Vireon's Brno capacity cannot match from September."
+      },
+      {
+       "metric": "Vireon price-related loss share in US pipeline",
+       "direction": "up",
+       "why": "A surcharged Vireon quote beside an unchanged Tallgrass quote raises the chance a buyer chooses on price."
+      }
+     ],
+     "early_signal": "Vireon's first 10%-surcharge quotes losing on price in August, Harbor Ridge or Brindlemoor asking for surcharge-free terms, and Vireon lead-time requests going unfilled from Brno.",
+     "assumptions": [
+      "Vireon's 5-point increase applies only to new quotes from the bulletin date and does not change open orders.",
+      "Tallgrass can hold 8-week lead times on targeted quotes within the next three months.",
+      "Sales leadership (owner assumed) can run the 30-day targeting without a new budget.",
+      "Tallgrass margin and capacity data are not in the facts, so the effects on Tallgrass margin are not stated.",
+      "Whether the hold extends beyond 2026-10-15 is undecided and will depend on the next trade bulletin.",
+      "The 10% tariff rate on EU process equipment is taken from the stated surprise and is not verified in the facts."
+     ]
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-11-12-10",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2025-07-01-5",
+      "events_log.csv#2026-03-01-12",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "Hold SEA separator and dosing list prices through Oct 2026 (our SEA commercial lead, by 2026-08-15). Renew top distributor agreements with firm service-response terms by 2026-08-15. Stay out of the US surcharge fight. Prepare a Singapore-tender bid with local service commitments and references (Aug–Oct), and add Vietnam field-service capacity by 2026-10-15.",
+     "why": "Vireon's US moves don't touch our home market. Our SEA separators sit near par, and the HCMC rival is building local service. Winning on distributor terms and service coverage protects share better than price changes.",
+     "cites": [
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2026-02-01-11",
+      "events_log.csv#2025-11-12-10",
+      "decisions.csv#hold-us-prices"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Singapore/Indonesia/Vietnam tender shortlist odds",
+       "direction": "down",
+       "why": "Vireon must commit in writing to local service coverage and provide SEA references, which it has not shown in our facts."
+      },
+      {
+       "metric": "SEA separator price-led wins",
+       "direction": "down",
+       "why": "We hold list prices at par, so Vireon cannot undercut us on price alone."
+      },
+      {
+       "metric": "Vireon US tariff-driven margin",
+       "direction": "down",
+       "why": "Vireon's 10% bulletin raise forces a choice between absorbing the duty and passing it on, which squeezes US margin."
+      }
+     ],
+     "early_signal": "Tender invitation outcomes in Aug–Oct, distributor renewal responses by 2026-08-15, and whether Vireon names SEA service staff or references.",
+     "assumptions": [
+      "Vireon's SEA sales are not directly exposed to the US tariff.",
+      "Our SEA service and distributor costs can absorb the Vietnam build without list price changes.",
+      "Tender timing follows the Aug–Oct window in the facts.",
+      "The SEA price-position figures stay current through October 2026."
+     ]
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "decisions.csv#renew-service-contracts",
+      "events_log.csv#2025-06-01-4",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+     ],
+     "reaction": "As Brindlemoor procurement lead, I request Vireon's written confirmation by 2026-07-31 that US-SEP-2603 stays at list with no tariff surcharge through delivery, even at 10%. I sign only after that. If refused, I request a competing Tallgrass quote and hold signature.",
+     "why": "The hybrid keeps open orders at list, but the 5-point increase on new quotes shows surcharge risk. Locking the order in writing before the next bulletin protects Brindlemoor. Brno capacity tightens from September, so I also need firm delivery terms.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "us_separator_orders_open.csv#US-SEP-2603"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US-SEP-2603 margin",
+       "direction": "down",
+       "why": "Holding list on this order while the duty rises from 5% to 10% means Vireon absorbs the extra duty, and the order's 31.4% margin was computed at 5%."
+      },
+      {
+       "metric": "US separator bookings secured",
+       "direction": "up",
+       "why": "A signed, written hold locks in Brindlemoor's EUR 619000 list-value order."
+      }
+     ],
+     "early_signal": "Whether Vireon confirms in writing by 2026-07-31 that the order stays at list through delivery, and whether the next bulletin reconfirms the rate.",
+     "assumptions": [
+      "US-SEP-2603 is one of the three open orders kept at list under Vireon's hybrid response.",
+      "The next 31-day bulletin date is not in the facts.",
+      "Tallgrass can quote Brindlemoor's spec with the 8-week lead time; not confirmed.",
+      "Brindlemoor's terms allow signing after written confirmation; not in the facts.",
+      "No delivery date for US-SEP-2603 is in the facts."
+     ]
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-07-15-17",
+      "decisions.csv#hold-us-prices",
+      "company_profile.csv#Customers",
+      "events_log.csv#2025-11-12-10",
+      "sites.csv#Singapore",
+      "headcount_monthly.csv#Singapore",
+      "people.csv#jonas",
+      "dosing_pump_market_annual.csv#2025-1"
+     ],
+     "reaction": "Singapore sourcing runs the Aug–Oct 2026 competitive tender for dosing and separation pumps across Singapore, Indonesia and Vietnam. We shortlist Vireon only if it commits in writing to local SEA service coverage and provides SEA service references. We also invite the regional pump maker that opened its Ho Chi Minh City centre.",
+     "why": "Service presence is the differentiator in SEA. Vireon's US pricing dispute does not change our local criteria, so we judge Vireon on local service commitments and references.",
+     "cites": [
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-02-01-11",
+      "dosing_pump_market_annual.csv#2025-1",
+      "headcount_monthly.csv#Singapore",
+      "company_profile.csv#Customers"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "SEA dosing pump shortlist and win odds",
+       "direction": "down",
+       "why": "Without written local service commitments and SEA references, Vireon is not shortlisted, and a local rival with a Ho Chi Minh City centre is invited."
+      },
+      {
+       "metric": "SEA service coverage cost",
+       "direction": "up",
+       "why": "Meeting the written service-coverage condition likely requires added field-service capacity in SEA."
+      }
+     ],
+     "early_signal": "Whether Vireon sends a written SEA service-coverage commitment and named SEA references before the tender shortlist closes in Aug–Oct 2026.",
+     "assumptions": [
+      "Tender timing (Aug–Oct 2026) and the shortlist rule come from the round narrative, not from a cited fact id.",
+      "The US tariff change to 10% and Vireon's US pricing response do not change SEA tender terms.",
+      "Vireon's SEA service response depends on the regional team's capacity, which is not in the facts.",
+      "The regional rival's Ho Chi Minh City service presence is as described in the event log."
+     ]
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "instruments.csv#tariff-rate",
+      "assumptions.csv#us-tariff",
+      "tariff_schedule.csv#Vietnam-6",
+      "tariff_schedule.csv#Singapore-5",
+      "events_log.csv#2026-07-15-17",
+      "us_tariffs_end_probability_daily.csv#monthly",
+      "events_log.csv#2025-05-01-3",
+      "events_log.csv#2026-07-06-15",
+      "events_log.csv#2025-09-01-7"
+     ],
+     "reaction": "Set the next 31-day US bulletin to raise the rate on EU process equipment from 5% to 10%, effective on publication, and hold 10% with no further increase through 2026-10-15. Set the next review trigger at 15%.",
+     "why": "The announced 5% rate is the base for the hold, and 10% is the tripwire. Holding at 10% with a 15% trigger keeps the rate in the 'weakened' band and gives business three months of visible certainty.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "instruments.csv#tariff-rate",
+      "assumptions.csv#us-tariff",
+      "events_log.csv#2026-07-06-15",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator margin on EU-origin process equipment",
+       "direction": "down",
+       "why": "The 5-point rise adds duty cost that Vireon's hold absorbs, and the US margin assumption was built on a rate below 10%."
+      },
+      {
+       "metric": "US separator list-price hold credibility",
+       "direction": "down",
+       "why": "The 10% tripwire is reached, so Vireon's stated revisit point applies and pressure to pass on the tariff rises."
+      },
+      {
+       "metric": "US order volume at held list price",
+       "direction": "down",
+       "why": "Tallgrass holds prices to 2026-10-15 and competes on lead time, so Vireon's hold is less distinctive once the duty is 10%."
+      }
+     ],
+     "early_signal": "The next 31-day US trade bulletin publication and its stated rate on EU process equipment; watch the tariff-rate instrument reading against the 10 and 15 thresholds.",
+     "assumptions": [
+      "The surprise bulletin reflects this regulator's own rate-setting action.",
+      "The 10% rate holds for three months with no new trade deal or tariff end.",
+      "The 15% review trigger is a regulator choice here, not a fact in the file.",
+      "The next bulletin date falls within the next three months under the 31-day cadence.",
+      "The 19% tariff-end market probability is not an input to this rate decision."
+     ]
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "company_profile.csv#United States",
+      "harbor_ridge_monthly.csv#last6",
+      "assumptions.csv#us-tariff",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "people.csv#presenter",
+      "events_log.csv#2025-06-01-4",
+      "events_log.csv#2026-03-01-12"
+     ],
+     "reaction": "From the bulletin date, the US sales team and Harbor Ridge pass the 5-point tariff increase on new separator quotes. The 3 open orders stay at list. Service renewal terms stay unchanged, and deal support goes only to deals that add US volume. Harbor Ridge gets written notice by 2026-07-31.",
+     "why": "The tripwire is hit, so the hold no longer covers new quotes. Harbor Ridge commission is 23% of list value, so a higher list keeps its earnings up. Open orders keep their price, and service renewals stay the protected revenue line.",
+     "cites": [
+      "decisions.csv#hold-us-prices",
+      "assumptions.csv#us-tariff",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "company_profile.csv#United States",
+      "harbor_ridge_monthly.csv#last6",
+      "events_log.csv#2025-06-01-4",
+      "events_log.csv#2026-03-01-12"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator realised list price on new quotes",
+       "direction": "up",
+       "why": "The 5-point increase applies to new quotes from the bulletin date."
+      },
+      {
+       "metric": "US separator new-quote volume",
+       "direction": "down",
+       "why": "Volume is already falling (June -18.3% yoy) and Tallgrass holds price until 2026-10-15, so price-led buyers may switch."
+      },
+      {
+       "metric": "Harbor Ridge commission per US unit",
+       "direction": "up",
+       "why": "Commission is 23% of list value, so a higher list raises the base."
+      },
+      {
+       "metric": "US service-contract renewals",
+       "direction": "up",
+       "why": "Renewal terms are unchanged and renewals are prioritised, so they remain the stable revenue line."
+      }
+     ],
+     "early_signal": "Weekly win rate and quote-to-order conversion on US separator quotes after the bulletin date, compared with Tallgrass lead-time quotes and Harbor Ridge's monthly volume growth.",
+     "assumptions": [
+      "The bulletin date falls within the next three months and the increase takes effect at that bulletin.",
+      "Sales compensation is tied to volume or commission, so the team favours deals that add volume.",
+      "Brindlemoor's price-hold clause, pending in the scenario, is not resolved in the 3 open orders' favour.",
+      "The 10% tariff is not reversed within the three-month window."
+     ]
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "headcount_monthly.csv#US field service (remote)",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "decisions.csv#hold-us-prices",
+      "headcount_monthly.csv#Brno",
+      "company_profile.csv#Plants",
+      "events_log.csv#2026-07-15-17",
+      "headcount_monthly.csv#Tampere",
+      "events_log.csv#2025-06-01-4",
+      "people.csv#jonas",
+      "us_separator_orders_open.csv#US-SEP-2603"
+     ],
+     "reaction": "Operations keeps Brno US separator work inside the 400-hour weekly plan and does not add shifts for the 3 open orders or new quotes. It sequences US-SEP-2603's 620 assembly hours across the plan, and gives Brindlemoor a delivery date only after the pre-September Brno staffing check. Field service keeps the frozen US headcount on renewals for Tampere separators.",
+     "why": "Brno hours are the binding constraint. US-SEP-2603 alone is about 1.5 weeks of the 400-hour plan. A hiring freeze in US field service and Brno leavers limit any extra capacity.",
+     "cites": [
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "headcount_monthly.csv#Brno",
+      "headcount_monthly.csv#US field service (remote)",
+      "decisions.csv#hold-us-prices"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Brno assembly hours committed per week for US orders",
+       "direction": "down",
+       "why": "Held at the 400-hour plan, with no extra hours promised against the 10% bulletin."
+      },
+      {
+       "metric": "Delivery lead time on US separator orders",
+       "direction": "up",
+       "why": "US-SEP-2603 and later orders queue behind the 400-hour weekly limit, which is the lead time Tallgrass is selling against."
+      },
+      {
+       "metric": "US field-service renewal coverage on Tampere separators",
+       "direction": "up",
+       "why": "Frozen headcount goes to priority renewals, not new coverage, so top accounts keep service."
+      },
+      {
+       "metric": "Brno attrition risk",
+       "direction": "up",
+       "why": "June had 5 leavers against 5 hires, and a tight plan with no slack raises strain on staff."
+      }
+     ],
+     "early_signal": "Weekly Brno hours booked against the 400-hour plan, Brindlemoor's response on the delivery date, and any Harbor Ridge or Tallgrass lead-time quotes in August.",
+     "assumptions": [
+      "Pricing choices (hybrid pass-through on new quotes, renewal terms) belong to commercial; operations only sets capacity and delivery timing.",
+      "The 400-hour weekly plan is the current Brno cap and no overtime is approved.",
+      "US field-service headcount stays at 28 through the period because the freeze continues.",
+      "Brindlemoor's delivery date can slip within the Brno sequence without breaching contract terms, which is not in the facts."
+     ]
+    }
+   ],
+   "control": {
+    "world_update": "The 31-day bulletin raised the EU process-equipment duty from 5% to 10%, firing the tripwire. Vireon keeps three open orders at list, absorbing the extra duty, and passes 5 points on new separator quotes. The us-tariff assumption (below 10%) is breached. Tallgrass holds list to 2026-10-15. Brno is capped at 400 hours a week.",
+    "chains": [
+     {
+      "steps": [
+       "trade_policy",
+       "vireon",
+       "harbor_ridge",
+       "sales_org",
+       "us_competitor"
+      ],
+      "description": "The 10% bulletin fires the tripwire. The hybrid passes 5 points on new quotes, and Harbor Ridge and sales notify accounts. Tallgrass holds list and sells 8-week lead time into price-led quotes, widening Vireon's price gap.",
+      "cites": [
+       "instruments.csv#tariff-rate",
+       "decisions.csv#hold-us-prices",
+       "events_log.csv#2026-05-14-13",
+       "us_lost_deals_price_share_monthly.csv#last8"
+      ]
+     },
+     {
+      "steps": [
+       "us_customers",
+       "vireon",
+       "operations"
+      ],
+      "description": "Brindlemoor requires written list and no-surcharge terms through delivery before signing. Vireon must absorb the extra duty on the EUR 619,000 order, and its 620 assembly hours queue against the 400-hour weekly Brno cap, which sets the delivery date.",
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "assumptions.csv#us-tariff"
+      ]
+     },
+     {
+      "steps": [
+       "harbor_ridge",
+       "us_customers",
+       "vireon"
+      ],
+      "description": "Harbor Ridge plans to tell top accounts in writing by 2026-07-31 that the hold has ended. Brindlemoor asks for written confirmation that the hold applies. Accounts receive contradictory written positions from the same channel.",
+      "cites": [
+       "decisions.csv#hold-us-prices",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ]
+     },
+     {
+      "steps": [
+       "sea_competitor",
+       "sea_customers",
+       "vireon"
+      ],
+      "description": "SEA rivals hold list and build local service. SEA tenders shortlist only vendors with written local service commitments and references. The US pricing fight does not protect Vireon's SEA position, which depends on local service.",
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Customers",
+       "price_position_monthly.csv#latest"
+      ]
+     },
+     {
+      "steps": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "description": "Commission is 23% of list value, so the 5-point increase raises Harbor Ridge's commission on new quotes while its volume falls. That creates an incentive to push list price while volume declines.",
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "The load-bearing us-tariff assumption (below 10%) is breached, so the hold's rationale no longer holds. Absorbing 5 extra points on the three open orders costs about EUR 86,550 (5% of EUR 1.73m list), taking margin from 31.2% to about 24.7%.",
+      "kind": "weakness",
+      "actors": [
+       "vireon",
+       "trade_policy"
+      ],
+      "cites": [
+       "assumptions.csv#us-tariff",
+       "decisions.csv#hold-us-prices",
+       "us_separator_orders_open.csv#US-SEP-2603"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "US-SEP-2603 margin falls from 31.4% at 5% to about 24.9% at 10%, an extra EUR 30,950 duty on the Brindlemoor order that Vireon absorbs while holding list.",
+      "kind": "weakness",
+      "actors": [
+       "us_customers",
+       "vireon"
+      ],
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "decisions.csv#hold-us-prices"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Separators sit at par (101.6, no surcharge). A 5-point surcharge on new quotes would move the price position to about 106.6 (assumption), while Tallgrass holds list. Price caused 72 of 193 losses, and 50% of June lost deals were on price.",
+      "kind": "interaction",
+      "actors": [
+       "vireon",
+       "us_competitor",
+       "sales_org"
+      ],
+      "cites": [
+       "price_position_monthly.csv#latest",
+       "us_pipeline_deals.csv#summary",
+       "us_lost_deals_price_share_monthly.csv#last8"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Harbor Ridge's written notice ending the hold conflicts with Brindlemoor's request for written confirmation of the hold through delivery. Vireon needs one consistent written line for top accounts before 2026-07-31.",
+      "kind": "weakness",
+      "actors": [
+       "harbor_ridge",
+       "us_customers",
+       "vireon"
+      ],
+      "cites": [
+       "decisions.csv#hold-us-prices",
+       "us_separator_orders_open.csv#US-SEP-2603"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Brno capacity is the binding constraint. The 620-hour Brindlemoor order is about 1.5 weeks of the 400-hour plan, so new quotes queue against Tallgrass's 8-week lead time from September.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "us_competitor"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "events_log.csv#2026-05-14-13"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The tariff-end instrument has a null recorded value and no tripwire record, so the 10% trigger may not be logged for review. The 19% figure is a 12-month end-probability, not the rate.",
+      "kind": "weakness",
+      "actors": [
+       "vireon"
+      ],
+      "cites": [
+       "us_tariffs_end_probability_daily.csv#monthly",
+       "instruments.csv#tariff-rate"
+      ],
+      "euro_impact": "low"
+     },
+     {
+      "finding": "Service renewals are strong (94.4%, zero lapsed after discount requests). Holding renewal terms protects a stable revenue line that can offset the duty burden.",
+      "kind": "opportunity",
+      "actors": [
+       "sales_org",
+       "vireon"
+      ],
+      "cites": [
+       "us_service_renewals_quarterly.csv#2026-Q2",
+       "company_profile.csv#United States"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "US field service is frozen at 28 with one leaver, while renewals are prioritised. Coverage on top accounts may thin just as lifecycle renewals become the main lever.",
+      "kind": "weakness",
+      "actors": [
+       "operations"
+      ],
+      "cites": [
+       "headcount_monthly.csv#US field service (remote)"
+      ],
+      "euro_impact": "low"
+     },
+     {
+      "finding": "The SEA tender needs written local service commitments and SEA references, which the facts do not show Vireon having. The rival HCMC centre is already invited, so SEA dosing shortlist odds are at risk.",
+      "kind": "weakness",
+      "actors": [
+       "sea_customers",
+       "sea_competitor",
+       "vireon"
+      ],
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Southeast Asia",
+       "company_profile.csv#Customers"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "SEA separators (101.0) and dosing pumps (99.8) sit at par with no surcharge. SEA dosing is a EUR 415m market growing 9.2%, with Vireon at 2.9% share. Service, not price, decides SEA, so Vireon can compete there without touching US pricing.",
+      "kind": "opportunity",
+      "actors": [
+       "vireon",
+       "sea_customers"
+      ],
+      "cites": [
+       "dosing_pump_market_annual.csv#2025-1",
+       "price_position_monthly.csv#latest"
+      ],
+      "euro_impact": "medium"
+     }
+    ],
+    "surprise": {
+     "event": "The next 31-day bulletin (around 2026-08-06, assumed) raises the EU process-equipment rate from 10% to 15%, the not-holding band.",
+     "plausible_because": "The rate has already moved 5 points in one step, and the tariff-rate instrument defines 15% or more as not holding. The 19% end-probability is falling, so the rate is not reverting.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "events_log.csv#2026-07-06-15",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ]
+    },
+    "assumptions": [
+     "Duty base equals list value, inferred from duty_at_5pct = 5% of list on US-SEP-2603.",
+     "Open-order duty is absorbed in margin as the hybrid states; the 10% and 15% rates apply to all three open orders.",
+     "New-quote surcharge moves separator price position from 101.6 to about 106.6, with competitor prices unchanged.",
+     "Harbor Ridge commission rises with list value and the rebate stays at EUR 0.",
+     "Tallgrass's owner, and its pricing plan, are assumed as stated in Round 1.",
+     "Next bulletin timing (about 2026-08-06) follows the 31-day cadence from 2026-07-06.",
+     "SEA tender shortlist and win odds are judged from the stated criteria, not from Vireon's SEA pipeline, which is not in the facts."
+    ]
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: keep all US separator list prices and absorb the full 10% duty in margin, as in the original decision.",
+      "pros": "Protects list-price credibility and Brindlemoor's hold condition; the 31.2% margin at 5% and 0 lapsed renewals support the case for continuity.",
+      "cons": "Margin falls with the 10% duty and the 15% next trigger; the original 5% assumption is breached, so the margin basis no longer holds.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_service_renewals_quarterly.csv",
+       "events_log.csv#2026-07-15 decision"
+      ]
+     },
+     {
+      "response": "Hybrid (current): keep the 3 open orders at list, pass the 5-point increase on new US separator quotes from the bulletin date, and keep service renewals unchanged.",
+      "pros": "Honours existing commitments and Harbor Ridge's terms, recovers part of the duty on new quotes, and keeps renewals intact, which are already being executed by sales and Harbor Ridge.",
+      "cons": "Only partial recovery; price-led quotes face Tallgrass's held list, and 50% of lost deals are already on price.",
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv",
+       "us_service_renewals_quarterly.csv",
+       "tariffs-end-probability"
+      ]
+     },
+     {
+      "response": "Full pass-through: add the tariff surcharge to all US separator invoices and quotes, including open orders where contracts allow.",
+      "pros": "Recovers the full duty and protects margin per the rejected alternative.",
+      "cons": "Breaches Harbor Ridge's and Brindlemoor's hold terms, risks renewals and open orders, and invites Tallgrass to win price-led deals.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_lost_deals_price_share_monthly.csv",
+       "us_service_renewals_quarterly.csv"
+      ]
+     }
+    ],
+    "chosen": {
+     "response": "Hybrid: keep 3 open orders at list, pass 5 points on new US separator quotes, keep service renewals unchanged.",
+     "why": "It is the only option already executed by Harbor Ridge and sales, it recovers margin on new quotes, and it keeps renewals at 94.4% with zero lapses while honouring open commitments.",
+     "change_course_if": "The 2026-08-06 bulletin (assumed) lifts the rate to 15%, or renewals lapse after discount requests, or the price-loss share rises above 50%, or the tariffs-end instrument records an outcome."
+    },
+    "cites": [
+     "us_separator_orders_open.csv",
+     "us_service_renewals_quarterly.csv",
+     "us_lost_deals_price_share_monthly.csv",
+     "us_tariffs_end_probability_daily.csv",
+     "tariffs-end-probability",
+     "events_log.csv#2026-07-15 decision"
+    ]
+   }
+  },
+  {
+   "round": 3,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "events_log.csv#2025-06-01-4",
+      "assumptions.csv#us-tariff",
+      "headcount_monthly.csv#US field service (remote)",
+      "sites.csv#United States"
+     ],
+     "reaction": "By 2026-07-31 I send top US accounts written notice that the list-price hold has ended: the 5-point increase applies to new separator quotes, and open orders stay at list. Before the bulletin (around 2026-08-06) I ask Vireon in writing for its pass-through rule at 15%. I prioritise lifecycle service renewals at unchanged terms, starting with the largest accounts, and quote no Brindlemoor delivery date.",
+     "why": "The tariff has passed the 10% tripwire and the us-tariff assumption is breached, with 15% now flagged. My commission is 23% of list value plus a growth rebate, and my rebate is zero while volume falls. I protect margin through renewals and avoid promising Brno capacity it cannot deliver.",
+     "cites": [
+      "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
+      "assumptions.csv#us-tariff",
+      "decisions.csv#hold-us-prices",
+      "headcount_monthly.csv#US field service (remote)"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "New US separator quote volume via Harbor Ridge",
+       "direction": "down",
+       "why": "The 5-point increase on new quotes and the 15% signal push price-sensitive buyers toward Tallgrass lead time."
+      },
+      {
+       "metric": "US lifecycle service renewal throughput",
+       "direction": "down",
+       "why": "Field headcount is frozen at 28 after a leaver, while renewal priority rises."
+      },
+      {
+       "metric": "Brindlemoor US-SEP-2603 signature",
+       "direction": "down",
+       "why": "The buyer holds signature until written confirmation of no surcharge through delivery, which I cannot give."
+      }
+     ],
+     "early_signal": "Brindlemoor's written confirmation or refusal by 2026-07-31; the rate in the bulletin around 2026-08-06; Harbor Ridge monthly volume growth (2026-06 at -18.3% yoy).",
+     "assumptions": [
+      "The next bulletin lands around 2026-08-06 and the 15% rate is adopted (assumed from the surprise text).",
+      "The 23% commission applies to list value, and it is unknown whether the surcharge enters that base.",
+      "Vireon accepts a written pass-through rule for future bulletins.",
+      "Tallgrass holds list prices through 2026-10-15 as stated."
+     ]
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2025-07-01-5",
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "Hold Tallgrass US list prices through 2026-10-15 with no surcharge. By 2026-08-14, the sales lead targets Vireon-contested quotes, starting with Brindlemoor's US-SEP-2603, and offers a competing quote with the 8-week second-plant lead time as the headline. Do not copy Vireon's tariff pass-through.",
+     "why": "Price is the top loss reason and Tallgrass already lost 39 deals to us. A surcharge would undo the price-led wins. Lead time is our edge, and Vireon's Brno capacity is capped.",
+     "cites": [
+      "us_pipeline_deals.csv#summary",
+      "us_lost_deals_price_share_monthly.csv#last8",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator new-quote win rate",
+       "direction": "down",
+       "why": "Vireon's 5-point pass-through on new quotes meets a held list price and an 8-week lead time from Tallgrass."
+      },
+      {
+       "metric": "Vireon US price-led share of lost deals",
+       "direction": "up",
+       "why": "Price remains the top loss reason, and a 15% rate would widen the gap versus held local list prices."
+      },
+      {
+       "metric": "Vireon US delivery lead time competitiveness",
+       "direction": "down",
+       "why": "Brno is capped at 400 hours a week, so Vireon cannot match the 8-week lead time without added shifts."
+      }
+     ],
+     "early_signal": "Vireon's written reply to Brindlemoor and Harbor Ridge's top-account notices, both due 2026-07-31. Also watch whether the next bulletin around 2026-08-06 lifts the rate to 15%.",
+     "assumptions": [
+      "The 15% bulletin around 2026-08-06 is assumed, as stated in the round surprise.",
+      "Tallgrass's quote prices, second-plant capacity, and margin headroom are not in the facts and are assumed sufficient to hold list through 2026-10-15.",
+      "Sales leadership (owner) is assumed to run the quote push.",
+      "Brindlemoor's US-SEP-2603 may be re-quoted if Vireon refuses written confirmation."
+     ]
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-11-12-10",
+      "events_log.csv#2026-07-15-17",
+      "events_log.csv#2025-06-01-4",
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2025-07-01-5",
+      "events_log.csv#2026-03-01-12",
+      "people.csv#jonas",
+      "assumptions.csv#us-tariff"
+     ],
+     "reaction": "SEA commercial lead holds current SEA separator and dosing list prices through Oct 2026 (by 2026-08-15) and renews top distributor agreements with firm service-response terms by the same date. We do not copy any US surcharge. Singapore sourcing team prepares a tender bid with local service commitments and references (Aug-Oct). Ops adds Vietnam field-service capacity by 2026-10-15.",
+     "why": "Our SEA price position is near par, so holding list avoids a price war we don't need. Our edge is local service, which the HCMC centre rival is building. Vireon's US pricing fight is not our market, so we stay out and compete where we are strong.",
+     "cites": [
+      "price_position_monthly.csv#latest",
+      "events_log.csv#2026-02-01-11",
+      "events_log.csv#2025-11-12-10",
+      "decisions.csv#hold-us-prices"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Vireon share of SEA tender shortlists",
+       "direction": "down",
+       "why": "Shortlisting depends on written local service coverage and SEA references, which we can offer and Vireon must still prove."
+      },
+      {
+       "metric": "Vireon SEA separator price position vs our list",
+       "direction": "down",
+       "why": "Vireon's SEA separators sit near par at 101.0; if we hold list, they face no price cut from us to match."
+      },
+      {
+       "metric": "Vireon US separator pricing pressure",
+       "direction": "up",
+       "why": "Our exit from the US surcharge fight leaves Vireon's US pricing to be tested by Tallgrass and Keelson, not by us."
+      }
+     ],
+     "early_signal": "Vireon announcing SEA service presence, references or Vietnam field staff before the Aug-Oct tender closes; any SEA list-price move by Vireon in the price position data.",
+     "assumptions": [
+      "Round updates (Tallgrass lead-time push, Brindlemoor hold clause, Vireon 5-point increase, 31-day bulletin to 15%) are world context not in my facts list and are treated as given.",
+      "The 2026-08-06 bulletin date is assumed per the round text, not in my facts.",
+      "SEA price position stays near par through Oct 2026 without a shift in local competitor list prices.",
+      "Vietnam field-service capacity can be added by 2026-10-15 at the planned scale, which is not quantified in my facts.",
+      "Distributor renewals with firm service-response terms are accepted by top distributors by 2026-08-15."
+     ]
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "decisions.csv#renew-service-contracts",
+      "events_log.csv#2025-06-01-4",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+     ],
+     "reaction": "Hold signature on US-SEP-2603. By 2026-07-31, demand Vireon's written confirmation that list price and no tariff surcharge apply through delivery, even at 10%. In parallel, request a Tallgrass quote now and set a delivery-date request for after Brno's pre-September staffing check.",
+     "why": "Vireon has absorbed the duty on open orders but passes 5 points on new quotes, so an unsigned order is exposed to the surcharge. Tallgrass holds list to 2026-10-15, so it is a credible fallback. Brindlemoor's delivery date depends on Brno's staffing outcome.",
+     "cites": [
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-06-01-4",
+      "events_log.csv#2026-07-15-17"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Brindlemoor US-SEP-2603 signature and order intake",
+       "direction": "down",
+       "why": "Signature stays on hold until written no-surcharge confirmation, and Tallgrass is a live alternative."
+      },
+      {
+       "metric": "Vireon US separator win rate on contested quotes",
+       "direction": "down",
+       "why": "Tallgrass holds list with an 8-week lead time and is being put in front of price-led accounts."
+      },
+      {
+       "metric": "Vireon duty absorbed on open orders",
+       "direction": "up",
+       "why": "Open orders stay at list while the duty rises, so Vireon carries the extra cost on them."
+      }
+     ],
+     "early_signal": "Vireon's written answer on the surcharge by 2026-07-31, Harbor Ridge's written notice to top accounts, and the next 31-day bulletin around 2026-08-06.",
+     "assumptions": [
+      "Brindlemoor has not yet signed US-SEP-2603, and Round 2 gave it open-order status.",
+      "Vireon may refuse the written confirmation, and Tallgrass can quote a comparable separator on comparable terms.",
+      "The 15% bulletin around 2026-08-06 is assumed, as stated in Round 2.",
+      "Brindlemoor passes its own cost exposure to its utility customers; no Brindlemoor service contract appears in the facts.",
+      "The 10% rate and 15% review trigger come from the round narrative, not from a fact ID."
+     ]
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-07-15-17",
+      "decisions.csv#hold-us-prices",
+      "company_profile.csv#Customers",
+      "events_log.csv#2025-11-12-10",
+      "sites.csv#Singapore",
+      "headcount_monthly.csv#Singapore",
+      "people.csv#jonas",
+      "dosing_pump_market_annual.csv#2025-1"
+     ],
+     "reaction": "Singapore sourcing runs the Aug–Oct 2026 competitive tender for dosing and separation pumps across Singapore, Indonesia and Vietnam. We shortlist Vireon only if it commits in writing to local SEA service coverage and provides SEA service references. We also invite the regional pump maker that opened its Ho Chi Minh City centre.",
+     "why": "Our own sourcing needs local service in Vietnam and Indonesia. The HCMC rival already has a local service presence, so Vireon must match it in writing to stay in the tender. Vireon's US tariff moves don't change our SEA evaluation criteria.",
+     "cites": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "company_profile.csv#Customers",
+      "headcount_monthly.csv#Singapore",
+      "sites.csv#Singapore",
+      "events_log.csv#2025-11-12-10",
+      "dosing_pump_market_annual.csv#2025-1"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Southeast Asia dosing pump shortlist position",
+       "direction": "down",
+       "why": "Vireon has no SEA service-coverage commitment or references in our facts, so it risks exclusion if it doesn't respond in writing before the tender closes."
+      },
+      {
+       "metric": "Southeast Asia service coverage commitments",
+       "direction": "up",
+       "why": "Shortlisting requires written local service coverage, so Vireon must commit field-service resources in the region."
+      }
+     ],
+     "early_signal": "Vireon sends a written SEA service-coverage commitment or SEA service references to Singapore sourcing before the Aug–Oct tender window. Silence or a delayed reply would confirm exclusion risk.",
+     "assumptions": [
+      "The tender RFP is issued in August 2026 and runs to October; exact dates are not in the facts.",
+      "The US 10% and 15% tariff moves on EU process equipment do not change SEA pricing or Vireon's SEA supply.",
+      "Vireon has no SEA service references in the facts; the buyer's requirement is taken as a condition, not a known fact.",
+      "Vireon's current SEA service footprint beyond the Singapore sales and service team is unknown."
+     ]
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "instruments.csv#tariff-rate",
+      "assumptions.csv#us-tariff",
+      "tariff_schedule.csv#Vietnam-6",
+      "tariff_schedule.csv#Singapore-5",
+      "events_log.csv#2026-07-15-17",
+      "us_tariffs_end_probability_daily.csv#monthly",
+      "events_log.csv#2025-05-01-3",
+      "events_log.csv#2026-07-06-15",
+      "events_log.csv#2025-09-01-7"
+     ],
+     "reaction": "Trade policy (US tariff bulletin desk) publishes the next 31-day bulletin around 2026-08-06 holding the EU process-equipment rate at 10%, with no increase through 2026-10-15. The 15% review trigger stays in place, and the bulletin reconfirms the rate on the 31-day cadence.",
+     "why": "Holding at 10% avoids an escalation step not yet committed to, keeps the 15% trigger as the explicit review point, and gives Vireon and its US customers a stable window through 2026-10-15.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "events_log.csv#2026-07-06-15",
+      "events_log.csv#2025-09-01-7",
+      "tariff_schedule.csv#Singapore-5",
+      "tariff_schedule.csv#Vietnam-6"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator new-quote prices",
+       "direction": "up",
+       "why": "The 5-point increase already passed on new quotes stays in force without reversal, so price levels do not fall back."
+      },
+      {
+       "metric": "US order volume on new quotes",
+       "direction": "down",
+       "why": "The 10% rate plus the 5-point pass-through keeps price pressure on US buyers, and Brindlemoor has conditioned signature on surcharge terms."
+      },
+      {
+       "metric": "US equipment margin",
+       "direction": "down",
+       "why": "Vireon still absorbs the duty on the three open orders at list, and the 10% rate sits at the level the margin assumption was built on."
+      },
+      {
+       "metric": "SEA tender competitiveness of EU-made pumps",
+       "direction": "up",
+       "why": "Singapore and Vietnam carry 0.0% tariff on EU-made pumps, so no duty disadvantage applies there in the tender."
+      }
+     ],
+     "early_signal": "Watch the 31-day bulletin near 2026-08-06 for the rate, and watch Harbor Ridge's and Brindlemoor's written confirmations due 2026-07-31 for any shift in US surcharge behaviour.",
+     "assumptions": [
+      "The next bulletin falls around 2026-08-06 (assumed, per the Round 2 world update).",
+      "The 10% hold is a trade-policy choice within my control and is not tied to any EU counter-measure not in the facts.",
+      "The tariff-end prediction market (19% in 2026-07) is not used to set the rate.",
+      "The EU-made share of Vireon's US product mix is not given in the facts and is not quantified here."
+     ]
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2026-07-15-17",
+      "people.csv#jonas",
+      "company_profile.csv#United States",
+      "harbor_ridge_monthly.csv#last6",
+      "assumptions.csv#us-tariff",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "people.csv#presenter",
+      "events_log.csv#2025-06-01-4",
+      "events_log.csv#2026-03-01-12"
+     ],
+     "reaction": "US sales and Harbor Ridge hold the 10% pass-through on new separator quotes and do not add the further 5 points for the 15% band. They put volume-adding deals and lifecycle service renewals first, send written price notice by 2026-07-31, and ask Jonas Lehto for a written cap on any further surcharge before the August bulletin.",
+     "why": "Harbor Ridge volume has fallen year on year every month in 2026, so the 3% growth rebate is unpaid. Sales is measured on US volume, so a further increase on new quotes would cut the volume that unlocks the rebate.",
+     "cites": [
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "decisions.csv#hold-us-prices",
+      "assumptions.csv#us-tariff"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator new-quote volume",
+       "direction": "up",
+       "why": "Holding the 10% pass-through avoids a second price step that would further deter buyers already contesting quotes."
+      },
+      {
+       "metric": "Harbor Ridge commission EUR",
+       "direction": "up",
+       "why": "Commission is 23% of list value, so held or rising list values keep commission above the current run rate."
+      },
+      {
+       "metric": "US separator margin",
+       "direction": "down",
+       "why": "Vireon absorbs the 5-point extra duty on the three open orders and the new quotes carry only part of the rise."
+      },
+      {
+       "metric": "US service renewal revenue",
+       "direction": "up",
+       "why": "Renewals stay at unchanged terms and are prioritised, which keeps the service base in the US."
+      }
+     ],
+     "early_signal": "Weekly Harbor Ridge US order intake and quote-to-order conversion on new separator quotes in the two weeks after the bulletin, plus any Tallgrass lead-time wins at Brindlemoor-type accounts.",
+     "assumptions": [
+      "The 15% bulletin lands around 2026-08-06 as stated and is not yet confirmed.",
+      "Harbor Ridge commission and rebate terms are unchanged after the rate change.",
+      "Brindlemoor's written confirmation is not yet given, so the open order is at risk.",
+      "Tallgrass keeps list prices to 2026-10-15 as stated.",
+      "Competitor US price moves beyond Tallgrass are unknown."
+     ]
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "headcount_monthly.csv#US field service (remote)",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "decisions.csv#hold-us-prices",
+      "headcount_monthly.csv#Brno",
+      "company_profile.csv#Plants",
+      "events_log.csv#2026-07-15-17",
+      "headcount_monthly.csv#Tampere",
+      "events_log.csv#2025-06-01-4",
+      "people.csv#jonas",
+      "us_separator_orders_open.csv#US-SEP-2603"
+     ],
+     "reaction": "Operations holds Brno US separator work at the 400-hour weekly cap and adds no shifts for US-SEP-2603 or new quotes. It sequences the order's 620 assembly hours inside that plan. No delivery date goes to Brindlemoor until the pre-September Brno staffing check. Field service keeps the frozen US headcount on Tampere separator renewals. Operations asks Jonas Lehto to confirm in writing whether the 15% rate reopens the hold decision.",
+     "why": "Brno is capped and carries leavers, so extra commitments would slip dates. The hold decision named 10% as its tripwire, which has fired, and operations should not absorb a further rise without a decision.",
+     "cites": [
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "headcount_monthly.csv#Brno",
+      "headcount_monthly.csv#US field service (remote)",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "decisions.csv#hold-us-prices",
+      "events_log.csv#2025-06-01-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Brno US assembly hours committed above 400 per week",
+       "direction": "down",
+       "why": "Operations will not commit beyond the capped plan."
+      },
+      {
+       "metric": "US-SEP-2603 delivery date given to Brindlemoor before staffing check",
+       "direction": "down",
+       "why": "Date is withheld until the pre-September Brno check."
+      },
+      {
+       "metric": "US separator lead time",
+       "direction": "up",
+       "why": "Work queues inside the fixed 400-hour cap while Tallgrass competes on lead time."
+      },
+      {
+       "metric": "Brno net headcount",
+       "direction": "down",
+       "why": "June showed 5 hires against 5 leavers, so there is no buffer and the hiring plan must cover future leavers."
+      }
+     ],
+     "early_signal": "Brno weekly US assembly hours against the 400-hour cap, July Brno leavers, Brindlemoor's written confirmation due 2026-07-31, and the next 31-day US bulletin around 2026-08-06.",
+     "assumptions": [
+      "The 15% rate applies to EU process equipment from the next bulletin, around 2026-08-06, as stated in the surprise.",
+      "Operations has no pricing authority; the pricing response sits with Jonas Lehto and sales.",
+      "Brno's pre-September staffing check happens before any delivery date is issued.",
+      "Brno hiring capacity and timing are not in the facts."
+     ]
+    }
+   ],
+   "control": {
+    "world_update": "The 10% tripwire has fired and 15% is flagged, so the hold decision's basis is breached. Vireon absorbs duty on three open orders, passes 5 points on new separator quotes, and Tallgrass holds list at 8-week lead time. Brno is capped at 400 hours a week.",
+    "chains": [
+     {
+      "steps": [
+       "trade_policy",
+       "sales_org",
+       "harbor_ridge",
+       "us_customers",
+       "us_competitor"
+      ],
+      "description": "The bulletin's 10% rate fires the tripwire. Sales passes 5 points on new quotes, Harbor Ridge gives notice, and Brindlemoor holds signature. Tallgrass then targets the contested quotes with lead time.",
+      "cites": [
+       "instruments.csv#tariff-rate",
+       "events_log.csv#2026-07-06-15",
+       "decisions.csv#hold-us-prices",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "events_log.csv#2026-05-14-13"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "us_customers",
+       "us_competitor"
+      ],
+      "description": "Brno's 400-hour cap and withheld delivery date make Vireon's lead time uncompetitive. Brindlemoor shifts to Tallgrass's 8-week headline, which compounds the price-led losses.",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "us_pipeline_deals.csv#summary",
+       "us_lost_deals_price_share_monthly.csv#last8"
+      ]
+     },
+     {
+      "steps": [
+       "us_competitor",
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "description": "Tallgrass's price-led pressure cuts Harbor Ridge's monthly volume, so its growth rebate stays at zero. Sales is pushed to protect renewals rather than new quotes, which lowers new-quote volume.",
+      "cites": [
+       "harbor_ridge_monthly.csv#last6",
+       "company_profile.csv#United States",
+       "us_pipeline_deals.csv#summary"
+      ]
+     },
+     {
+      "steps": [
+       "sea_competitor",
+       "sea_customers",
+       "operations"
+      ],
+      "description": "The regional rival's HCMC service centre and SEA references set the tender bar. Vireon must answer in writing before Aug–Oct, but Vireon's SEA service capacity is not in the facts.",
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "sea_customers",
+       "sites.csv#Singapore",
+       "headcount_monthly.csv#Singapore",
+       "tariff_schedule.csv#Vietnam-6"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "The hold decision's 10% tripwire has fired, yet no formal revisit is recorded. The hybrid pass-through is a de facto reversal that the decision log does not show.",
+      "kind": "weakness",
+      "actors": [
+       "sales_org",
+       "operations"
+      ],
+      "cites": [
+       "decisions.csv#hold-us-prices",
+       "assumptions.csv#us-tariff",
+       "instruments.csv#tariff-rate"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Computed from the open order: at 5% margin is 31.4%, at 10% about 24.9%, at 15% about 18.4%. Absorbing the 5-point rise costs about EUR 30,950 on US-SEP-2603 alone.",
+      "kind": "weakness",
+      "actors": [
+       "trade_policy",
+       "sales_org"
+      ],
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "assumptions.csv#us-tariff",
+       "decisions.csv#hold-us-prices"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Brindlemoor's 620 assembly hours against a 400-hour weekly cap, with June hires equal to leavers, mean no delivery date can be given. That makes lead time the main loss driver against Tallgrass.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "us_customers",
+       "us_competitor"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "headcount_monthly.csv#Brno",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "us_pipeline_deals.csv#summary"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Harbor Ridge's 23% commission is on list value, so pass-through raises its pay on new quotes even while its volume falls and rebate is zero. Incentives may favour price over volume.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Price position data shows US dosing pumps at 109.2 with a 12% surcharge, but US separators at 101.6 with no surcharge. The hold covers separators only, so the pump line's scope is unclear, as Harbor Ridge asked.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "us_customers"
+      ],
+      "cites": [
+       "price_position_monthly.csv#latest",
+       "decisions.csv#hold-us-prices"
+      ],
+      "euro_impact": "low"
+     },
+     {
+      "finding": "Lifecycle service renewals are stable (94.4% renewal rate, zero lapses after discount requests) and stay at unchanged terms. US field headcount is frozen at 28, so renewals are the channel to protect.",
+      "kind": "opportunity",
+      "actors": [
+       "harbor_ridge",
+       "operations",
+       "sales_org"
+      ],
+      "cites": [
+       "us_service_renewals_quarterly.csv#2026-Q2",
+       "headcount_monthly.csv#US field service (remote)"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "SEA is outside the US tariff fight: Singapore and Vietnam carry 0% on EU-made pumps and separators, and SEA separators sit near par at 101.0. Vireon can compete there on service commitments, but facts show no Vireon SEA service commitment.",
+      "kind": "opportunity",
+      "actors": [
+       "sea_customers",
+       "sea_competitor",
+       "trade_policy"
+      ],
+      "cites": [
+       "tariff_schedule.csv#Singapore-5",
+       "tariff_schedule.csv#Vietnam-6",
+       "price_position_monthly.csv#latest",
+       "sea_customers"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The tariff-end instrument shows 19% with no recorded outcome and a null tripwire-fired field, so the data cannot confirm whether the trigger was logged.",
+      "kind": "weakness",
+      "actors": [
+       "trade_policy"
+      ],
+      "cites": [
+       "us_tariffs_end_probability_daily.csv",
+       "instruments.csv#tariff-rate"
+      ],
+      "euro_impact": "low"
+     }
+    ],
+    "surprise": null
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: hold US separator list prices and absorb the tariff in margin, including new quotes.",
+      "pros": "Protects list price and volume. Open-order margin is 31.2% at 5% (415,896 EUR).",
+      "cons": "The 10% tripwire has fired and 15% is flagged, so the hold's basis is breached. Absorbing more duty erodes margin, and 50% of lost deals are price-driven.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_lost_deals_price_share_monthly.csv"
+      ]
+     },
+     {
+      "response": "Hybrid: keep the 3 open orders at list, pass the 5-point increase on new separator quotes, keep service renewals unchanged.",
+      "pros": "Honours existing commitments and recovers part of the duty on new quotes. Renewals stay at 94.4%, with zero lapses after discount requests.",
+      "cons": "Pass-through may worsen the 50% price-driven loss share. Tallgrass holds list with an 8-week lead time, and the 15% rate is still open.",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "us_service_renewals_quarterly.csv",
+       "us_lost_deals_price_share_monthly.csv"
+      ]
+     },
+     {
+      "response": "Full pass-through: apply the tariff to all US separator quotes and new delivery terms, and reprice at 15% if the bulletin confirms it.",
+      "pros": "Restores margin on all new business and covers the 15% flag.",
+      "cons": "Breaks the written list-price commitment to open orders and Brindlemoor. Likely raises price-led losses and opens a gap to Tallgrass.",
+      "cites": [
+       "us_tariffs_end_probability_daily.csv",
+       "us_lost_deals_price_share_monthly.csv"
+      ]
+     }
+    ],
+    "chosen": {
+     "response": "Hybrid: keep the 3 open orders at list, pass 5 points on new US separator quotes, keep service renewals unchanged, and set no further surcharge until Jonas Lehto gives a written cap.",
+     "why": "It keeps existing commitments, recovers duty on new quotes, and protects the 94.4% renewal base. The tariff-end probability is 19% with no recorded outcome, so a full pass-through is premature.",
+     "change_course_if": "Change if the bulletin confirms 15% (reopening the hold decision), if the price-driven loss share rises above 50%, if the pre-September Brno staffing check fails, or if the tariff-end probability resolves."
+    },
+    "cites": [
+     "us_separator_orders_open.csv",
+     "us_service_renewals_quarterly.csv",
+     "us_tariffs_end_probability_daily.csv",
+     "us_lost_deals_price_share_monthly.csv",
+     "tariffs-end-probability"
+    ]
+   }
+  }
+ ],
+ "debrief": {
+  "findings": [
+   {
+    "id": "F1",
+    "finding": "The 10% tripwire has fired and the hold's 5% basis is breached. Absorbing 5 points on the three open orders costs about EUR 86,550 and takes margin from 31.2% to about 24.7%. No formal revisit is logged, so the pass-through is a de facto reversal.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "vireon",
+     "trade_policy",
+     "sales_org"
+    ],
+    "cites": [
+     "assumptions.csv#us-tariff",
+     "decisions.csv#hold-us-prices",
+     "us_separator_orders_open.csv#US-SEP-2603",
+     "instruments.csv#tariff-rate"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F2",
+    "finding": "Price drives losses: 72 of 193 losses, and 50% of June lost deals were on price. Separators sit at par (101.6), and a 5-point pass-through would move them to about 106.6 (assumed), while Tallgrass holds list.",
+    "kind": "interaction",
+    "first_round": 2,
+    "actors": [
+     "vireon",
+     "us_competitor",
+     "sales_org"
+    ],
+    "cites": [
+     "price_position_monthly.csv#latest",
+     "us_pipeline_deals.csv#summary",
+     "us_lost_deals_price_share_monthly.csv#last8"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F3",
+    "finding": "Brno capacity is the binding constraint. The 620-hour Brindlemoor order is about 1.5 weeks of the 400-hour weekly cap, and June hires equal leavers. No delivery date can be given, so lead time becomes the main loss driver against Tallgrass's 8-week second plant.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "operations",
+     "us_customers",
+     "us_competitor"
+    ],
+    "cites": [
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "us_separator_orders_open.csv#US-SEP-2603",
+     "headcount_monthly.csv#Brno",
+     "events_log.csv#2026-05-14-13",
+     "us_pipeline_deals.csv#summary"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F4",
+    "finding": "The tripwire is weakly defined. The hold was set against a 5% basis, but the bands and the 2025 15% EU dosing-pump duty were not reconciled. The tariff-end instrument has no recorded value, time or outcome, so the 10% trigger may not be logged for review.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "vireon",
+     "trade_policy"
+    ],
+    "cites": [
+     "decisions.csv#hold-us-prices",
+     "instruments.csv#tariff-rate",
+     "events_log.csv#2025-09-01-7",
+     "us_tariffs_end_probability_daily.csv"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "Brindlemoor's price-hold clause carries the duty risk. At 10%, duty on the 619,000 list value roughly doubles to about 61,900. Margin falls from 31.4% to about 24.9%, an extra EUR 30,950 absorbed on US-SEP-2603.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "us_customers",
+     "vireon"
+    ],
+    "cites": [
+     "us_separator_orders_open.csv#US-SEP-2603",
+     "events_log.csv#2026-07-06-15",
+     "decisions.csv#hold-us-prices"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F6",
+    "finding": "Harbor Ridge's written notice ending the hold conflicts with Brindlemoor's request for written confirmation of the hold through delivery. Vireon needs one consistent written line for top accounts before 2026-07-31.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "harbor_ridge",
+     "us_customers",
+     "vireon"
+    ],
+    "cites": [
+     "decisions.csv#hold-us-prices",
+     "us_separator_orders_open.csv#US-SEP-2603"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "Harbor Ridge's 23% commission is paid on list value. Pass-through raises its pay on new quotes while its volume falls and its rebate is zero, so incentives may favour price over volume.",
+    "kind": "interaction",
+    "first_round": 1,
+    "actors": [
+     "harbor_ridge",
+     "sales_org"
+    ],
+    "cites": [
+     "company_profile.csv#Harbor Ridge commercial model",
+     "harbor_ridge_monthly.csv#last6"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "The SEA tender sets a service bar: written local service coverage and SEA references. The facts show no Vireon SEA commitment, and the rival Ho Chi Minh City centre is already invited, so SEA shortlist odds are at risk.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "sea_customers",
+     "sea_competitor",
+     "vireon"
+    ],
+    "cites": [
+     "events_log.csv#2026-02-01-11",
+     "company_profile.csv#Southeast Asia",
+     "company_profile.csv#Customers"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "SEA is outside the US tariff fight. Singapore and Vietnam carry 0% on EU-made pumps and separators, SEA separators (101.0) and dosing pumps (99.8) sit at par, and SEA dosing is a EUR 415m market growing 9.2%, with Vireon at 2.9% share.",
+    "kind": "opportunity",
+    "first_round": 2,
+    "actors": [
+     "vireon",
+     "sea_customers",
+     "trade_policy"
+    ],
+    "cites": [
+     "dosing_pump_market_annual.csv#2025-1",
+     "price_position_monthly.csv#latest",
+     "tariff_schedule.csv#Singapore-5",
+     "tariff_schedule.csv#Vietnam-6"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "Lifecycle service renewals are stable at 94.4%, with zero lapses after discount requests. Holding renewal terms protects a revenue line that can offset duty, but frozen US field headcount at 28 with one leaver may thin top-account coverage.",
+    "kind": "opportunity",
+    "first_round": 2,
+    "actors": [
+     "harbor_ridge",
+     "operations",
+     "sales_org"
+    ],
+    "cites": [
+     "us_service_renewals_quarterly.csv#2026-Q2",
+     "headcount_monthly.csv#US field service (remote)",
+     "company_profile.csv#United States"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F11",
+    "finding": "The hold covers separators only. US separators sit at 101.6 with no surcharge, while US dosing pumps sit at 109.2 with a 12% surcharge, so the pump line's scope is unclear and is a separate volume opening.",
+    "kind": "opportunity",
+    "first_round": 1,
+    "actors": [
+     "harbor_ridge",
+     "us_customers",
+     "vireon"
+    ],
+    "cites": [
+     "price_position_monthly.csv#latest",
+     "decisions.csv#hold-us-prices"
+    ],
+    "euro_impact": "low"
+   },
+   {
+    "id": "F12",
+    "finding": "The tariff-end instrument shows 19%, but that is a 12-month end-probability, not the rate. It has a null recorded value and a null tripwire-fired field, so the data cannot confirm whether the trigger was logged.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "trade_policy",
+     "vireon"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "instruments.csv#tariff-rate"
+    ],
+    "euro_impact": "low"
+   }
+  ],
+  "decision_points": [
+   {
+    "decide": "Confirm in writing whether the 10% pass-through on new separator quotes is the rule, and cap any further surcharge (Jonas Lehto).",
+    "by": "2026-07-31",
+    "on_signal": "Written notice to top US accounts is due; Brindlemoor requests written confirmation of list price through delivery."
+   },
+   {
+    "decide": "Decide whether the 15% band reopens the hold decision, and set the pass-through rule for new quotes at 15% (assumed bulletin around 2026-08-06).",
+    "by": "2026-08-06",
+    "on_signal": "The 31-day bulletin raises EU process-equipment duty above 10%, or holds it at 10% with the 15% trigger in place."
+   },
+   {
+    "decide": "Whether to hold or release US-SEP-2603 signature, and whether to request a Tallgrass quote in parallel.",
+    "by": "2026-07-31",
+    "on_signal": "Vireon gives written confirmation of list price and no surcharge through delivery, even at 10%, or refuses."
+   },
+   {
+    "decide": "Whether to give Brindlemoor a delivery date, and whether to add Brno shifts.",
+    "by": "Before September 2026 (Brno staffing check)",
+    "on_signal": "Brno assembly hours stay at or below the 400-hour weekly cap, and June hires still equal leavers."
+   },
+   {
+    "decide": "Whether Vireon commits in writing to local SEA service coverage and references for the tender, and whether to fund Vietnam field-service capacity.",
+    "by": "2026-08-15 (commitments); 2026-10-15 (capacity)",
+    "on_signal": "Singapore sourcing runs the Aug–Oct tender and shortlists Vireon only with written SEA service commitments."
+   }
+  ],
+  "tripwires": [
+   {
+    "question": "Has the US tariff on EU process equipment reached the 10% tripwire, and does the hold basis still hold?",
+    "look_at": "US trade bulletin (31-day cadence) and instruments.csv#tariff-rate",
+    "holding": "Rate stays at or below 5%, and the hold on separator list prices continues.",
+    "weakened": "Rate is at 10%, with no formal revisit logged and the pass-through applied on new quotes.",
+    "not_holding": "Rate is at 10% or higher with the 5% assumption breached; the hold is not valid for new quotes.",
+    "revisit_when": "Each 31-day bulletin, and at the 15% review trigger."
+   },
+   {
+    "question": "Is price still the main loss driver on US separators?",
+    "look_at": "us_lost_deals_price_share_monthly.csv#last8 and us_pipeline_deals.csv#summary",
+    "holding": "Lost-on-price share falls below the 50% June level and lead time stops rising as a loss reason.",
+    "weakened": "Lost-on-price share stays near 50%, with price leading losses after the pass-through.",
+    "not_holding": "Losses shift to lead time against Tallgrass's 8-week plant while Brno stays capped.",
+    "revisit_when": "Monthly, against the 193-loss base."
+   },
+   {
+    "question": "Can Brno deliver the Brindlemoor order without breaching the cap?",
+    "look_at": "brno_assembly_hours_weekly.csv#since-2026-09 and headcount_monthly.csv#Brno",
+    "holding": "Brno holds at 400 hours weekly and the pre-September staffing check shows hires covering leavers.",
+    "weakened": "Hours hold at the cap but hires still equal leavers, with no delivery date given.",
+    "not_holding": "Hours exceed 400 a week, or the 620-hour order cannot be sequenced inside the plan.",
+    "revisit_when": "Before September 2026 staffing check, then weekly."
+   },
+   {
+    "question": "Is the tariff-end instrument logged and testable against the tripwire?",
+    "look_at": "us_tariffs_end_probability_daily.csv#monthly and instruments.csv#tariff-rate",
+    "holding": "Recorded value, time and outcome are populated, and the tripwire-fired field is set when 10% is reached.",
+    "weakened": "Values are populated but the tripwire-fired field stays null.",
+    "not_holding": "Recorded value stays null, so the 10% trigger cannot be confirmed as logged.",
+    "revisit_when": "Monthly, and at the next bulletin."
+   }
+  ],
+  "strengthen": [
+   "Write one consistent price line for top US accounts before 2026-07-31, reconciling Harbor Ridge's notice with Brindlemoor's hold request.",
+   "Log the 10% trigger formally in the decision record and set the 15% band as the next revisit, not an informal pass-through.",
+   "Cap the pass-through in writing (Jonas Lehto) so Harbor Ridge's commission on list value does not drive price over volume.",
+   "Protect the 94.4% service renewal base at unchanged terms, and review US field coverage on top accounts against the frozen 28 headcount.",
+   "Use the SEA service bar: commit in writing to local coverage and references before the Aug–Oct tender, while SEA stays at par and outside the US duty."
+  ]
+ }
+}

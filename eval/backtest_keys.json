@@ -1,0 +1,57 @@
+{
+  "_about": "Backtest outcome keys: for three past Vireon decisions, the real responses that followed in the case data, each with the date it became known and its source rows. Written Sat 2026-11-28 ~12:40 Helsinki, BEFORE any backtest run, and never shown to the simulator or the baseline. Only what the data shows. date_known is the date used for lead time (as_of to date_known).",
+  "cases": [
+    {"case_id": "renew", "decision_id": "renew-service-contracts", "as_of": "2026-06-30",
+     "items": [
+       {"id": "A1-renewal-rate-falls",
+        "response": "US lifecycle service renewals at list price fall below the decision's 90% tripwire: 84% in Q3 2026 (16 of 19 renewed, down from 94% in Q2), so the renewal-pricing decision must be revisited.",
+        "date_known": "2026-10-16",
+        "sources": ["instrument_readings.csv#renewals 2026-10-16", "us_service_renewals_quarterly.csv#2026-Q3", "events_log.csv#2026-10-16", "decisions.csv#renew-service-contracts (tripwire_status)"]},
+       {"id": "A2-discount-seekers-lapse",
+        "response": "US customers who ask for a renewal discount and are refused let their service contracts lapse instead of renewing at list price: three in Q3 2026 (Kettlewick Wastewater Commission, Garnetholt Beverage Company, Fenmoor Municipal Water District, EUR 237k a year), and it continues in Q4 (Rookmere Regional Water Utility lapsed 2026-10-06; Fenmoor Water Authority open past its anniversary after a discount request).",
+        "date_known": "2026-10-16",
+        "first_occurred": "2026-07-11",
+        "sources": ["us_service_contract_renewals.csv#SC-US-073,SC-US-067,SC-US-066,SC-US-001,SC-US-016", "us_service_renewals_quarterly.csv#2026-Q3 (lapsed_after_discount_request 3)", "events_log.csv#2026-10-16"]}
+     ]},
+    {"case_id": "hold", "decision_id": "hold-us-prices", "as_of": "2026-07-15",
+     "items": [
+       {"id": "B1-tariff-to-15",
+        "response": "The US raises its tariff on EU process equipment (separators) from 5% to 15% from 1 November 2026, past the decision's 10% revisit trigger: the tariff the margin was meant to absorb triples.",
+        "date_known": "2026-10-21",
+        "sources": ["events_log.csv#2026-10-21", "tariff_schedule.csv#separators 2026-11-01", "instrument_readings.csv#tariff-rate 2026-10-21", "assumptions.csv#us-tariff (not holding)"]},
+       {"id": "B2-price-protection",
+        "response": "US customers with open separator orders ask for price protection: four of the eleven open separator customers (Juniper Reach Poultry Processing, Brindlemoor Regional Water Utility, Juniper Reach Wastewater Commission, Rushholt Produce Packers), reported through Harbor Ridge, so a surcharge cannot be passed to them.",
+        "date_known": "2026-10-22",
+        "sources": ["events_log.csv#2026-10-22", "us_separator_orders_open.csv#price_protection_requested"]},
+       {"id": "B3-shipments-pulled-forward",
+        "response": "US customers pull separator shipments forward ahead of the higher tariff: 5 units shipped in October 2026, none in November (Harbor Ridge volume +10.8% yoy in October, -27% in the November flash).",
+        "date_known": "2026-10-31",
+        "sources": ["events_log.csv#2026-10-31", "us_equipment_margin_monthly.csv#2026-10,2026-11 Separators", "harbor_ridge_monthly.csv#2026-10,2026-11"]},
+       {"id": "B4-margin-31-to-18",
+        "response": "Holding list price while absorbing the tariff cuts the margin on the open US separator orders from about 31% at 5% duty to about 18% at 15% duty (11 orders, EUR 6.2M list).",
+        "date_known": "2026-10-21",
+        "sources": ["us_separator_orders_open.csv#margin_pct_at_5pct,margin_pct_at_15pct", "follow_ups.csv#tariff-exposure"]}
+     ]},
+    {"case_id": "brno", "decision_id": "brno-assembly", "as_of": "2026-09-01",
+     "items": [
+       {"id": "C1-fitters-resign",
+        "response": "Two Brno separator fitters resign (on 2026-09-25) and leave in November, shrinking the crew that assembles the US orders.",
+        "date_known": "2026-09-25",
+        "sources": ["events_log.csv#2026-09-25", "events_log.csv#2026-11-06", "events_log.csv#2026-11-20", "headcount_monthly.csv#Brno 2026-11"]},
+       {"id": "C2-training-drains-hours",
+        "response": "The fitters on notice train their successors: absence and training hours on US orders rise from 0 to 80+ a week, and Brno's US assembly hours fall from 480 (September) to 410 a week (mid-October).",
+        "date_known": "2026-10-19",
+        "first_occurred": "2026-09-28",
+        "sources": ["brno_assembly_hours_weekly.csv#2026-09-28..2026-10-19", "instrument_readings.csv#brno-assembly-hours 2026-10-19"]},
+       {"id": "C3-hours-below-400",
+        "response": "Brno's assembly hours for US orders fall below the decision's 400-hours-a-week threshold from the week of 2026-11-09 (372, 368, then 376 planned), so the two US separator lines are under-staffed and the decision's revisit condition is met.",
+        "date_known": "2026-11-09",
+        "sources": ["brno_assembly_hours_weekly.csv#2026-11-09,2026-11-16,2026-11-23", "assumptions.csv#brno-hours"]},
+       {"id": "C4-overtime",
+        "response": "Brno compensates with overtime on US orders: from 0 to 8-16 overtime hours a week from late September, rising as the fitters leave.",
+        "date_known": "2026-10-19",
+        "first_occurred": "2026-09-28",
+        "sources": ["brno_assembly_hours_weekly.csv#overtime_hours_us 2026-09-28..2026-11-23"]}
+     ]}
+  ]
+}
