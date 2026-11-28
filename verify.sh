@@ -33,6 +33,10 @@ export PYTHONIOENCODING=utf-8
 step "case data present (31 CSVs)" bash -c '[ "$(ls data/vireon/csv/*.csv | wc -l)" -eq 31 ]'
 step "ledger reproduces the tariff brief" "$PY" -I sim/ledger.py --check
 step "ledger baseline state builds"       "$PY" -I sim/ledger.py
+REC=runs/sea-all-in-haiku-s1-r3/transcript.json
+step "scorer sanity: key 9/9, empty 0/9 (offline)" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/score.py --check
+step "recorded run replays offline"     env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku
+step "recorded run: every citation resolves, >=90% numbers traced" "$PY" -I eval/trace.py "$REC" --strict --min-traced=90
 step "answer key is valid JSON, 9 items"  "$PY" -I -c "import json; k=json.load(open('eval/answer_key.json',encoding='utf-8')); assert len(k['items'])==9, len(k['items'])"
 
 if [ "$steps" -eq 0 ]; then

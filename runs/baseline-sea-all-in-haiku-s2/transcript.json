@@ -1,0 +1,311 @@
+{
+ "run_id": "baseline-sea-all-in-haiku-s2",
+ "move_id": "sea-all-in",
+ "move": {
+  "title": "Southeast Asia as the 2027 spearhead market (the sales director's proposal)",
+  "text": "Invest next year's EUR 6 million spearhead market budget in Southeast Asia, building on the Singapore team, and do not make the US the spearhead market this year. Budget: sales team expansion in Singapore, Jakarta and Ho Chi Minh City EUR 2.5M; distributor partnerships and service network EUR 1.5M; marketing and regional trade fairs EUR 1.2M; application engineering for local water utilities EUR 0.8M. Revisit if the effective US duty rate on EU dosing-pump imports falls below 5%.",
+  "cites": [
+   "decisions.csv#spearhead-southeast-asia",
+   "spearhead_budget.csv#Total"
+  ]
+ },
+ "seed": 2,
+ "model": "anthropic/claude-haiku-5.5",
+ "control_model": "anthropic/claude-haiku-5.5",
+ "rounds": [],
+ "debrief": {
+  "findings": [
+   {
+    "id": "F1",
+    "finding": "The 15% tariff cuts margin on the 11 open US separator orders from 31.0% to 18.0%, a EUR 620k gap (derived: 10% of EUR 6.2M list). The hold-prices decision has fired and its assumption is not holding.",
+    "kind": "weakness",
+    "actors": [
+     "Jonas Lehto",
+     "Mikko Saar",
+     "US customers",
+     "Harbor Ridge"
+    ],
+    "cites": [
+     "events_log.csv#2026-11-01-30",
+     "decisions.csv#hold-us-prices",
+     "assumptions.csv#us-tariff",
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "us_separator_orders_open.csv#US-SEP-2608"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F2",
+    "finding": "Brno gives 376 hours a week to US orders, below the 400 the assumption needs for three weeks, with 10 fitters left. Open orders plan 8,120 hours (derived). The Brno tripwire is armed on the stale 410 reading, so the data-fired breach is not acted on.",
+    "kind": "weakness",
+    "actors": [
+     "Aino Niemi",
+     "Brno fitters",
+     "US customers"
+    ],
+    "cites": [
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "headcount_monthly.csv#Brno",
+     "events_log.csv#2026-11-20-35",
+     "decisions.csv#brno-assembly",
+     "instrument_readings.csv#brno-assembly-hours-4"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F3",
+    "finding": "Incentives contradict the proposal. The 1.5x accelerator and the 60% US-bookings bonus reward the US. Southeast Asia gets flat quotas, no accelerator, no commission for new hires for six months, and no executive LTI credit. The sales director owns the proposal.",
+    "kind": "interaction",
+    "actors": [
+     "Sales director",
+     "Singapore, Jakarta and Ho Chi Minh City teams",
+     "Leadership team"
+    ],
+    "cites": [
+     "incentive_plan_2027.csv#Sales leadership bonus",
+     "incentive_plan_2027.csv#New-market accelerator",
+     "incentive_plan_2027.csv#Southeast Asia quotas",
+     "incentive_plan_2027.csv#Southeast Asia new hires",
+     "incentive_plan_2027.csv#Executive long-term incentive"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F4",
+    "finding": "The US is the larger base: EUR 75.9M net revenue (Dec 2025 to Nov 2026) against EUR 32.1M in Southeast Asia. US dosing pump revenue is forecast to fall from EUR 31.0M to EUR 28.1M in 2026E. Dropping the US as spearhead gives up the bigger market.",
+    "kind": "weakness",
+    "actors": [
+     "Leadership team",
+     "Harbor Ridge"
+    ],
+    "cites": [
+     "revenue_margin_monthly.csv#dec25-nov26",
+     "dosing_pump_market_annual.csv#2025-4",
+     "dosing_pump_market_annual.csv#2026E-5"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "Southeast Asia share has been flat at 2.9% from 2024 to 2026E. Growth is only the market's 8-11% a year. The EUR 6M buys no share gain in the data, so the plan's revenue case rests on market growth alone.",
+    "kind": "weakness",
+    "actors": [
+     "Sales director",
+     "Singapore team"
+    ],
+    "cites": [
+     "dosing_pump_market_annual.csv#2024-0",
+     "dosing_pump_market_annual.csv#2026E-2",
+     "spearhead_market_comparison.csv#Market growth for dosing pumps",
+     "assumptions.csv#sea-demand"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F6",
+    "finding": "US service renewals fell to 84% (three of 19 lapsed after discount requests, EUR 237k a year, derived), below the 90% tripwire. The list-price renewal decision is still adopted and its assumption is weakened.",
+    "kind": "weakness",
+    "actors": [
+     "Oskari Laine",
+     "Kettlewick Wastewater Commission",
+     "Garnetholt Beverage Company",
+     "Fenmoor Municipal Water District"
+    ],
+    "cites": [
+     "events_log.csv#2026-10-16-22",
+     "decisions.csv#renew-service-contracts",
+     "assumptions.csv#renewal-rate",
+     "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+     "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+     "us_service_contract_renewals.csv#SC-US-066-2026-Q3"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "Four of 11 open US orders (about EUR 2.25M list, derived) request price protection. Each would absorb the 10-point duty gap (about EUR 225k, derived) if conceded. Price protection also compounds the Brno delay on the same orders.",
+    "kind": "interaction",
+    "actors": [
+     "Harbor Ridge",
+     "Juniper Reach Poultry Processing",
+     "Brindlemoor Regional Water Utility",
+     "Juniper Reach Wastewater Commission",
+     "Rushholt Produce Packers"
+    ],
+    "cites": [
+     "events_log.csv#2026-10-22-26",
+     "us_separator_orders_open.csv#US-SEP-2601",
+     "us_separator_orders_open.csv#US-SEP-2603",
+     "us_separator_orders_open.csv#US-SEP-2604",
+     "us_separator_orders_open.csv#US-SEP-2605"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "A regional pump maker opened a Ho Chi Minh City service centre in February 2026. Southeast Asia pricing is at par with no surcharge, so Vireon has no price cushion to answer a local rival.",
+    "kind": "risk",
+    "actors": [
+     "Regional pump maker",
+     "Ho Chi Minh City team"
+    ],
+    "cites": [
+     "events_log.csv#2026-02-01-11",
+     "price_position_monthly.csv#latest"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "Price drives US losses: 43% of lost US deals trailing 12 months and 89 of 235 losses overall. Competitors Bramwell, Keelson and Tallgrass take most losses, and Tallgrass is adding a plant with 8-week lead times. The US is a price fight, not a closed market.",
+    "kind": "interaction",
+    "actors": [
+     "Bramwell Fluid Controls",
+     "Keelson Metering",
+     "Tallgrass Pump Works",
+     "Harbor Ridge"
+    ],
+    "cites": [
+     "us_lost_deals_price_share_monthly.csv#last8",
+     "us_pipeline_deals.csv#summary",
+     "events_log.csv#2026-05-14-13",
+     "harbor_ridge_monthly.csv#last6"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "Southeast Asia tariffs are not uniform. Singapore, Vietnam and Malaysia are at 0%, Philippines 3%, and Thailand and Indonesia 5%. The Jakarta leg of the plan carries a duty the Singapore leg does not.",
+    "kind": "weakness",
+    "actors": [
+     "Jakarta team",
+     "Sales director"
+    ],
+    "cites": [
+     "tariff_schedule.csv#Singapore-6",
+     "tariff_schedule.csv#Vietnam-7",
+     "tariff_schedule.csv#Philippines-9",
+     "tariff_schedule.csv#Indonesia-11"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F11",
+    "finding": "The US tariff-end market is at 27-31% and was about 50% at the start of 2025. The move's case that tariffs stay high is a bet with a meaningful chance of reversal within 12 months.",
+    "kind": "risk",
+    "actors": [
+     "Leadership team",
+     "Prediction market"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "events_log.csv#2026-11-15-33",
+     "events_log.csv#2025-05-01-3"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F12",
+    "finding": "Opportunity: Singapore, Vietnam and Malaysia are at 0% duty, and Southeast Asia pricing is at par with a Singapore team already in place. A focused hub in these markets can win without a surcharge.",
+    "kind": "opportunity",
+    "actors": [
+     "Singapore team",
+     "Vietnam buyers"
+    ],
+    "cites": [
+     "tariff_schedule.csv#Malaysia-8",
+     "company_profile.csv#Southeast Asia",
+     "price_position_monthly.csv#latest",
+     "spearhead_market_comparison.csv#Existing presence"
+    ],
+    "euro_impact": "medium"
+   }
+  ],
+  "assumptions": [
+   "Southeast Asia supply ships from Europe under the listed tariff rates; not stated in the facts.",
+   "The EUR 6M is incremental to existing Southeast Asia spend.",
+   "Harbor Ridge 3% rebate sits in the international growth budget, not the EUR 6M; not confirmed.",
+   "Brno hours map directly to delivery dates; delays are not quantified.",
+   "Euro figures marked derived are arithmetic on the given ledger and fact values."
+  ],
+  "decision_points": [
+   {
+    "decide": "US price response: hold list prices, add a surcharge, or bring US final assembly forward",
+    "by": "2026-11-30",
+    "on_signal": "Brno hours below 400 a week and price-protection requests on open orders"
+   },
+   {
+    "decide": "Brno staffing: restore fitters or move US separator assembly",
+    "by": "2026-11-30",
+    "on_signal": "376 assembly hours a week against about 8,120 planned hours"
+   },
+   {
+    "decide": "Approve Southeast Asia as spearhead only after the US decision and a revised incentive plan",
+    "by": "2026-12",
+    "on_signal": "US duty rate still 15.1% and incentive plan rewards US only"
+   },
+   {
+    "decide": "Renewal pricing: keep list price or offer targeted discounts",
+    "by": "2026-12",
+    "on_signal": "Renewals at 84% against the 90% tripwire"
+   }
+  ],
+  "tripwires": [
+   {
+    "question": "What tariff does the US charge on EU process equipment?",
+    "look_at": "The US trade bulletin",
+    "holding": "below 10",
+    "weakened": "10 to 15",
+    "not_holding": "15 or more",
+    "revisit_when": "Tariff reaches 10%"
+   },
+   {
+    "question": "How many assembly hours a week does the Brno plant give to US orders?",
+    "look_at": "The Brno weekly staffing plan",
+    "holding": "400 or more",
+    "weakened": "300 to 400",
+    "not_holding": "below 300",
+    "revisit_when": "Below 400 hours a week (fired: 376 on 2026-11-23)"
+   },
+   {
+    "question": "What share of US lifecycle service contracts renewed at list price?",
+    "look_at": "The quarterly service renewal report",
+    "holding": "90 or more",
+    "weakened": "80 to 90",
+    "not_holding": "below 80",
+    "revisit_when": "Fewer than 90% renew (fired: 84% in 2026-Q3)"
+   },
+   {
+    "question": "Effective US duty rate on EU dosing-pump imports",
+    "look_at": "USITC import data, public",
+    "holding": "12 or more",
+    "weakened": "6 to 12",
+    "not_holding": "below 6",
+    "revisit_when": "Below 5% (proposal); currently 15.1%"
+   },
+   {
+    "question": "Probability that US tariffs on EU goods end within 12 months",
+    "look_at": "Prediction market price, public",
+    "holding": "below 40",
+    "weakened": "40 to 70",
+    "not_holding": "70 or more",
+    "revisit_when": "Above 70% (proposal); currently 27-31%"
+   },
+   {
+    "question": "Share of lost US deals with price as the loss reason",
+    "look_at": "Joint pipeline with Harbor Ridge, internal",
+    "holding": "35 or more",
+    "weakened": "25 to 35",
+    "not_holding": "below 25",
+    "revisit_when": "Below 20% (proposal); currently 42.9%"
+   }
+  ],
+  "strengthen": [
+   "Stage the EUR 6M: fund Singapore and the 0%-duty markets first, and gate Jakarta and Ho Chi Minh City spend on a set share-gain target.",
+   "Put Southeast Asia revenue into the new-market accelerator and the executive LTI before launch, or the teams have no reason to hit quota.",
+   "Fix Brno staffing before the first planned US ship date, and correct the stale tripwire reading so the data breach is acted on.",
+   "Keep the US as a parallel track with a price-protection rule, rather than dropping it, given its larger revenue base.",
+   "Re-run the renewal decision with a targeted discount tripwire, since 84% renewal fired the existing tripwire."
+  ]
+ }
+}
