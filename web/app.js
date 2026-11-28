@@ -609,6 +609,11 @@ function renderDrawer() {
     if (!w.childNodes.length) add(w, el("div", null, "No priced effect."));
     add(d, w);
     const t = totalSums()[s.actor]; if (t != null) { const p = el("p"); add(p, el("b", null, "Total: "), eur(t)); add(d, p); }
+  } else if (s.k === "findings") {
+    const o = S.game.outcome; if (!o) return;
+    add(d, el("h3", null, "What the debrief found"));
+    if (o.hold_baseline_eur != null && o.vs_hold_eur != null) { const p = el("p"); add(p, "Move rows ", eur(o.move_sum_eur), " minus the doing-nothing baseline ", eur(o.hold_baseline_eur), " = ", eur(o.vs_hold_eur), o.reconciles ? "" : " (the rows do not add up; treat with caution)", " (computed by the ledger)."); add(d, p); }
+    o.findings.slice(0, 5).forEach(f => { const p = el("p"); add(p, el("span", "tag", findingKind(f.kind)), " ", f.finding); add(d, p); });
   } else if (s.k === "finding") {
     const o = S.game.outcome, f = o && o.findings[s.i]; if (!f) return;
     add(d, el("h3", null, "What the debrief found"), el("span", "tag", f.kind || "Finding"));
@@ -653,7 +658,8 @@ function renderActionBar() {
   } else if (p === "choose") renderChooser(bar);
   else if (p === "outcome") renderOutcomeBar(bar);
 }
-function renderChooser(bar) {
+function renderChooser(bar) { if (mqC.matches) return renderChooserC(bar); return renderChooserW(bar); }
+function renderChooserW(bar) {
   const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = (g.options || []).slice(0, 3), rep = g.mode === "replay", rp = recordedPick();
   if (S.choiceFor !== N + ":" + g.id) { S.choiceFor = N + ":" + g.id; S.choice = rep ? rp : 0; S.own = ""; }
   const wrap = el("div", "chooser"), head = el("div", "chead"), hl = el("div", "hl");
@@ -698,7 +704,44 @@ function submitResponse() {
   else if (!(S.choice === "own" ? S.own.trim() : S.choice >= 1)) return;
   playRound(body);
 }
-function renderOutcomeBar(bar) {
+function renderChooserC(bar) {
+  const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = (g.options || []).slice(0, 3), rep = g.mode === "replay", rp = recordedPick();
+  if (S.choiceFor !== N + ":" + g.id) { S.choiceFor = N + ":" + g.id; S.choice = rep ? rp : 0; S.own = ""; S.ownOpen = false; }
+  const wrap = el("div", "chooser cc"), hl = el("div", "hl");
+  const label = last ? "Finish the game" : "Play round " + (N + 1);
+  add(hl, el("span", "t", "Your move: choose how Vireon responds, then press " + label), el("span", "hint", "press 1–4" + (rep ? " · Replay plays the recorded responses; live play uses yours." : "")));
+  add(wrap, hl);
+  const row = el("div", "crow"), chips = el("div", "chips"), go = btn(label, "primary", () => submitResponse()); go.id = "primary";
+  const mk = (key, txt, full, i) => { const b = el("button", "chipb"); b.type = "button"; add(b, el("span", "key", key), el("span", "ct", txt)); b.title = full; b.dataset.v = i; return b; };
+  const bs = [];
+  if (S.ownOpen && !rep) {
+    const inp = el("input"); inp.type = "text"; inp.className = "ownin"; inp.maxLength = (S.cfg && S.cfg.max_text) || 300; inp.value = S.own; inp.placeholder = "Write your own response (Esc to go back)"; inp.setAttribute("aria-label", "Write your own response");
+    const cnt = el("span", "cnt", inp.value.length + " / " + inp.maxLength);
+    inp.oninput = () => { S.own = inp.value; S.choice = "own"; cnt.textContent = inp.value.length + " / " + inp.maxLength; go.disabled = !S.own.trim(); };
+    add(chips, el("span", "key", "4"), inp, cnt); setTimeout(() => inp.focus(), 0);
+    S.choice = "own";
+  } else {
+    opts.forEach((o, i) => { const b = mk(String(i + 1), splitOption(o.response).label, o.response, String(i + 1)); if (rep && rp === i + 1) b.className += " rec"; if (rep && rp !== i + 1) { b.disabled = true; b.className += " dis"; } b.onclick = () => { S.choice = i + 1; sync(); }; bs.push(b); add(chips, b); });
+    const ob = mk("4", S.own.trim() ? "Your own: " + S.own.trim() : "Write your own…", "Write your own response", "own"); if (rep) { ob.disabled = true; ob.className += " dis"; }
+    ob.onclick = () => { S.ownOpen = true; S.choice = "own"; S.abSig = ""; renderActionBar(); }; bs.push(ob); add(chips, ob);
+  }
+  add(row, chips, go); add(wrap, row); bar.appendChild(wrap);
+  S.focusOwn = () => { if (!rep) { S.ownOpen = true; S.choice = "own"; S.abSig = ""; renderActionBar(); } };
+  function sync() { bs.forEach(b => b.classList.toggle("on", String(S.choice) === b.dataset.v)); go.disabled = !(S.choice === "own" ? S.own.trim() : S.choice >= 1); }
+  sync();
+}
+function renderOutcomeC(bar) {
+  const g = S.game, o = g.outcome, row = el("div", "oc");
+  const vh = o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur, l1 = el("div", "res1");
+  add(l1, "Result: ", eur(vh), el("span", "rec", " vs doing nothing over 24 months · one play, not a forecast (computed by the ledger)"));
+  const tg = btn(Math.min(o.findings.length, 5) + " findings", "", () => select({k: "findings"})); tg.className += " tgl";
+  const go = btn("Play again", "primary", () => startGame(g.mode === "replay", g.move)); go.id = "primary"; go.title = "Play again with other responses";
+  const other = btn("Another move", "", () => { stopAll(); S.game = null; S.sel = null; S.err = null; S.pickMove = g.mode === "replay" ? S.pickMove : g.move; render(); }); other.title = "Test another move";
+  const a = el("a", "btn", "Playbook"); a.href = "/playbook"; a.title = "Open the playbook";
+  add(row, l1, tg, go, other, a); bar.appendChild(row);
+}
+function renderOutcomeBar(bar) { if (mqC.matches) return renderOutcomeC(bar); return renderOutcomeW(bar); }
+function renderOutcomeW(bar) {
   const g = S.game, o = g.outcome, grid = el("div", "ab-grid"), left = el("div"), side = el("div", "ab-side");
   const l1 = el("div", "res1"), vh = o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur;
   add(l1, "Result: ", eur(vh), " vs doing nothing over 24 months");
@@ -709,7 +752,7 @@ function renderOutcomeBar(bar) {
   add(left, l1);
   if (o.findings.length) {
     add(left, el("h3", null, "What the debrief found"));
-    o.findings.slice(0, 3).forEach((f, i) => {
+    o.findings.slice(0, 5).forEach((f, i) => {
       const r = el("div", "find" + (S.sel && S.sel.k === "finding" && S.sel.i === i ? " sel" : ""));
       const tx = el("span", null, cut(f.finding, 140)); tx.title = f.finding; add(r, el("span", "tag", findingKind(f.kind)), tx);
       r.onclick = () => select({k: "finding", i}); r.tabIndex = 0; r.onkeydown = e => { if (e.key === "Enter") { e.stopPropagation(); select({k: "finding", i}); } };
@@ -794,7 +837,7 @@ document.addEventListener("keydown", e => {
   const t = e.target, typing = t && (t.tagName === "INPUT" && t.type === "text" || t.tagName === "TEXTAREA");
   if (e.key === "Escape") {
     if (!mqDock.matches && document.body.classList.contains("dopen")) { setDecide(false); return; }
-    if (typing) { t.blur(); return; }
+    if (typing) { if (S.ownOpen) { S.ownOpen = false; S.abSig = ""; t.blur(); renderActionBar(); return; } t.blur(); return; }
     if (phase() === "choose" && S.choice) { S.choice = 0; S.abSig = ""; renderActionBar(); return; }
     if (S.sel) { S.sel = null; render(); }
     return;
@@ -819,6 +862,8 @@ $("dtab").onclick = () => setDecide(!document.body.classList.contains("dopen"));
 addEventListener("hashchange", applyHash);
 document.addEventListener("click", e => { if (!mqDock.matches && document.body.classList.contains("dopen") && !e.target.closest("#dwrap")) setDecide(false); });
 mqDock.addEventListener("change", () => setDecide(mqDock.matches));
+const mqC = matchMedia("(max-width:1500px) and (min-width:801px)");
+mqC.addEventListener("change", () => { S.abSig = ""; if (S.cfg) render(); });
 const mq = matchMedia("(max-width:800px)");
 function onMq() { S.mobile = mq.matches; S.abSig = ""; $("evalbar")._ev = null; if (S.cfg) render(); }
 mq.addEventListener("change", onMq);
