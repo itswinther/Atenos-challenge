@@ -8,6 +8,51 @@ def _c(ids) -> str:
     return ", ".join(f"`{i}`" for i in (ids or [])) or "no citation"
 
 
+def _m(x: float) -> str:
+    return f"{x / 1e6:+,.2f}M"
+
+
+def _euros(t: dict) -> list[str]:
+    """'Euros, round by round': 2-year gross margin per round (sim/world.py, net of spearhead spend), the drivers,
+    and the waterfall of which actor's move moved the euros. Empty for transcripts without a world model."""
+    ws, w0 = t.get("world_summary"), t.get("world_start")
+    if not ws or not w0:
+        return []
+    L = ["", "## Euros, round by round", "",
+         "Gross margin over the next 24 months, net of the spearhead spend and the Harbor Ridge rebate, from the "
+         "deterministic world model (`sim/world.py`): every lever effect an actor named and control applied, in play "
+         "order. Each line of the waterfall is what that effect adds on top of everything before it, so the lines sum "
+         "to the total change vs the no-move world.", "",
+         "| Stage | 2-year gross margin (EUR) | vs previous | vs no move |", "|---|---:|---:|---:|",
+         f"| No move | {ws['no_move_gross_margin_2y_eur']:,.0f} | | |",
+         f"| The move itself | {w0['gross_margin_2y_eur']:,.0f} | {_m(w0['vs_no_move_eur'])} | {_m(w0['vs_no_move_eur'])} |"]
+    for r in t["rounds"]:
+        w = r.get("world")
+        if w:
+            L.append(f"| After round {r['round']} | {w['gross_margin_2y_eur']:,.0f} | {_m(w['delta_vs_previous_round_eur'])} "
+                     f"| {_m(w['gross_margin_2y_eur'] - ws['no_move_gross_margin_2y_eur'])} |")
+    wf = t.get("waterfall", [])
+    if wf:
+        L += ["", "**Waterfall** (round 0 = the move's own budget):", "", "| Round | Who | Lever | EUR |", "|---:|---|---|---:|"]
+        L += [f"| {x['round']} | {x['actor_id']} | `{x['lever']}` | {x['eur']:+,.0f} |" for x in wf]
+        L.append(f"| | **Total** | | **{sum(x['eur'] for x in wf):+,.0f}** |")
+        by_actor: dict[str, float] = {}
+        for x in wf:
+            by_actor[x["actor_id"]] = by_actor.get(x["actor_id"], 0.0) + x["eur"]
+        L += ["", "By actor: " + "; ".join(f"{k} {_m(v)}" for k, v in sorted(by_actor.items(), key=lambda kv: kv[1]))]
+    if t.get("typed"):
+        L += ["", f"Lever effects: {ws['lever_effects_valid']} valid, {ws['lever_effects_invalid']} invalid "
+                  f"({ws['lever_effects_valid_pct']}% valid); control tried {ws['control_lever_mismatches']} effect(s) no "
+                  "actor named or larger than named (rejected or capped)."]
+    else:
+        L += ["", "This run used the v1 prompts (no typed lever effects): only the move's own budget is priced."]
+    a = ws.get("assumptions") or {}
+    if a:
+        L += ["", "Assumptions in the world model (not in the case data; swept in the evidence): "
+                  + ", ".join(f"`{k}` = {v:g}" for k, v in a.items()) + "."]
+    return L
+
+
 def write_report(t: dict, path: Path) -> None:
     d = t["debrief"]
     L = [f"# Counterplay debrief: {t['move']['title']}", "",
@@ -24,6 +69,7 @@ def write_report(t: dict, path: Path) -> None:
         L.append("| " + " | ".join(str(w.get(k, "")).replace("|", "/") for k in
                                    ("question", "look_at", "holding", "weakened", "not_holding", "revisit_when")) + " |")
     L += ["", "## How to strengthen the move", ""] + [f"- {s}" for s in d.get("strengthen", [])]
+    L += _euros(t)
     L += ["", "## The play, round by round", ""]
     for r in t["rounds"]:
         L.append(f"### Round {r['round']}")

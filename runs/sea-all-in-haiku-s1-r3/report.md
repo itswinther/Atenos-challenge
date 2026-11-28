@@ -51,6 +51,31 @@ Run `sea-all-in-haiku-s1-r3`: 3 rounds, actor model `anthropic/claude-haiku-5.5`
 - Hold price protection to the four open accounts and match Tallgrass only there, keeping US list price intact.
 - Correct the Brno status line from Armed to breached now, so leadership works from the 376 h reading.
 
+## Euros, round by round
+
+Gross margin over the next 24 months, net of the spearhead spend and the Harbor Ridge rebate, from the deterministic world model (`sim/world.py`): every lever effect an actor named and control applied, in play order. Each line of the waterfall is what that effect adds on top of everything before it, so the lines sum to the total change vs the no-move world.
+
+| Stage | 2-year gross margin (EUR) | vs previous | vs no move |
+|---|---:|---:|---:|
+| No move | 384,560,521 | | |
+| The move itself | 385,420,493 | +0.86M | +0.86M |
+| After round 1 | 385,420,493 | +0.00M | +0.86M |
+| After round 2 | 385,420,493 | +0.00M | +0.86M |
+| After round 3 | 385,420,493 | +0.00M | +0.86M |
+
+**Waterfall** (round 0 = the move's own budget):
+
+| Round | Who | Lever | EUR |
+|---:|---|---|---:|
+| 0 | vireon_move | `sea_spend_eur_m` | +859,972 |
+| | **Total** | | **+859,972** |
+
+By actor: vireon_move +0.86M
+
+This run used the v1 prompts (no typed lever effects): only the move's own budget is priced.
+
+Assumptions in the world model (not in the case data; swept in the evidence): `SEA_REV_PER_EUR` = 3, `US_REV_PER_EUR` = 3, `RAMP_MONTHS` = 9, `SPEND_MONTHS` = 12, `HR_EFFORT_ELASTICITY` = 1, `WIP_FINAL_ASSEMBLY` = 0.9, `WIP_IN_ASSEMBLY` = 0.5, `SEA_ELASTICITY_TRANSFER` = 1.
+
 ## The play, round by round
 
 ### Round 1

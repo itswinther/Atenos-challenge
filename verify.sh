@@ -49,6 +49,11 @@ step "backtest leak probe: 0 leaks"        "$PY" -I eval/backtest.py --probe
 step "backtest judge sanity (offline)"     env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --check
 step "backtest runs saw no later facts"    "$PY" -I eval/backtest.py --audit
 step "backtest scores replay offline"      env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/backtest.py --score
+step "world model unit checks"            "$PY" -I sim/world.py
+step "typed run replays offline"          env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --typed --run-id eng-sea-all-in-s1
+step "typed run: waterfall = total, >=80% lever effects valid" "$PY" -I sim/engine.py --check runs/eng-sea-all-in-s1/transcript.json
+step "typed run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/eng-sea-all-in-s1/transcript.json --strict --min-traced=90
+step "silo run replays offline"           env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku --view silo --run-id asym-silo-s1
 step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
 step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
 
