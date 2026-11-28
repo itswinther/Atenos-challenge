@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sim import llm, rag  # noqa: E402
+from sim.data import set_as_of, today  # noqa: E402
 from sim.actors import ACTORS  # noqa: E402
 from sim.ledger import baseline_state  # noqa: E402
 from sim.moves import MOVES  # noqa: E402
@@ -49,8 +50,8 @@ def _history_block(rounds: list[dict]) -> str:
     return "\n".join(out)
 
 
-def actor_turn(actor: dict, move: dict, rounds: list[dict], rnd: int, model: str, seed: int) -> dict:
-    facts = rag.search(actor["query"] + " " + move["title"], k=10)
+def actor_turn(actor: dict, move: dict, rounds: list[dict], rnd: int, model: str, seed: int, view: str = "god") -> dict:
+    facts = rag.search(actor["query"] + " " + move["title"], k=10, actor_id=actor["id"], view=view)
     msgs = [
         {"role": "system", "content": f"You play {actor['name']} ({actor['side']}) in a strategic response simulation of "
                                       f"Vireon, an industrial pump and separator maker. {actor['persona']} You control: "
@@ -128,23 +129,34 @@ def synthesis(move: dict, rounds: list[dict], model: str, seed: int) -> dict:
     return llm.chat_json(msgs, model=model, seed=seed, tag="synthesis", max_tokens=12000)
 
 
-def run(move_id: str, rounds_n: int, seed: int, model_key: str = "haiku", control_key: str | None = None) -> dict:
-    move = MOVES[move_id]
+def run(move_id: str | dict, rounds_n: int, seed: int, model_key: str = "haiku", control_key: str | None = None,
+        as_of: str | None = None, view: str = "god", run_id: str | None = None, choose=None) -> dict:
+    """One play. `move_id`: a key of MOVES or a move dict {"id", "title", "text", "cites"}. `as_of`: hide data after
+    that date (backtests). `view`: visibility view for actor retrieval (sim/contract.py VIEWS). `run_id`: override
+    (use your lane's prefix from contract.RUN_PREFIX). `choose(options_json, round) -> dict`: replaces the LLM's
+    choice of Vireon's response (human-in-the-loop); return {"response", "why", "change_course_if"}."""
+    set_as_of(as_of)
+    move = MOVES[move_id] if isinstance(move_id, str) else move_id
+    move_id = move_id if isinstance(move_id, str) else move.get("id", "custom")
     model = MODELS[model_key]
     control_model = MODELS[control_key or model_key]
     rounds: list[dict] = []
     for rnd in range(1, rounds_n + 1):
         with ThreadPoolExecutor(max_workers=len(ACTORS)) as ex:
-            reactions = list(ex.map(lambda a: actor_turn(a, move, rounds, rnd, model, seed), ACTORS))
+            reactions = list(ex.map(lambda a: actor_turn(a, move, rounds, rnd, model, seed, view), ACTORS))
         control = control_turn(move, rounds, reactions, rnd, rnd == rounds_n, control_model, seed)
         company = company_turn(move, rounds + [{"round": rnd, "reactions": reactions, "control": control,
                                                 "company": {}}], rnd, control_model, seed)
+        if choose is not None:
+            company["chosen"] = choose(company, rnd)
+            company["chosen_by"] = "human"
         rounds.append({"round": rnd, "reactions": reactions, "control": control, "company": company})
         print(f"round {rnd}: {len(reactions)} reactions, {len(control.get('findings', []))} findings", file=sys.stderr)
     debrief = synthesis(move, rounds, control_model, seed)
-    run_id = f"{move_id}-{model_key}{'-' + control_key if control_key else ''}-s{seed}-r{rounds_n}"
+    run_id = run_id or f"{move_id}-{model_key}{'-' + control_key if control_key else ''}-s{seed}-r{rounds_n}"
     out = {"run_id": run_id, "move_id": move_id, "move": move, "seed": seed, "model": model, "control_model": control_model,
-           "rounds": rounds, "debrief": debrief}
+           "as_of": as_of, "view": view, "rounds": rounds, "debrief": debrief}
+    set_as_of(None)
     d = ROOT / "runs" / run_id
     d.mkdir(parents=True, exist_ok=True)
     (d / "transcript.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

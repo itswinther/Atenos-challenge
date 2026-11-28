@@ -14,7 +14,8 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sim.data import num, table  # noqa: E402
+from sim.data import as_of, num, table  # noqa: E402
+from sim import visibility  # noqa: E402
 
 # Small tables: one fact per row, all columns except these.
 ROW_TABLES = {
@@ -114,8 +115,13 @@ def _summaries() -> list[dict]:
     return out
 
 
-@lru_cache(maxsize=1)
 def facts() -> tuple[dict, ...]:
+    """Every fact known at the current as-of date (sim.data.set_as_of)."""
+    return _facts(as_of())
+
+
+@lru_cache(maxsize=None)
+def _facts(_date: str | None) -> tuple[dict, ...]:
     out = []
     for name, (key, drop) in ROW_TABLES.items():
         for i, row in enumerate(table(name)):
@@ -125,16 +131,20 @@ def facts() -> tuple[dict, ...]:
     return tuple(out)
 
 
-@lru_cache(maxsize=1)
 def _index():
+    return _index_for(as_of())
+
+
+@lru_cache(maxsize=None)
+def _index_for(_date: str | None):
     docs = [_tokens(f["id"] + " " + f["text"]) for f in facts()]
     df = Counter(t for d in docs for t in set(d))
     avg = sum(map(len, docs)) / len(docs)
     return docs, df, avg
 
 
-def search(query: str, k: int = 12) -> list[dict]:
-    """BM25 (k1=1.2, b=0.75) over the data room."""
+def search(query: str, k: int = 12, actor_id: str | None = None, view: str = "god") -> list[dict]:
+    """BM25 (k1=1.2, b=0.75) over the facts `actor_id` may see in `view` (sim/visibility.py; "god" = all)."""
     docs, df, avg = _index()
     n = len(docs)
     q = _tokens(query)
@@ -147,7 +157,8 @@ def search(query: str, k: int = 12) -> list[dict]:
                 idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
                 s += idf * tf[t] * 2.2 / (tf[t] + 1.2 * (0.25 + 0.75 * len(d) / avg))
         scores.append((s, i))
-    return [facts()[i] for s, i in sorted(scores, reverse=True)[:k] if s > 0]
+    allowed = [(sc, i) for sc, i in scores if sc > 0 and visibility.visible(facts()[i], actor_id, view)]
+    return [facts()[i] for sc, i in sorted(allowed, reverse=True)[:k]]
 
 
 def by_id(fid: str) -> dict | None:

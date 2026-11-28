@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from sim.data import CASE_DATE, num, table  # noqa: E402
+from sim.data import num, table, today  # noqa: E402
 
 COMMISSION = 0.23  # Harbor Ridge commission on list value (company_profile.csv, "Harbor Ridge commercial model")
 BRNO_US_HOURS_NEEDED = 400  # assumptions.csv#brno-hours
@@ -50,7 +50,7 @@ def separator_orders(duty_pct: float, surcharge_pct: float = 0.0, protected_get_
 
 def brno_hours() -> dict:
     """Latest weekly Brno assembly hours for US orders against the 400-hour assumption."""
-    rows = [r for r in table("brno_assembly_hours_weekly") if r["week_start"] <= CASE_DATE]
+    rows = [r for r in table("brno_assembly_hours_weekly") if r["week_start"] <= today()]
     last = rows[-4:]
     below = [r["week_start"] for r in last if num(r["assembly_hours_us_orders"]) < BRNO_US_HOURS_NEEDED]
     return {
@@ -65,7 +65,7 @@ def brno_hours() -> dict:
 
 
 def latest(name: str, col: str, date_col: str = "date") -> tuple[str, float]:
-    rows = [r for r in table(name) if r[col].strip() and r[date_col] <= CASE_DATE]
+    rows = [r for r in table(name) if r[col].strip() and r[date_col] <= today()]
     return rows[-1][date_col], num(rows[-1][col])
 
 
@@ -105,7 +105,7 @@ def baseline_state() -> dict:
     pdate, prob = latest("us_tariffs_end_probability_daily", "probability_pct")
     _, lost = latest("us_lost_deals_price_share_monthly", "price_share_pct", "month")
     return {
-        "case_date": CASE_DATE,
+        "case_date": today(),
         "us_separators_at_5pct": separator_orders(5),
         "us_separators_at_15pct": separator_orders(15),
         "brno": brno_hours(),
