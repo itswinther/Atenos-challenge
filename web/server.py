@@ -96,11 +96,36 @@ def clean_text(s) -> str:
     return re.sub(r"\s+", " ", s).strip()[:MAX_TEXT]
 
 
+def trust_proxy() -> bool:
+    return os.environ.get("TRUST_PROXY", "0") == "1"
+
+
+_FIRST_REQ = [True]
+
+
+def peer_kind(ip: str) -> str:
+    """Coarse class of an address, so logs never carry a full IP."""
+    import ipaddress
+    try:
+        a = ipaddress.ip_address(ip)
+    except ValueError:
+        return "unknown"
+    return "loopback" if a.is_loopback else "private" if a.is_private else "public"
+
+
+def log_first_request(h: BaseHTTPRequestHandler) -> None:
+    if _FIRST_REQ[0]:
+        _FIRST_REQ[0] = False
+        hops = [x for x in h.headers.get("X-Forwarded-For", "").split(",") if x.strip()]
+        sys.stderr.write(f"[web] first request: socket peer is {peer_kind(h.client_address[0])}, "
+                         f"X-Forwarded-For hops={len(hops)}, trust_proxy={trust_proxy()}\n")
+
+
 def client_ip(h: BaseHTTPRequestHandler) -> str:
     """Behind Maritime's proxy the socket peer is the proxy, so take the RIGHTMOST X-Forwarded-For hop: the one the
     proxy itself appended. Client-supplied hops sit to its left and are ignored, so they cannot dodge the limit.
     TRUST_PROXY=0 ignores the header (direct exposure)."""
-    xff = h.headers.get("X-Forwarded-For", "") if os.environ.get("TRUST_PROXY", "1") == "1" else ""
+    xff = h.headers.get("X-Forwarded-For", "") if trust_proxy() else ""
     hops = [x.strip() for x in xff.split(",") if x.strip()]
     return (hops[-1] if hops else h.client_address[0]) or "?"
 
@@ -122,15 +147,47 @@ def norm_round(r: dict) -> dict:
             "surprise": str(r.get("surprise", "")), "euro_vs_hold": None if eur is None else float(eur), "options": opts}
 
 
-def norm_outcome(o: dict) -> dict:
+def agg_rows(wf: list[dict]) -> list[dict]:
+    """Sum the waterfall by (actor, lever) over the rounds: one row per actor lever."""
+    acc: dict[tuple[str, str], float] = {}
+    for w in wf:
+        k = (str(w.get("actor_id", "")), str(w.get("lever", "")))
+        acc[k] = acc.get(k, 0.0) + float(w.get("eur") or 0)
+    return [{"actor_id": k[0], "lever": k[1], "eur": round(v, 2)} for k, v in acc.items()]
+
+
+def hold_baseline(seed: int) -> dict | None:
+    """What the hold run (same seed, no move) does to the company versus the no-move world: its own waterfall."""
+    if API_KIND != "real":
+        return None
+    for name in (f"eng-hold-s{seed}", f"cmp-hold-s{seed}-typed"):
+        p = ROOT / "runs" / name / "transcript.json"
+        if p.exists():
+            h = json.loads(p.read_text(encoding="utf-8"))
+            return {"total": float(h["world_summary"]["total_change_eur"]), "rows": agg_rows(h.get("waterfall") or []),
+                    "run_id": name}
+    return None
+
+
+def norm_outcome(o: dict, seed: int = 1) -> dict:
     wf = [{"round": w.get("round"), "actor_id": str(w.get("actor_id", "")), "lever": str(w.get("lever", "")),
            "eur": float(w.get("eur") or 0)} for w in (o.get("waterfall") or [])]
     vh = o.get("move_minus_hold_eur")
+    vh = None if vh is None else float(vh)
     tot = o.get("total_vs_no_move_eur")
+    rows = agg_rows(wf)
+    move_sum = sum(r["eur"] for r in rows)
+    hb = hold_baseline(seed)
+    if hb is None and vh is not None:   # stub or no hold run on disk: the baseline is whatever closes the arithmetic
+        hb = {"total": move_sum - vh, "rows": [], "run_id": "implied"}
+    # result vs hold = (move's change vs the no-move world) - (hold's change vs the no-move world)
+    reconciles = hb is not None and vh is not None and abs(move_sum - hb["total"] - vh) < 5.0
     finds = (o.get("debrief") or {}).get("findings") or []
-    return {"waterfall": wf, "total_eur": sum(w["eur"] for w in wf) if wf or tot is None else float(tot),
+    return {"rows": rows, "move_sum_eur": round(move_sum, 2),
             "total_vs_no_move_eur": None if tot is None else float(tot),
-            "vs_hold_eur": None if vh is None else float(vh),
+            "hold_baseline_eur": None if hb is None else round(hb["total"], 2),
+            "hold_rows": [] if hb is None else hb["rows"], "hold_source": None if hb is None else hb["run_id"],
+            "reconciles": bool(reconciles), "vs_hold_eur": vh,
             "per_round": [float(x) for x in (o.get("per_round_vs_hold_eur") or [])],
             "findings": [{"finding": str(f.get("finding", "")), "kind": str(f.get("kind", "")),
                           "euro_impact": str(f.get("euro_impact", ""))} for f in finds[:6]]}
@@ -168,6 +225,34 @@ def actor_list() -> list[dict]:
         return [{"id": k, "name": v} for k, v in fake_live.ACTOR_NAMES.items()]
 
 
+_TL = threading.local()
+
+
+def _install_control_tap() -> None:
+    """Remember, per thread, the control step's last output, so the page can show the citations behind the surprise.
+    (play_round returns the surprise text only. Cleaner: lane 7 adds `surprise_cites` to the round dict.)"""
+    if API_KIND != "real":
+        return
+    from sim import engine
+    orig = engine.control_turn
+
+    def tap(*a, **k):
+        out = orig(*a, **k)
+        _TL.control = out
+        return out
+    engine.control_turn = tap
+
+
+_install_control_tap()
+
+
+def surprise_info(res: dict) -> dict:
+    c = getattr(_TL, "control", None) or {}
+    sp = c.get("surprise") or {}
+    cites = res.get("surprise_cites") or sp.get("cites") or []
+    return {"cites": [str(x) for x in cites][:6], "why": str(sp.get("plausible_because", ""))[:400]}
+
+
 def run_round(gid: str, pick, text) -> None:
     g = GAMES[gid]
     with SCHED:
@@ -182,13 +267,16 @@ def run_round(gid: str, pick, text) -> None:
     try:
         if g["mode"] == "live" and not live_enabled():
             raise RuntimeError("The live demo budget is used up. Start the replay instead.")
+        _TL.control = None
         res = API.play_round(g["state"], pick=pick, free_text=text)
-        out = norm_outcome(res.get("outcome") or API.outcome(g["state"])) if res.get("done") else None
+        out = norm_outcome(res.get("outcome") or API.outcome(g["state"]), g["seed"]) if res.get("done") else None
         with LOCK:
             if out is not None:
                 g["outcome"], g["finished"] = out, True
             else:
-                g["rounds"].append(norm_round(res))
+                nr = norm_round(res)
+                nr["surprise_info"] = surprise_info(res) if nr["surprise"] else {"cites": [], "why": ""}
+                g["rounds"].append(nr)
     except Exception as e:  # noqa: BLE001
         msg = str(e)
         if "offline and not cached" in msg:
@@ -289,6 +377,7 @@ class H(BaseHTTPRequestHandler):
     server_version = "Counterplay"
 
     def log_message(self, fmt, *a):  # no query strings, no bodies
+        log_first_request(self)
         sys.stderr.write("[web] %s %s\n" % (self.command, self.path.split("?")[0]))
 
     def send(self, code: int, obj=None, raw: bytes | None = None, ctype="application/json"):
@@ -357,6 +446,7 @@ def main() -> None:
     port = int(os.environ.get("PORT", "8080"))
     srv = ThreadingHTTPServer(("0.0.0.0", port), H)
     srv.daemon_threads = True
+    print(f"[web] trust_proxy={trust_proxy()} (TRUST_PROXY=1 only behind a proxy that appends X-Forwarded-For)", file=sys.stderr, flush=True)
     print(f"[web] listening on 0.0.0.0:{port} api={API_KIND} cap=${CAP_USD:.2f} offline={offline()}", file=sys.stderr, flush=True)
     srv.serve_forever()
 

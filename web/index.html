@@ -23,7 +23,8 @@ button.primary{background:var(--acc);color:#fff}
 .move{text-align:left}
 .move b{display:block;font-size:21px}
 .move span{font-size:16px;color:var(--mute)}
-.move:hover:not(:disabled) span{color:#e6eefb}
+.move:hover:not(:disabled) span{color:rgba(255,255,255,.85)}
+.move.primary span{color:rgba(255,255,255,.85)}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line)}
 .track{position:relative;height:30px;background:#e9e7df;border-radius:6px;overflow:hidden}
 .track .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#8a8f98}
@@ -45,9 +46,15 @@ button.primary{background:var(--acc);color:#fff}
 .opt small{display:block;font-size:15px;opacity:.85}
 textarea{width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;resize:vertical;min-height:70px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
-.wf{display:grid;grid-template-columns:130px 1fr 130px;gap:4px 10px;align-items:center;font-size:17px}
-.wf .b{height:18px;position:relative;background:#eee;border-radius:3px}
+.wf{display:block;font-size:17px}
+.wf .r{padding:7px 0;border-bottom:1px solid #eee}
+.wf .lbl{font-weight:600}
+.wf .b{height:14px;position:relative;background:#eee;border-radius:3px;margin:4px 0}
 .wf .b i{position:absolute;top:0;bottom:0}
+.wf .v{font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:2px solid var(--ink);font-weight:700;flex-wrap:wrap}
+.sum.soft{border-top:1px solid var(--line);font-weight:600}
+details{margin:6px 0}summary{cursor:pointer;color:var(--acc)}
 .muted{color:var(--mute)}
 .hidden{display:none}
 footer{margin-top:40px;color:var(--mute);font-size:15px}
@@ -98,6 +105,15 @@ const $ = id => document.getElementById(id);
 let cfg = null, game = null, timer = null, busyOnce = 0;
 const eur = x => (x < 0 ? "-" : "+") + "EUR " + Math.abs(Math.round(x)).toLocaleString("en-US").replace(/,/g, " ");
 const meur = x => (x < 0 ? "-" : "+") + "EUR " + (Math.abs(x) / 1e6).toFixed(2) + "M";
+const LEVERS = {hr_effort_index: "Harbor Ridge selling effort", us_win_rate_pct: "US win rate on deals", us_service_renewal_rate_pct: "US service renewals",
+  us_volume_change_pct: "US volume", sea_volume_change_pct: "Southeast Asia volume", sales_effort_sea_index: "Southeast Asia sales effort",
+  us_price_protection_accounts: "US accounts given price protection", brno_us_hours_week: "Brno hours on US orders", sea_price_vs_local: "Southeast Asia price versus local makers",
+  sea_spend_eur_m: "Spend in Southeast Asia", us_spend_eur_m: "Spend in the US", us_separator_surcharge_pct: "US separator surcharge",
+  us_pump_surcharge_pct: "US pump surcharge", us_duty_process_pct: "US duty on separators", us_duty_pumps_pct: "US duty on pumps"};
+const ACTORS = {harbor_ridge: "Harbor Ridge", us_competitor: "US competitors", sea_competitor: "Southeast Asia competitors", us_customers: "US customers",
+  sea_customers: "Southeast Asia customers", sales_org: "Sales organisation", operations: "Brno plant", vireon_move: "Vireon's move", vireon: "Vireon"};
+const leverName = k => LEVERS[k] || k.replace(/_/g, " ");
+const actorName = k => ACTORS[k] || k.replace(/_/g, " ");
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
@@ -150,7 +166,7 @@ function poll() {
 
 function render() {
   const g = game, busy = g.status !== "idle";
-  $("roundlbl").textContent = g.finished ? "Finished" : "Round " + Math.min(g.rounds_done + (busy ? 1 : 0) || 1, g.total_rounds) + " of " + g.total_rounds;
+  $("roundlbl").textContent = (g.finished || g.outcome) ? "Finished" : (busy && g.rounds_done >= g.total_rounds) ? "Finishing..." : "Round " + Math.min(g.rounds_done + (busy ? 1 : 0) || 1, g.total_rounds) + " of " + g.total_rounds;
   // euro bar
   const last = [...g.rounds].reverse().find(r => r.euro_vs_hold != null);
   const v = last ? last.euro_vs_hold : (g.outcome && g.outcome.vs_hold_eur != null ? g.outcome.vs_hold_eur : null);
@@ -186,7 +202,14 @@ function render() {
     c.appendChild(grid); R.appendChild(c);
     if (r.euro_vs_hold != null) { const e = el("p", null, "Euros so far vs hold: "); const s = el("b", r.euro_vs_hold < 0 ? "neg" : "pos", meur(r.euro_vs_hold)); e.appendChild(s); R.appendChild(e); }
     if (r.world_update) R.appendChild(el("p", "muted", "World update: " + r.world_update));
-    if (r.surprise) R.appendChild(el("p", "muted", "Coming next: " + r.surprise));
+    if (r.surprise) {
+      const sc = el("div", "card"); sc.appendChild(el("b", null, "A surprise drawn by the game master from the data: ")); sc.appendChild(document.createTextNode(r.surprise));
+      const si = r.surprise_info || {};
+      if (si.why) sc.appendChild(el("div", "muted", "Why it is plausible: " + si.why));
+      if (si.cites && si.cites.length) { const cs = el("div", "cites"); cs.appendChild(document.createTextNode("Rests on: ")); si.cites.forEach(k => cs.appendChild(el("span", "cite", k))); sc.appendChild(cs); }
+      sc.appendChild(el("div", "muted", "A draw for the next round, not a forecast: the system was never told what happens next."));
+      R.appendChild(sc);
+    }
     if (g.responses[i]) { const y = el("div", "card"); y.appendChild(el("b", null, "Vireon's response: ")); y.appendChild(document.createTextNode(g.responses[i])); R.appendChild(y); }
   });
   // choose
@@ -214,18 +237,37 @@ function renderOutcome(o) {
   if (vh != null) { top.appendChild(el("div", null, "Result versus hold over 24 months")); top.appendChild(el("b", vh < 0 ? "neg" : "pos", meur(vh))); top.lastChild.style.fontSize = "34px"; }
   top.appendChild(el("p", "muted", "One play, one seed: a single path through the game, not a forecast. The 8-seed comparison is in the project README."));
   O.appendChild(top);
-  if (o.waterfall.length) {
-    O.appendChild(el("h2", null, "Euro waterfall: who moved the money"));
-    const c = el("div", "card"), wf = el("div", "wf");
-    const mx = Math.max(1, ...o.waterfall.map(w => Math.abs(w.eur)));
-    o.waterfall.forEach(w => {
-      wf.appendChild(el("div", "muted", "Round " + w.round + " " + w.actor_id));
+  O.appendChild(el("h2", null, "Euro waterfall: who moved the money"));
+  const c = el("div", "card");
+  const sumRow = (txt, v, cls) => { const d = el("div", "sum " + (cls || "")); d.appendChild(el("span", null, txt)); d.appendChild(el("span", v < 0 ? "neg" : "pos", eur(v))); return d; };
+  const rowsFor = (rows, mx) => {
+    const wf = el("div", "wf"); const nz = rows.filter(w => Math.abs(w.eur) >= 0.5).sort((a, b) => Math.abs(b.eur) - Math.abs(a.eur));
+    nz.forEach(w => {
+      const r = el("div", "r"); r.appendChild(el("div", "lbl", actorName(w.actor_id) + ": " + leverName(w.lever)));
       const b = el("div", "b"), i = document.createElement("i"), p = Math.abs(w.eur) / mx * 50;
-      i.style.width = p + "%"; i.style.left = (w.eur < 0 ? 50 - p : 50) + "%"; i.style.background = w.eur < 0 ? "var(--neg)" : "var(--pos)"; b.appendChild(i); wf.appendChild(b);
-      wf.appendChild(el("div", w.eur < 0 ? "neg" : "pos", w.lever + " " + eur(w.eur)));
+      i.style.width = p + "%"; i.style.left = (w.eur < 0 ? 50 - p : 50) + "%"; i.style.background = w.eur < 0 ? "var(--neg)" : "var(--pos)"; b.appendChild(i); r.appendChild(b);
+      r.appendChild(el("div", "v " + (w.eur < 0 ? "neg" : "pos"), eur(w.eur))); wf.appendChild(r);
     });
-    c.appendChild(wf); c.appendChild(el("p", null, "Total of the waterfall: " + eur(o.total_eur))); O.appendChild(c);
+    return [wf, rows.length - nz.length];
+  };
+  const mx = Math.max(1, ...o.rows.map(w => Math.abs(w.eur)), ...o.hold_rows.map(w => Math.abs(w.eur)));
+  c.appendChild(el("p", "muted", "Part A. What your move and the world's answers changed, against a world where Vireon makes no move and nobody reacts."));
+  const [wfm, hid] = rowsFor(o.rows, mx); c.appendChild(wfm);
+  if (hid) c.appendChild(el("p", "muted", hid + (hid === 1 ? " row" : " rows") + " with no euro effect hidden"));
+  c.appendChild(sumRow("Part A: your move versus the no-move world", o.move_sum_eur, "soft"));
+  if (o.hold_baseline_eur != null) {
+    c.appendChild(el("p", "muted", "Part B. Hold is not the no-move world: even if Vireon does nothing, competitors, the distributor and customers still act. That baseline is taken off, so the result compares like with like."));
+    c.appendChild(sumRow("Part B: hold baseline (what the world does to a company that does not move)", o.hold_baseline_eur, "soft"));
+    if (o.hold_rows.length) {
+      const d = document.createElement("details"); d.appendChild(el("summary", null, "What is in the hold baseline"));
+      const [wfh, hid2] = rowsFor(o.hold_rows, mx); d.appendChild(wfh); if (hid2) d.appendChild(el("p", "muted", hid2 + (hid2 === 1 ? " row" : " rows") + " with no euro effect hidden")); c.appendChild(d);
+    }
+    c.appendChild(sumRow("Result versus hold = Part A - Part B = " + eur(o.move_sum_eur) + " - (" + eur(o.hold_baseline_eur) + ")", o.vs_hold_eur != null ? o.vs_hold_eur : o.move_sum_eur - o.hold_baseline_eur));
+    c.appendChild(el("p", o.reconciles ? "muted" : "neg", o.reconciles ? "The rows add up to the result versus hold (within EUR 5 of rounding)." : "Warning: the rows do not add up to the result versus hold; treat the result with caution."));
+  } else {
+    c.appendChild(el("p", "neg", "The hold baseline is not available for this play, so the rows above cannot be reconciled to the result versus hold."));
   }
+  O.appendChild(c);
   if (o.findings.length) {
     O.appendChild(el("h2", null, "What the debrief found"));
     o.findings.forEach(f => { const c = el("div", "card"); c.appendChild(el("div", null, f.finding)); c.appendChild(el("div", "muted", [f.kind, f.euro_impact].filter(Boolean).join(" | "))); O.appendChild(c); });

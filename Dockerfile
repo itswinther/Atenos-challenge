@@ -8,6 +8,6 @@ COPY runs/eng-hold-s1 runs/eng-hold-s1
 COPY web/ web/
 # The spend log starts empty: the global cap in sim/llm.py then counts only this deployment's own spend.
 RUN : > runs/spend.jsonl && mkdir -p /data
-ENV PORT=8080 COUNTERPLAY_DEMO_CAP_USD=2.00
+ENV PORT=8080 COUNTERPLAY_DEMO_CAP_USD=2.00 TRUST_PROXY=1
 EXPOSE 8080
 CMD ["python", "-I", "web/server.py"]

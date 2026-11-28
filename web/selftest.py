@@ -70,7 +70,7 @@ def play(port, body):
         check(call(port, f"/api/game/{gid}/round", {})[0] == 400, "empty response refused")
     check(call(port, f"/api/game/{gid}/round", {"free_text": "ok\x07\n" + "y" * 500})[0] == 202, "last response")
     g = wait_idle(port, gid)
-    check(g["finished"] and g["outcome"] and g["outcome"]["waterfall"], "outcome")
+    check(g["finished"] and g["outcome"] and g["outcome"]["rows"], "outcome")
     check(g["mode"] != "live" or len(g["responses"][-1]) <= 300 and "\x07" not in g["responses"][-1], "free text cleaned and capped")
     return g
 
