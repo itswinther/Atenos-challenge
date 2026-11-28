@@ -54,6 +54,8 @@ step "typed run replays offline"          env COUNTERPLAY_OFFLINE=1 "$PY" -I sim
 step "typed run: waterfall = total, >=80% lever effects valid" "$PY" -I sim/engine.py --check runs/eng-sea-all-in-s1/transcript.json
 step "typed run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/eng-sea-all-in-s1/transcript.json --strict --min-traced=90
 step "silo run replays offline"           env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku --view silo --run-id asym-silo-s1
+step "ensemble selftest"                   "$PY" -I eval/ensemble.py --selftest
+step "compare summary replays offline"    bash -c 'd="$(mktemp -d)"; env COUNTERPLAY_OFFLINE=1 "$0" -I eval/compare.py --n 3 --rounds 3 --out-json "$d/c.json"; r=$?; rm -rf "$d"; exit $r' "$PY"
 step "visibility map: every fact classified" "$PY" -I sim/visibility.py --check
 step "leadership baseline replays offline" env COUNTERPLAY_OFFLINE=1 "$PY" -I eval/baseline.py --seed 1 --view leadership --run-id asym-baseline-lead-s1
 
