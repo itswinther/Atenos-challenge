@@ -1,0 +1,28 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "tag": "company:r2",
+ "content": "```json\n{\n  \"assumptions\": [\n    \"Price protection on the four open accounts keeps list prices unchanged, per the lever definition.\",\n    \"Lever start month 6 is the earliest allowed; Harbor Ridge restoration timing is taken from round 2 (March 2027).\",\n    \"Removing the 12-point pump surcharge (option 3) is modelled as a change of -12 points; no effect magnitude is given in the facts.\",\n    \"The 5% vs 15% separator margin figures are read as scenario outputs from the ledger, not as a tested lever.\"\n  ],\n  \"options\": [\n    {\n      \"response\": \"Stay the course: keep the 12% pump surcharge, Brno plan, no price protection, EUR 6M unspent.\",\n      \"pros\": \"No new concessions; keeps list-price discipline and the current surcharge; no spend committed.\",\n      \"cons\": \"Harbor Ridge stays throttled, four requests stay open, US renewals stall, and Tallgrass keeps winning on lead time.\",\n      \"lever_effects\": []\n    },\n    {\n      \"response\": \"Give price protection to the four open US accounts, keep list prices, keep the 12% surcharge and Brno plan.\",\n      \"pros\": \"Unlocks Harbor Ridge's restoration of separator effort (to about 95% from March 2027), addresses the open requests, and keeps the surcharge.\",\n      \"cons\": \"Concedes margin on four accounts; does not stop Tallgrass lead-time wins during the gap.\",\n      \"lever_effects\": [\n        {\n          \"lever\": \"us_price_protection_accounts\",\n          \"change\": 4,\n          \"start_month\": 6,\n          \"confidence\": \"medium\",\n          \"cites\": [\"us_separator_orders_open.csv\", \"us_lost_deals_price_share_monthly.csv\"]\n        }\n      ]\n    },\n    {\n      \"response\": \"Remove the 12% US pump surcharge to match Tallgrass pricing and cut price-driven losses.\",\n      \"pros\": \"Targets the 42.9% price-driven lost-deal share directly and may restore renewals and pump pipeline.\",\n      \"cons\": \"Gives up the surcharge margin on Harbor Ridge pump deals; Harbor Ridge effort still depends on price protection.\",\n      \"lever_effects\": [\n        {\n          \"lever\": \"us_pump_surcharge_pct\",\n          \"change\": -12,\n          \"start_month\": 6,\n          \"confidence\": \"low\",\n          \"cites\": [\"us_lost_deals_price_share_monthly.csv\", \"us_service_renewals_quarterly.csv\"]\n        }\n      ]\n    }\n  ],\n  \"chosen\": {\n    \"option\": 2,\n    \"response\": \"Give price protection to the four open US accounts; keep list prices, the 12% pump surcharge, Brno plan and EUR 6M unspent.\",\n    \"why\": \"Harbor Ridge restores separator effort only after price protection, so this unlocks the largest recoverable driver. Surcharge stays. Brno hours (376) are below the 400 tripwire, so backfill must hold.\",\n    \"change_course_if\": \"Brno US separator hours stay below 400 after the December review, tariff-end probability moves sharply from 27%, or new price-protection requests appear beyond the four.\"\n  },\n  \"cites\": [\n    \"us_separator_orders_open.csv\",\n    \"brno_assembly_hours_weekly.csv\",\n    \"us_service_renewals_quarterly.csv\",\n    \"us_tariffs_end_probability_daily.csv\",\n    \"us_lost_deals_price_share_monthly.csv\",\n    \"brno-assembly-hours\",\n    \"tariffs-end-probability\"\n  ]\n}\n```",
+ "usage": {
+  "prompt_tokens": 4189,
+  "completion_tokens": 3125,
+  "total_tokens": 7314,
+  "cost": 0.0019814,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0019814,
+   "upstream_inference_prompt_cost": 0.0004189,
+   "upstream_inference_completions_cost": 0.0015625
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1903,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}

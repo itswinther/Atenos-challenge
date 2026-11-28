@@ -1,0 +1,4406 @@
+{
+ "run_id": "cmp-split-s2-typed",
+ "move_id": "split",
+ "move": {
+  "title": "Split the 2027 spearhead budget: EUR 3.5M Southeast Asia, EUR 2.5M defending the US",
+  "text": "Split next year's EUR 6 million spearhead market budget instead of naming one spearhead market. Southeast Asia gets EUR 3.5M: sales team expansion in Singapore and Jakarta EUR 1.2M; distributor partnerships and service network EUR 1.5M; application engineering for local water utilities EUR 0.8M. The US gets EUR 2.5M to defend the existing base through Harbor Ridge: an answer to the four open separator customers who asked for price protection, joint selling with Harbor Ridge on deals being lost on price, and keeping US lifecycle service contracts renewing at list price.",
+  "cites": [
+   "spearhead_budget.csv#Total",
+   "spearhead_budget.csv#Distributor partnerships and service network",
+   "spearhead_budget.csv#Application engineering for local water utilities",
+   "events_log.csv#2026-10-22-26",
+   "us_lost_deals_price_share_monthly.csv#last8",
+   "us_service_renewals_quarterly.csv#all"
+  ]
+ },
+ "seed": 2,
+ "model": "anthropic/claude-haiku-5.5",
+ "control_model": "anthropic/claude-haiku-5.5",
+ "as_of": null,
+ "view": "god",
+ "typed": true,
+ "world_start": {
+  "no_move_gross_margin_2y_eur": 384560521.12,
+  "move_lever_effects": [
+   {
+    "lever": "sea_spend_eur_m",
+    "change": 3.5,
+    "start_month": 0,
+    "confidence": "high",
+    "cites": [
+     "spearhead_budget.csv#Total"
+    ]
+   },
+   {
+    "lever": "us_spend_eur_m",
+    "change": 2.5,
+    "start_month": 0,
+    "confidence": "high",
+    "cites": [
+     "spearhead_budget.csv#Total"
+    ]
+   }
+  ],
+  "move_lever_effects_invalid": [],
+  "gross_margin_2y_eur": 383679517.46,
+  "vs_no_move_eur": -881003.66,
+  "by_market_2y_eur": {
+   "Nordics": 133891994.0,
+   "Rest of Europe": 189264370.0,
+   "United States": 37687865.15,
+   "Southeast Asia": 22835288.32
+  },
+  "components_2y_eur": {
+   "other_markets": 323156364.0,
+   "us_pumps": 20153074.09,
+   "us_separators": 4526568.09,
+   "us_service": 15646867.84,
+   "hr_rebate": -138644.87,
+   "us_spend": -2500000.0,
+   "sea_equipment": 18585662.32,
+   "sea_service": 7749626.0,
+   "sea_spend": -3500000.0
+  },
+  "run_rate_month_23_eur": {
+   "Nordics": 5891207.0,
+   "Rest of Europe": 8504385.0,
+   "United States": 1705222.27,
+   "Southeast Asia": 1317841.62
+  },
+  "capped": [],
+  "top_drivers": [
+   {
+    "actor_id": "vireon_move",
+    "lever": "us_spend_eur_m",
+    "eur": -1382653.97
+   },
+   {
+    "actor_id": "vireon_move",
+    "lever": "sea_spend_eur_m",
+    "eur": 501650.32
+   }
+  ]
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "incentive_plan_2027.csv#Distributor rebate",
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "events_log.csv#2026-10-22-26",
+      "spearhead_budget.csv#Distributor partnerships and service network",
+      "events_log.csv#2026-11-16-34"
+     ],
+     "reaction": "Over Dec 2026 to Feb 2027, Harbor Ridge (Vireon's US distributor) accepts the price-protection offer for the four open separator accounts (Juniper Reach Poultry, Brindlemoor Water, Juniper Reach Wastewater, Rushholt Produce). We run joint price-defence calls on deals lost on price, starting December, and we raise our US separator selling effort. We also tell Vireon that our 3% rebate must be funded from the US budget, not the international growth budget.",
+     "why": "Harbor Ridge earns 23% on list value, so keeping list price on the four accounts protects our commission. US volume growth has been negative in most recent months, and price is cited in 40-45% of lost US deals, so joint selling is our best route to volume and to the rebate.",
+     "cites": [
+      "company_profile.csv#Harbor Ridge commercial model",
+      "events_log.csv#2026-10-22-26",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "harbor_ridge_monthly.csv#last6",
+      "incentive_plan_2027.csv#Distributor rebate",
+      "decisions.csv#spearhead-southeast-asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "up",
+       "why": "Joint price-defence selling on deals currently lost on price."
+      },
+      {
+       "metric": "us_service_renewal_rate_pct",
+       "direction": "up",
+       "why": "Keeping the four accounts on list-price terms supports renewal at list, though the link is an assumption."
+      }
+     ],
+     "early_signal": "Monthly Harbor Ridge US volume growth and the count of price-lost deals that reopen with joint selling, reported from January 2027.",
+     "assumptions": [
+      "The EUR 2.5M US budget funds joint selling and price protection at no cost to Harbor Ridge.",
+      "Harbor Ridge's 23% commission applies to list value on price-protected accounts.",
+      "The rebate source (international vs US budget) is still open; the incentive plan currently says international.",
+      "Higher selling effort costs Harbor Ridge nothing beyond current staffing."
+     ],
+     "lever_effects": [
+      {
+       "lever": "hr_effort_index",
+       "change": 10.0,
+       "start_month": 0,
+       "confidence": "medium",
+       "cites": [
+        "company_profile.csv#Harbor Ridge commercial model",
+        "harbor_ridge_monthly.csv#last6"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2025-07-01-5",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "assumptions.csv#us-tariffs-stay-high",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-03-01-12",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "spearhead_budget.csv#Application engineering for local water utilities"
+     ],
+     "reaction": "Hold our US list prices through Q1 2027 and target the four open separator accounts and Harbor Ridge price-lost deals with 8-week lead-time quotes from our second plant. Brief reps in December, start outreach in January.",
+     "why": "Price is the top loss reason and Vireon's 12% surcharge leaves room for us to undercut. Vireon's price-protection offer targets the same accounts, so we press on lead time, which it cannot match.",
+     "cites": [
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "down",
+       "why": "Our held prices and 8-week lead times take the price-sensitive deals Vireon's price protection was meant to save."
+      }
+     ],
+     "early_signal": "Vireon quoting list price on the four separator accounts, or its US win rate in the Harbor Ridge pipeline falling in Q1 2027.",
+     "assumptions": [
+      "Our own list prices, capacity and margin are not in the facts; holding price is assumed affordable.",
+      "The four open separator customers are the ones named in Vireon's move and are reachable by us.",
+      "Vireon's US win-rate response to our pressure is not in the facts and is estimated only."
+     ],
+     "lever_effects": [
+      {
+       "lever": "us_win_rate_pct",
+       "change": -2.0,
+       "start_month": 0,
+       "confidence": "low",
+       "cites": [
+        "us_pipeline_deals.csv#summary",
+        "events_log.csv#2026-05-14-13"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "decisions.csv#spearhead-southeast-asia",
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "events_log.csv#2025-11-12-10",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "events_log.csv#2026-11-16-34",
+      "dosing_pump_market_annual.csv#2024-0",
+      "incentive_plan_2027.csv#Southeast Asia new hires"
+     ],
+     "reaction": "Cut our SEA list prices about 2% on dosing and process pumps in Singapore, Jakarta and Ho Chi Minh City from January 2027. Our Ho Chi Minh City service team visits Vireon's target utilities and distributors in the same window to lock in multi-year service agreements.",
+     "why": "Vireon's SEA price is at par, and its new SEA spend targets the same three cities where a local rival already has a service centre. A price cut and early service lock-ins protect our base before Vireon's distributor and utility work lands.",
+     "cites": [
+      "events_log.csv#2026-02-01-11",
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "decisions.csv#spearhead-southeast-asia",
+      "incentive_plan_2027.csv#Southeast Asia new hires"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_price_vs_local",
+       "direction": "up",
+       "why": "Our price cut lowers the local benchmark, so Vireon's relative price rises."
+      },
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Price and service lock-ins win back utility and distributor deals Vireon would otherwise take."
+      }
+     ],
+     "early_signal": "Vireon losing SEA utility tenders or distributor quotes on price, or its Singapore and Jakarta new hires missing early pipeline targets.",
+     "assumptions": [
+      "Our margins allow a roughly 2% SEA list price cut without breaking service funding.",
+      "Vireon's index reflects our list price, so our cut moves it up.",
+      "No data on our current SEA share or volumes is in the facts.",
+      "Vireon does not cut its SEA price in response within the window."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sea_price_vs_local",
+       "change": 2.0,
+       "start_month": 1,
+       "confidence": "medium",
+       "cites": [
+        "spearhead_market_comparison.csv#Price position against local competitors",
+        "events_log.csv#2026-02-01-11"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+      "us_separator_orders_open.csv#US-SEP-2608",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "us_service_contract_renewals.csv#SC-US-010-2024-Q4"
+     ],
+     "reaction": "Over the next three months, the US purchasing team will hold renewals hostage to discounts: for each lapsing SC-US contract, we will demand a discount before renewing, and we will press Brindlemoor (price protection requested) to lock in its list price before its 2026-12-18 ship date. We will also ask Harbor Ridge for a written price-match offer on open separator orders.",
+     "why": "Lapses with discount requests are already the norm, and the duty rise from 5% to 15% cuts Hazelwick and Brindlemoor margins by about 13 points. Discounts and price protection are our cheapest ways to protect our own margins.",
+     "cites": [
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "us_separator_orders_open.csv#US-SEP-2608"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_service_renewal_rate_pct",
+       "direction": "down",
+       "why": "Customers that asked for discounts and lapsed will push others to demand discounts or let contracts lapse rather than renew at list."
+      },
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "down",
+       "why": "If Harbor Ridge price-matches, Vireon wins more but at a lower margin; if not, we may buy from a competitor, which would cut Vireon's win rate."
+      }
+     ],
+     "early_signal": "Renewal quotes returned with discount requests, lapse notices, or Harbor Ridge price-match quotes arriving before the next renewal cycle.",
+     "assumptions": [
+      "Only Brindlemoor has requested price protection among open orders in the facts; the other three requesting customers are not shown.",
+      "Our magnitude of renewal-rate pressure (-5 points) is a judgement, not drawn from the facts.",
+      "Harbor Ridge will respond to joint-selling offers; its response is not in the facts.",
+      "Hazelwick order has no price protection request and may be unaffected by this reaction."
+     ],
+     "lever_effects": [
+      {
+       "lever": "us_service_renewal_rate_pct",
+       "change": -5.0,
+       "start_month": 0,
+       "confidence": "low",
+       "cites": [
+        "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+        "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+        "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+        "us_service_contract_renewals.csv#SC-US-073-2026-Q3"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "spearhead_budget.csv#Application engineering for local water utilities",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#spearhead-southeast-asia",
+      "assumptions.csv#sea-demand",
+      "events_log.csv#2026-11-16-34",
+      "spearhead_market_comparison.csv#Market growth for dosing pumps",
+      "company_profile.csv#Spearhead market budget 2027"
+     ],
+     "reaction": "In Dec 2026 to Feb 2027, I keep Vireon on our SEA pump and separator shortlists but defer new award volume until Vireon names a local service provider and a Singapore/Jakarta contact with dated commitments. I ask for regional references and a service response time in writing before the next tender round.",
+     "why": "Vireon's SEA sales expansion falls from EUR 2.5M to EUR 1.2M, and a regional rival already opened an HCMC service centre. Flat quotas with no new-market accelerator suggest weaker push on new accounts, so I want local service proof first.",
+     "cites": [
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "events_log.csv#2026-02-01-11",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "company_profile.csv#Southeast Asia",
+      "decisions.csv#spearhead-southeast-asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Buyers defer new award volume until local service and sales commitments are shown, and shortlist the rival with an HCMC service centre."
+      }
+     ],
+     "early_signal": "Vireon absent from or last on new SEA RFP shortlists, and requests for HCMC or Jakarta service references going unanswered.",
+     "assumptions": [
+      "Vireon's SEA spend cut from the earlier EUR 6M all-SEA plan to EUR 3.5M is the main reason for the reaction.",
+      "The -5 pct magnitude is my own judgement of a deferral effect, not a sourced figure.",
+      "I do not move US renewal or win-rate levers; I am not a US buyer."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sea_volume_change_pct",
+       "change": -5.0,
+       "start_month": 0,
+       "confidence": "low",
+       "cites": [
+        "events_log.csv#2026-02-01-11",
+        "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+        "company_profile.csv#Southeast Asia"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "decisions.csv#spearhead-southeast-asia",
+      "instruments.csv#tariff-rate",
+      "spearhead_market_comparison.csv#Tariff on pumps shipped from Europe",
+      "company_profile.csv#Spearhead market budget 2027",
+      "tariff_schedule.csv#Vietnam-7",
+      "tariff_schedule.csv#Singapore-6",
+      "instruments.csv#tariffs-end-probability",
+      "events_log.csv#2026-11-16-34",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "reaction": "No change to US duties in the next three months. Hold the 15% rate on EU process equipment and pumps, keep the Singapore and Vietnam 0% agreement rates in force, and review the US tariff rate at its next 31-day check.",
+     "why": "The US tariff stays at 15%, above the 10% revisit point, and the tripwire is armed at 15.1%. Vireon's split budget does not change the tariff case, so there is no basis to move duties.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "decisions.csv#spearhead-southeast-asia",
+      "tariff_schedule.csv#Singapore-6",
+      "tariff_schedule.csv#Vietnam-7",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "effects_on_vireon": [],
+     "early_signal": "Next US trade bulletin check (about 31 days) showing a rate below 15%, or the tariff-end prediction price moving above 40%.",
+     "assumptions": [
+      "Tariff levels and trade-agreement rates stay as listed in the facts through the horizon.",
+      "Vireon's budget split does not change US or SEA trade policy.",
+      "The next tariff bulletin check falls inside the three-month window."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia new hires",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "incentive_plan_2027.csv#US entry bonus",
+      "events_log.csv#2026-11-16-34",
+      "incentive_plan_2027.csv#Distributor rebate",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "incentive_plan_2027.csv#Executive long-term incentive"
+     ],
+     "reaction": "From December 2026, the regional sales teams shift selling time from Southeast Asia to closing US deals, prioritising the four open separator accounts with price-protection requests and joint Harbor Ridge pursuits on price-lost deals. SEA effort drops about 10%, with Singapore and Jakarta keeping coverage of existing customers.",
+     "why": "The sales director's bonus is weighted 60% on US bookings growth through Harbor Ridge, while SEA quotas are flat with no accelerator and new SEA hires earn nothing for six months. Effort goes where pay is.",
+     "cites": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia new hires",
+      "decisions.csv#spearhead-southeast-asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "SEA volume",
+       "direction": "down",
+       "why": "Lower selling effort on SEA pipeline, while the Singapore base is still growing."
+      },
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "up",
+       "why": "Concentrated US pursuit and joint Harbor Ridge selling on price-lost deals."
+      },
+      {
+       "metric": "US bookings",
+       "direction": "up",
+       "why": "More sales time on US deals, paid at 60% weight in the sales director's bonus."
+      }
+     ],
+     "early_signal": "Monthly SEA pipeline creation and Singapore/Jakarta activity counts falling, and US deal-registration and joint-deal counts with Harbor Ridge rising in Q1 2027.",
+     "assumptions": [
+      "Reallocating effort shifts SEA pipeline activity without an immediate change in SEA volume.",
+      "The 2 pt win-rate gain is an assumption; no fact gives the size of the effect of more US effort.",
+      "Harbor Ridge engagement is unchanged, since its effort index is set by Harbor Ridge."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sales_effort_sea_index",
+       "change": -10.0,
+       "start_month": 0,
+       "confidence": "medium",
+       "cites": [
+        "incentive_plan_2027.csv#Southeast Asia quotas",
+        "incentive_plan_2027.csv#Sales leadership bonus"
+       ]
+      },
+      {
+       "lever": "us_win_rate_pct",
+       "change": 2.0,
+       "start_month": 0,
+       "confidence": "low",
+       "cites": [
+        "incentive_plan_2027.csv#Sales leadership bonus",
+        "decisions.csv#spearhead-southeast-asia"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "decisions.csv#brno-assembly",
+      "meetings.csv#brno-capacity",
+      "headcount_monthly.csv#US field service (remote)",
+      "headcount_monthly.csv#Brno",
+      "instrument_readings.csv#brno-assembly-hours-4",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-11-16-34",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "assumptions.csv#brno-hours"
+     ],
+     "reaction": "Treat the Brno tripwire as breached and escalate now. Aino Niemi reviews the 400 h/week threshold by 2026-12-07. Until Brno shows 400 h/week, no new US separator orders are scheduled at Brno, and Juniper Reach US-SEP-2604 (780 h) is costed for a Tampere fallback. Add fitter capacity and overtime to close the gap.",
+     "why": "Weekly Brno hours have been under 400 since 2026-11-09 (368-376), with fitters down from 12 to 10. Brno's load-bearing assumption no longer holds, and the order carrying the largest hours load is exposed to a 2027-01-15 ship-date miss.",
+     "cites": [
+      "decisions.csv#brno-assembly",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "assumptions.csv#brno-hours",
+      "headcount_monthly.csv#Brno",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "meetings.csv#brno-capacity"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator on-time delivery",
+       "direction": "up",
+       "why": "Fallback and fitter restoration reduce the risk of missing planned ship dates."
+      },
+      {
+       "metric": "US separator assembly cost",
+       "direction": "up",
+       "why": "Overtime and added fitters raise hours cost; the size is not in the facts."
+      }
+     ],
+     "early_signal": "Weekly Brno US assembly hours for 2026-11-30 and 2026-12-07 versus 400 h, plus the fitter count after the November leavers.",
+     "assumptions": [
+      "Brno can add hours through overtime or refilled fitter roles; the facts give no capacity figure for this.",
+      "The 24 h/week uplift target is an operations commitment, not a measured capacity.",
+      "Tampere can absorb US-SEP-2604 assembly; capacity is not in the facts.",
+      "Assembly hours and fitter counts are as reported in the weekly file."
+     ],
+     "lever_effects": [
+      {
+       "lever": "brno_us_hours_week",
+       "change": 24.0,
+       "start_month": 1,
+       "confidence": "low",
+       "cites": [
+        "brno_assembly_hours_weekly.csv#since-2026-09",
+        "decisions.csv#brno-assembly",
+        "instrument_readings.csv#brno-assembly-hours-4"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    }
+   ],
+   "control": {
+    "world_update": "Split budget (SEA EUR 3.5M, US EUR 2.5M) shifts selling effort to US deals from December. Price protection for four separator accounts is accepted, but Brno is below 400 h/week with 10 fitters, and Tallgrass and Bramwell-type price pressure continues. Brno tripwire is breached and the 15% duty leaves a EUR 620,000 margin gap on the 11 open separators (ledger).",
+    "chains": [
+     {
+      "steps": [
+       "sales_org",
+       "sea_customers",
+       "sea_competitor"
+      ],
+      "description": "Sales shifts effort out of SEA (60% US bonus weight, no SEA accelerator). Buyers defer award volume until Vireon shows local service, and the rival cuts price and locks in service deals, widening the gap.",
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "sea_customers",
+       "events_log.csv#2026-02-01-11"
+      ]
+     },
+     {
+      "steps": [
+       "harbor_ridge",
+       "us_customers",
+       "us_service_renewal"
+      ],
+      "description": "Price protection and joint pricing on the four accounts invite other US buyers to demand discounts. Lapses after discount requests are already observed, so renewal rate falls.",
+      "cites": [
+       "events_log.csv#2026-10-22-26",
+       "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+       "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "us_customers",
+       "us_competitor"
+      ],
+      "description": "Brno shortfall threatens Brindlemoor's 2026-12-18 ship date. Brindlemoor pushes for list-price lock-in while Tallgrass offers 8-week lead times, so a delivery miss could hand the order to a rival.",
+      "cites": [
+       "assumptions.csv#brno-hours",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "events_log.csv#2026-05-14-13"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "Sales incentives reward US bookings (60% bonus weight) and pay SEA new hires nothing for six months, so the stated SEA focus will not hold in practice.",
+      "kind": "weakness",
+      "actors": [
+       "sales_org",
+       "sea_customers"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#Southeast Asia new hires",
+       "decisions.csv#spearhead-southeast-asia"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Brno cannot yet assemble the US separators at the required rate, so the US defence can win orders that ship late. Brindlemoor (EUR 619k list, 2026-12-18) and Juniper 2604 (2027-01-15) are exposed.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "us_customers"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "us_separator_orders_open.csv#US-SEP-2604",
+       "headcount_monthly.csv#Brno"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Harbor Ridge wants the 3% rebate funded from the US budget, but the plan funds it from international growth. The move does not say which budget pays, and US volume growth is negative in most recent months.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Distributor rebate",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Holding list price on four accounts while Tallgrass and the US rival target the same accounts with faster lead times is a price-versus-lead-time contest. Price is the top loss reason (89 of 235 losses).",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "us_competitor",
+       "us_customers"
+      ],
+      "cites": [
+       "us_pipeline_deals.csv#summary",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Brno capacity could be fixed with part of the EUR 2.5M US defence budget (fitter hiring or overtime), protecting the two large ship dates.",
+      "kind": "opportunity",
+      "actors": [
+       "operations"
+      ],
+      "cites": [
+       "assumptions.csv#brno-hours",
+       "headcount_monthly.csv#Brno"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The tariff end probability is 27%. If tariffs end, the 12% US surcharge and the 15% duty gap shrink, so the price-protection case weakens and the SEA spearhead case regains weight.",
+      "kind": "opportunity",
+      "actors": [
+       "trade_policy"
+      ],
+      "cites": [
+       "us_tariffs_end_probability_daily.csv#monthly",
+       "spearhead_market_comparison.csv#Price position against local competitors"
+      ],
+      "euro_impact": "medium"
+     }
+    ],
+    "surprise": {
+     "event": "Brindlemoor (US-SEP-2603) moves to the Tallgrass 8-week quote, citing Brno delay risk, and asks Harbor Ridge for a price cut.",
+     "plausible_because": "Brindlemoor has requested price protection and is due to ship 2026-12-18, Brno hours are 376 a week with 10 fitters, and Tallgrass is offering 8-week lead times.",
+     "cites": [
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "events_log.csv#2026-05-14-13",
+      "assumptions.csv#brno-hours"
+     ]
+    },
+    "applied": [
+     {
+      "lever": "hr_effort_index",
+      "change": 5.0,
+      "start_month": 0,
+      "confidence": "medium",
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "actor_id": "harbor_ridge",
+      "why": "Effort rises but is smaller than named: the rebate funding dispute is unresolved and US volume growth is negative."
+     },
+     {
+      "lever": "us_win_rate_pct",
+      "change": -2.0,
+      "start_month": 1,
+      "confidence": "low",
+      "cites": [
+       "us_pipeline_deals.csv#summary",
+       "events_log.csv#2026-05-14-13"
+      ],
+      "actor_id": "us_competitor",
+      "why": "Named -2.0 is kept, but later: outreach starts in January, after briefings in December."
+     },
+     {
+      "lever": "sea_price_vs_local",
+      "change": 2.0,
+      "start_month": 1,
+      "confidence": "medium",
+      "cites": [
+       "spearhead_market_comparison.csv#Price position against local competitors",
+       "events_log.csv#2026-02-01-11"
+      ],
+      "actor_id": "sea_competitor",
+      "why": "As stated: the SEA price cut takes effect from January 2027."
+     },
+     {
+      "lever": "us_service_renewal_rate_pct",
+      "change": -5.0,
+      "start_month": 0,
+      "confidence": "low",
+      "cites": [
+       "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+       "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+       "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+       "us_service_contract_renewals.csv#SC-US-073-2026-Q3"
+      ],
+      "actor_id": "us_customers",
+      "why": "As stated: discount-driven lapses already occur (two in the case data), so the effect starts now. Low confidence."
+     },
+     {
+      "lever": "sea_volume_change_pct",
+      "change": -5.0,
+      "start_month": 0,
+      "confidence": "low",
+      "cites": [
+       "events_log.csv#2026-02-01-11",
+       "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+       "company_profile.csv#Southeast Asia"
+      ],
+      "actor_id": "sea_customers",
+      "why": "As stated, starting in the Dec–Feb deferral window. It overlaps with the sales cut, so the combined SEA effect may be larger than either alone."
+     },
+     {
+      "lever": "sales_effort_sea_index",
+      "change": -10.0,
+      "start_month": 0,
+      "confidence": "medium",
+      "cites": [
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "incentive_plan_2027.csv#Sales leadership bonus"
+      ],
+      "actor_id": "sales_org",
+      "why": "As stated: the SEA effort cut starts in December, driven by the bonus and quota structure."
+     },
+     {
+      "lever": "us_win_rate_pct",
+      "change": 1.0,
+      "start_month": 0,
+      "confidence": "low",
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "decisions.csv#spearhead-southeast-asia"
+      ],
+      "actor_id": "sales_org",
+      "why": "Smaller than named (+2.0): the competitor's lead-time pressure and customer discount demands offset part of the gain."
+     },
+     {
+      "lever": "brno_us_hours_week",
+      "change": 12.0,
+      "start_month": 2,
+      "confidence": "low",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "decisions.csv#brno-assembly",
+       "instrument_readings.csv#brno-assembly-hours-4"
+      ],
+      "actor_id": "operations",
+      "why": "Smaller and later than named (+24 from month 1): fitter restoration after November leavers takes longer, so only partial recovery is assumed."
+     }
+    ],
+    "lever_mismatches": [],
+    "untouched_market_capped": [],
+    "double_count_dropped": []
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: keep the EUR 3.5M SEA / EUR 2.5M US split and price protection for all four open separator accounts, as already accepted.",
+      "pros": "No new commitments. Harbor Ridge is already running joint price-defence calls and the split is already in motion.",
+      "cons": "Brindlemoor has left for Tallgrass, Brno is below 400 h/week, and the world model shows the US spend drag at EUR -1.38M.",
+      "lever_effects": [],
+      "cites": [
+       "brno_assembly_hours_weekly.csv",
+       "us_separator_orders_open.csv",
+       "us_lost_deals_price_share_monthly.csv"
+      ],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Rebalance toward SEA: move EUR 1.0M from US to SEA (SEA EUR 4.5M, US EUR 1.5M), keeping US price defence to existing contracts only.",
+      "pros": "The world model shows SEA spend adds margin (EUR +0.50M), and the US spend drag is EUR -1.38M. SEA shortlists remain open.",
+      "cons": "Weakens defence of the US base where 42.9% of lost deals are on price and renewals are at 84.2%. Harbor Ridge may read it as abandonment.",
+      "lever_effects": [
+       {
+        "lever": "sea_spend_eur_m",
+        "change": 1.0,
+        "start_month": 3,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "us_service_renewals_quarterly.csv"
+        ]
+       },
+       {
+        "lever": "us_spend_eur_m",
+        "change": -1.0,
+        "start_month": 3,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "us_service_renewals_quarterly.csv"
+        ]
+       }
+      ],
+      "cites": [
+       "us_lost_deals_price_share_monthly.csv",
+       "us_service_renewals_quarterly.csv"
+      ],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Keep the split but limit price protection to the three open separator accounts other than Brindlemoor, which has moved to the Tallgrass 8-week quote.",
+      "pros": "Protects the deals still open where Brno can build. Avoids giving price to an account already lost to Tallgrass.",
+      "cons": "Harbor Ridge may see it as a partial answer, and the 15% duty gap of EUR 620,000 on the 11 separators remains.",
+      "lever_effects": [
+       {
+        "lever": "us_price_protection_accounts",
+        "change": 3.0,
+        "start_month": 3,
+        "confidence": "low",
+        "cites": [
+         "us_separator_orders_open.csv",
+         "brno_assembly_hours_weekly.csv"
+        ],
+        "start_month_raised": 1
+       }
+      ],
+      "cites": [
+       "us_separator_orders_open.csv",
+       "brno_assembly_hours_weekly.csv"
+      ],
+      "lever_effects_invalid": []
+     }
+    ],
+    "chosen": {
+     "option": 3,
+     "response": "Keep the EUR 3.5M / 2.5M split and give price protection to the three open separator accounts other than Brindlemoor. Hold Brno output at the current rate.",
+     "why": "Brindlemoor has already gone to Tallgrass, so protection there buys nothing. Protecting the other three keeps the US base while limiting margin given away.",
+     "change_course_if": "Brno stays below 400 h/week after the 2026-12-07 review, or the tariff end probability falls below 20%. Then move to option 2."
+    },
+    "assumptions": [
+     "Brindlemoor is one of the four open separator accounts, so three remain after its move to Tallgrass.",
+     "Lever effects per EUR M and per account are judgement, since the facts give no per-unit elasticities.",
+     "The tariff end probability of 27% is taken from the 2026-11-23 data, not the 31% recorded on 2026-11-15.",
+     "Brno output is assumed to stay at the current rate until the review.",
+     "The 3% Harbor Ridge rebate funding question is unresolved and not modelled."
+    ],
+    "lever_effects": [
+     {
+      "lever": "us_price_protection_accounts",
+      "change": 3.0,
+      "start_month": 3,
+      "confidence": "low",
+      "cites": [
+       "us_separator_orders_open.csv",
+       "brno_assembly_hours_weekly.csv"
+      ],
+      "start_month_raised": 1
+     }
+    ],
+    "lever_effects_from": "option 3"
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0
+     ],
+     "us_duty_process_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0,
+      40.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "us_service_renewal_rate_pct": [
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2,
+      79.2
+     ],
+     "hr_effort_index": [
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0,
+      105.0
+     ],
+     "brno_us_hours_week": [
+      376.0,
+      376.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0
+     ],
+     "sea_spend_eur_m": [
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5
+     ],
+     "us_spend_eur_m": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
+     ],
+     "sea_volume_change_pct": [
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0,
+      -5.0
+     ],
+     "sea_price_vs_local": [
+      100.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2
+     ],
+     "sales_effort_sea_index": [
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0
+     ]
+    },
+    "gross_margin_2y_eur": 382344828.62,
+    "delta_vs_previous_round_eur": -1334688.85,
+    "drivers": [
+     {
+      "actor_id": "harbor_ridge",
+      "lever": "hr_effort_index",
+      "eur": 948686.46
+     },
+     {
+      "actor_id": "us_competitor",
+      "lever": "us_win_rate_pct",
+      "eur": -911100.17
+     },
+     {
+      "actor_id": "sea_competitor",
+      "lever": "sea_price_vs_local",
+      "eur": -260275.91
+     },
+     {
+      "actor_id": "us_customers",
+      "lever": "us_service_renewal_rate_pct",
+      "eur": -431289.85
+     },
+     {
+      "actor_id": "sea_customers",
+      "lever": "sea_volume_change_pct",
+      "eur": -916269.32
+     },
+     {
+      "actor_id": "sales_org",
+      "lever": "sales_effort_sea_index",
+      "eur": -374594.32
+     },
+     {
+      "actor_id": "sales_org",
+      "lever": "us_win_rate_pct",
+      "eur": 489168.43
+     },
+     {
+      "actor_id": "operations",
+      "lever": "brno_us_hours_week",
+      "eur": 120985.84
+     },
+     {
+      "actor_id": "vireon",
+      "lever": "us_price_protection_accounts",
+      "eur": 0.0
+     }
+    ],
+    "vs_no_move_eur": -2215692.5,
+    "by_market_2y_eur": {
+     "Nordics": 133891994.0,
+     "Rest of Europe": 189264370.0,
+     "United States": 37904315.85,
+     "Southeast Asia": 21284148.76
+    },
+    "components_2y_eur": {
+     "other_markets": 323156364.0,
+     "us_pumps": 20697385.72,
+     "us_separators": 4659497.2,
+     "us_service": 15215577.99,
+     "hr_rebate": -168145.05,
+     "us_spend": -2500000.0,
+     "sea_equipment": 17034522.76,
+     "sea_service": 7749626.0,
+     "sea_spend": -3500000.0
+    },
+    "run_rate_month_23_eur": {
+     "Nordics": 5891207.0,
+     "Rest of Europe": 8504385.0,
+     "United States": 1698541.92,
+     "Southeast Asia": 1226148.18
+    },
+    "capped": []
+   }
+  },
+  {
+   "round": 2,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "incentive_plan_2027.csv#Distributor rebate",
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "events_log.csv#2026-10-22-26",
+      "spearhead_budget.csv#Distributor partnerships and service network",
+      "events_log.csv#2026-11-16-34"
+     ],
+     "reaction": "Harbor Ridge keeps price-defence calls and effort on the three price-protected separator accounts and on joint price-lost pursuits from December. We decline a Brindlemoor price cut unless Vireon funds it outside our commission base. We also ask Vireon to fund the 3% rebate from the US budget.",
+     "why": "Our commission is 23% of list value, so a Brindlemoor cut shrinks our base. Price-lost deals are 40-45% of US losses, so effort there protects volume. The rebate is zero while growth is negative.",
+     "cites": [
+      "company_profile.csv#Harbor Ridge commercial model",
+      "events_log.csv#2026-10-22-26",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "harbor_ridge_monthly.csv#last6",
+      "incentive_plan_2027.csv#Distributor rebate"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_volume_change_pct",
+       "direction": "up",
+       "why": "Higher Harbor Ridge effort on protected and price-lost deals should slow the monthly volume decline."
+      },
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "up",
+       "why": "Joint price-defence calls target deals currently lost on price."
+      },
+      {
+       "metric": "us_pump_surcharge_pct",
+       "direction": "down",
+       "why": "No direct effect; a Brindlemoor cut would be pressed on Vireon's separator pricing, not the pump surcharge."
+      }
+     ],
+     "early_signal": "Brindlemoor's reply to the Tallgrass 8-week quote, Harbor Ridge December and January volume growth against the 2026 monthly pattern, and Aino Niemi's Brno hours review by 2026-12-07.",
+     "assumptions": [
+      "Vireon has not yet decided on a Brindlemoor price cut.",
+      "Harbor Ridge's extra effort costs are not in the facts and are assumed absorbed within existing commission.",
+      "Volume growth stays negative in the next months, so no rebate is earned.",
+      "Brno stays below 400 h/week, which keeps the Tallgrass lead-time advantage."
+     ],
+     "lever_effects": [
+      {
+       "lever": "hr_effort_index",
+       "change": 8.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "events_log.csv#2026-10-22-26",
+        "spearhead_market_comparison.csv#Lost deals with price as the reason"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2025-07-01-5",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "assumptions.csv#us-tariffs-stay-high",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-03-01-12",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "spearhead_budget.csv#Application engineering for local water utilities"
+     ],
+     "reaction": "From January 2027, Tallgrass uses its 8-week second-plant lead time to quote Vireon's open US separator accounts and Harbor Ridge price-lost deals. Hold US list prices through Q1 2027 and keep Brindlemoor on the 8-week quote. Reps brief in December; outreach starts January.",
+     "why": "Price and lead time drive most Harbor Ridge losses, and Vireon's price protection keeps its list prices fixed, so Tallgrass's delivery speed is the edge to press.",
+     "cites": [
+      "events_log.csv#2026-05-14-13",
+      "us_pipeline_deals.csv#summary",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "down",
+       "why": "Tallgrass 8-week quotes take price-lost and lead-time-sensitive deals from Vireon's Brno-constrained supply."
+      },
+      {
+       "metric": "us_separator_surcharge_pct",
+       "direction": "down",
+       "why": "Vireon's price protection on three accounts leaves less room to hold list against 8-week quotes."
+      }
+     ],
+     "early_signal": "Vireon sees more Harbor Ridge losses tagged lead time or price in Harbor Ridge pipeline updates, and more Brindlemoor-style quote switches.",
+     "assumptions": [
+      "Tallgrass's second-plant capacity can absorb the extra quotes at 8-week lead times (not in facts).",
+      "Brindlemoor's move to the 8-week quote is taken as given from the case; no fact id covers it.",
+      "Tallgrass holds list prices through Q1 2027 as stated in the round 1 move.",
+      "Vireon's Brno delay persists, so lead-time gap stays open."
+     ],
+     "lever_effects": [
+      {
+       "lever": "us_win_rate_pct",
+       "change": -3.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "events_log.csv#2026-05-14-13",
+        "us_pipeline_deals.csv#summary"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "decisions.csv#spearhead-southeast-asia",
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "events_log.csv#2025-11-12-10",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "events_log.csv#2026-11-16-34",
+      "dosing_pump_market_annual.csv#2024-0",
+      "incentive_plan_2027.csv#Southeast Asia new hires"
+     ],
+     "reaction": "Keep the 2% SEA list-price cut in Singapore, Jakarta and Ho Chi Minh City from January 2027 with no further cut. Our Ho Chi Minh City service team signs multi-year service agreements with Vireon's target utilities and distributors in Dec 2026 to Feb 2027, and we offer Jakarta accounts the same terms.",
+     "why": "Vireon's SEA effort is falling about 10%, and Vireon's price sits about 2% above local rivals. Our price and service lock-in capture accounts it is leaving, without matching the US price-protection fight.",
+     "cites": [
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "events_log.csv#2026-11-16-34",
+      "events_log.csv#2026-02-01-11",
+      "dosing_pump_market_annual.csv#2024-0"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Our multi-year service agreements lock in utilities and distributors that Vireon is no longer covering as closely."
+      },
+      {
+       "metric": "sea_price_vs_local",
+       "direction": "up",
+       "why": "Our price cut keeps Vireon's relative price gap wide, so it has less room to win on price."
+      }
+     ],
+     "early_signal": "Vireon's SEA distributors or utilities ask us for service-agreement terms, or Vireon's SEA tender wins fall in Singapore, Jakarta or Ho Chi Minh City.",
+     "assumptions": [
+      "Vireon's SEA sales effort drop (sales_effort_sea_index 90) persists through 2027.",
+      "Our service agreements win accounts Vireon would otherwise have won; the size of the -2% volume effect is an estimate, not a fact.",
+      "No new Vireon SEA price move in the next three months.",
+      "The 2% price cut is already in effect and is not reversed."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sea_volume_change_pct",
+       "change": -2.0,
+       "start_month": 3,
+       "confidence": "low",
+       "cites": [
+        "spearhead_market_comparison.csv#Price position against local competitors",
+        "events_log.csv#2026-11-16-34"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+      "us_separator_orders_open.csv#US-SEP-2608",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "us_service_contract_renewals.csv#SC-US-010-2024-Q4"
+     ],
+     "reaction": "Brindlemoor (purchasing) moves US-SEP-2603 to the Tallgrass 8-week quote and asks Harbor Ridge for a price cut. We keep the lapsing SC-US renewals (Rookmere, Fenmoor, Garnetholt, Kettlewick, Pellmoor) on hold until Vireon offers a discount, and use the Tallgrass quote as leverage.",
+     "why": "Price protection went to only three of the four open separator accounts, and Brindlemoor is still exposed to Brno delay risk. Renewals at list give us no price relief, so we hold out for discounts.",
+     "cites": [
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_service_renewal_rate_pct",
+       "direction": "down",
+       "why": "More lapsing contracts stay off renewal while we press for discounts."
+      },
+      {
+       "metric": "us_volume_change_pct",
+       "direction": "down",
+       "why": "Brindlemoor's order (US-SEP-2603) moves to Tallgrass on an 8-week lead time."
+      }
+     ],
+     "early_signal": "Harbor Ridge price-match requests on open separators, Brindlemoor's Tallgrass order confirmation, and renewal notices returned without signature.",
+     "assumptions": [
+      "Brindlemoor's volume loss is the 2603 order only; its size is not quantified in facts.",
+      "Tallgrass quote terms and availability hold through Q1 2027 (per Tallgrass facts).",
+      "Discount size sought by SC-US customers is unspecified; the -7 renewal effect assumes most lapsing accounts stay off renewal.",
+      "Brno timing is unresolved; no fallback Tampere capacity is confirmed for US-SEP-2603."
+     ],
+     "lever_effects": [
+      {
+       "lever": "us_service_renewal_rate_pct",
+       "change": -7.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+        "us_service_contract_renewals.csv#SC-US-066-2026-Q3"
+       ]
+      },
+      {
+       "lever": "us_volume_change_pct",
+       "change": -3.0,
+       "start_month": 3,
+       "confidence": "low",
+       "cites": [
+        "us_separator_orders_open.csv#US-SEP-2603"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "spearhead_budget.csv#Application engineering for local water utilities",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#spearhead-southeast-asia",
+      "assumptions.csv#sea-demand",
+      "events_log.csv#2026-11-16-34",
+      "spearhead_market_comparison.csv#Market growth for dosing pumps",
+      "company_profile.csv#Spearhead market budget 2027"
+     ],
+     "reaction": "Keep Vireon on our SEA shortlists but widen the deferral: from March 2027, we move the next SEA tender awards to regional pump makers that already have Ho Chi Minh City service coverage, and we hold Vireon awards until it names a local service provider and dated Singapore/Jakarta contacts.",
+     "why": "Vireon's SEA budget is now EUR 3.5M, the sales-effort index is 90, and application engineering is only EUR 0.8M. Local service depth is our main requirement, and a regional rival already has an HCMC service centre.",
+     "cites": [
+      "decisions.csv#spearhead-southeast-asia",
+      "spearhead_budget.csv#Application engineering for local water utilities",
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Tender awards shift to regional makers with local service while Vireon has no named service provider."
+      },
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Vireon's SEA selling effort falls about 10%, so fewer shortlist meetings convert into bids."
+      }
+     ],
+     "early_signal": "Vireon names a Singapore/Jakarta contact and a local service provider with dated commitments, or the Ho Chi Minh City rival signs multi-year agreements with our target utilities.",
+     "assumptions": [
+      "The spearhead_budget.csv sales-team line is EUR 2.5M, but Vireon's move text says EUR 1.2M; I rely on the fact file and treat the figure as unresolved.",
+      "Our tender calendar for March 2027 is open to competing suppliers.",
+      "Regional makers keep their 2% SEA price cut through the window."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sea_volume_change_pct",
+       "change": -8.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "decisions.csv#spearhead-southeast-asia",
+        "spearhead_budget.csv#Application engineering for local water utilities",
+        "events_log.csv#2026-02-01-11"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "decisions.csv#spearhead-southeast-asia",
+      "instruments.csv#tariff-rate",
+      "spearhead_market_comparison.csv#Tariff on pumps shipped from Europe",
+      "company_profile.csv#Spearhead market budget 2027",
+      "tariff_schedule.csv#Vietnam-7",
+      "tariff_schedule.csv#Singapore-6",
+      "instruments.csv#tariffs-end-probability",
+      "events_log.csv#2026-11-16-34",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "reaction": "Hold US duties on EU process equipment and pumps at 15% through the next three months, with no new duty change. Keep Singapore and Vietnam 0% agreement rates in force. Review the US tariff rate at the next 31-day check.",
+     "why": "The stated policy is no change to US duties in the next three months. The tariff sits in the 'not holding' band, but the review is scheduled and no change is announced.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "tariff_schedule.csv#Singapore-6",
+      "tariff_schedule.csv#Vietnam-7",
+      "decisions.csv#spearhead-southeast-asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "down",
+       "why": "The 15% duty on EU-made equipment keeps Vireon's US price position weak against local makers, so price-lost deals continue."
+      },
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "up",
+       "why": "The 0% Singapore and Vietnam agreement rates remain in force, so Vireon's SEA landed-cost advantage is preserved."
+      }
+     ],
+     "early_signal": "The next 31-day US trade bulletin check, and the prediction-market probability for US tariffs ending moving above 40% (weakened band).",
+     "assumptions": [
+      "The next 31-day tariff check falls inside the three-month window and shows no change.",
+      "No new US-EU trade deal or EU-side retaliation lands before the next review.",
+      "The duty rate on EU process equipment and pumps stays at 15%."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia new hires",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "incentive_plan_2027.csv#US entry bonus",
+      "events_log.csv#2026-11-16-34",
+      "incentive_plan_2027.csv#Distributor rebate",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "incentive_plan_2027.csv#Executive long-term incentive"
+     ],
+     "reaction": "Sales org shifts further effort from SEA to US separator and renewal deals from month 3. Singapore and Jakarta keep existing-customer coverage only. Reps prioritise the three price-protected open separator accounts and joint Harbor Ridge price-defence calls, and drop new SEA pursuits.",
+     "why": "My bonus is 60% on US bookings through Harbor Ridge, the 1.5x accelerator applies only in North America, and SEA quotas carry no accelerator. Shifting effort to US bookings is the payoff I am measured on.",
+     "cites": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "events_log.csv#2026-11-16-34"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "US separator bookings through Harbor Ridge",
+       "direction": "up",
+       "why": "More rep time on price-protected accounts and joint price-defence pursuits."
+      },
+      {
+       "metric": "SEA volume vs baseline",
+       "direction": "down",
+       "why": "Less selling time for new SEA tenders while the shortlist stays open."
+      },
+      {
+       "metric": "Group bookings mix",
+       "direction": "up",
+       "why": "US share rises, which is the weighting the leadership bonus rewards."
+      }
+     ],
+     "early_signal": "Weekly count of US separator quotes and Harbor Ridge joint calls versus SEA tender responses; a drop in SEA shortlist confirmations would confirm the shift.",
+     "assumptions": [
+      "Effort shift moves selling time only; it does not change pricing, which Vireon sets.",
+      "Brindlemoor (US-SEP-2603) is not recovered by sales effort alone once it has moved to Tallgrass's 8-week quote.",
+      "Brno output stays at the current rate, so price-protected separator orders still face the 388 h/week vs 400 h/week gap.",
+      "Harbor Ridge effort is set by Harbor Ridge, not by this reaction."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sales_effort_sea_index",
+       "change": -15.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "incentive_plan_2027.csv#Sales leadership bonus",
+        "incentive_plan_2027.csv#Southeast Asia quotas"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "decisions.csv#brno-assembly",
+      "meetings.csv#brno-capacity",
+      "headcount_monthly.csv#US field service (remote)",
+      "headcount_monthly.csv#Brno",
+      "instrument_readings.csv#brno-assembly-hours-4",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-11-16-34",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "assumptions.csv#brno-hours"
+     ],
+     "reaction": "Restore Brno US assembly to at least 400 h/week by Jan 2027: add overtime now and redeploy or hire fitters to replace the two November leavers (Aino Niemi owns, decision by 2026-12-07). Keep US-SEP-2604 (780 h) costed for a Tampere fallback if Brno is not at 400 h/week by mid-January.",
+     "why": "Brno is at 376 h/week with 10 fitters, below the 400 h tripwire and the load-bearing assumption. Late Brno output is already costing us Brindlemoor, so closing the gap protects the remaining separator book.",
+     "cites": [
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "decisions.csv#brno-assembly",
+      "assumptions.csv#brno-hours",
+      "headcount_monthly.csv#Brno",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "instrument_readings.csv#brno-assembly-hours-4"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "Brno US assembly hours per week",
+       "direction": "up",
+       "why": "Overtime and fitter backfill lift hours back above the 400 h tripwire."
+      },
+      {
+       "metric": "Brno delay risk on US separator ship dates",
+       "direction": "down",
+       "why": "Hours at or above 400 h/week reduce the slippage that triggered Brindlemoor's move to Tallgrass."
+      }
+     ],
+     "early_signal": "Weekly Brno US assembly hours on the Friday report: two consecutive weeks at or above 400 h, and fitter count back to 11 or more.",
+     "assumptions": [
+      "Overtime and fitter redeployment can be secured within weeks; no hiring data in the facts.",
+      "Brno's current 376 h/week is the base the +35 h/week effect is measured against.",
+      "Tampere can absorb US-SEP-2604 (780 h) if Brno does not recover; capacity not in the facts."
+     ],
+     "lever_effects": [
+      {
+       "lever": "brno_us_hours_week",
+       "change": 35.0,
+       "start_month": 3,
+       "confidence": "medium",
+       "cites": [
+        "brno_assembly_hours_weekly.csv#since-2026-09",
+        "assumptions.csv#brno-hours",
+        "headcount_monthly.csv#Brno"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    }
+   ],
+   "control": {
+    "world_update": "Split budget shifts selling effort to US deals from December. Brindlemoor moved to Tallgrass's 8-week quote. Brno runs at 376 h/week with 10 fitters, below the 400 h tripwire. Harbor Ridge declines a Brindlemoor cut and asks Vireon to fund the rebate. SEA customers are deferring awards.",
+    "chains": [
+     {
+      "steps": [
+       "operations",
+       "us_customers",
+       "us_competitor",
+       "harbor_ridge"
+      ],
+      "description": "Brno hours below 400 delay US separator ship dates. Brindlemoor moves to Tallgrass's 8-week quote and asks for a price cut. Harbor Ridge refuses the cut, so the price pressure stays on Vireon.",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "decisions.csv#brno-assembly",
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "company_profile.csv#Harbor Ridge commercial model"
+      ]
+     },
+     {
+      "steps": [
+       "sales_org",
+       "sea_customers",
+       "sea_competitor"
+      ],
+      "description": "The 60% US bonus and the North America-only accelerator pull rep time from SEA. SEA customers defer awards, and the Ho Chi Minh City rival locks in service terms with the same accounts.",
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#New-market accelerator",
+       "events_log.csv#2026-02-01-11",
+       "events_log.csv#2026-11-16-34"
+      ]
+     },
+     {
+      "steps": [
+       "us_customers",
+       "us_competitor",
+       "us_customers"
+      ],
+      "description": "Lapsing SC-US renewals are held for discounts and Tallgrass's quote is used as leverage. Renewal rates fall while Tallgrass pressure grows.",
+      "cites": [
+       "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+       "service_renewals",
+       "events_log.csv#2026-05-14-13"
+      ]
+     },
+     {
+      "steps": [
+       "trade_policy",
+       "us_competitor",
+       "harbor_ridge"
+      ],
+      "description": "The unchanged 15% duty keeps Vireon's US price position weak. Price is 40-45% of US losses, so Tallgrass and Harbor Ridge price-lost deals stay the battleground.",
+      "cites": [
+       "instruments.csv#tariff-rate",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason",
+       "spearhead_market_comparison.csv#Price position against local competitors"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "Brno is 24 h/week short of the 400 h threshold, and the 15% duty already creates a EUR 620,000 margin gap on the 11 open separators. Price protection and Brno delays together squeeze margin further.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "us_customers",
+       "trade_policy"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "ledger",
+       "assumptions.csv#brno-hours"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "The 3% rebate is funded from the international budget in the plan, but Harbor Ridge wants the US budget to pay it. Rebate is zero while growth is negative, so the conflict is open and the 2.5M US defence budget could absorb it.",
+      "kind": "interaction",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Distributor rebate",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Sales bonus and accelerator reward US bookings only. SEA effort cuts go beyond the budget split, so the EUR 3.5M SEA budget may not be spent by reps who are not paid to sell there.",
+      "kind": "interaction",
+      "actors": [
+       "sales_org",
+       "sea_customers"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "decisions.csv#spearhead-southeast-asia"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Price-defence calls with Harbor Ridge target the 40-45% price-lost share of US losses. This is the clearest near-term lever for protecting the US base.",
+      "kind": "opportunity",
+      "actors": [
+       "harbor_ridge",
+       "us_competitor"
+      ],
+      "cites": [
+       "spearhead_market_comparison.csv#Lost deals with price as the reason",
+       "us_pipeline_deals.csv#summary",
+       "events_log.csv#2026-10-22-26"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "SEA application engineering is only EUR 0.8M and no named local service provider exists. The rival already has an HCMC centre, so the SEA budget may not convert into awards.",
+      "kind": "weakness",
+      "actors": [
+       "sea_customers",
+       "sea_competitor"
+      ],
+      "cites": [
+       "spearhead_budget.csv#Application engineering for local water utilities",
+       "events_log.csv#2026-02-01-11",
+       "company_profile.csv#Southeast Asia"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Instrument drift: the recorded Brno reading (410, 2026-10-19) says holding, but the data shows 376 and a fired tripwire. The tariff probability also drifted from 31 to 27. Recorded outcomes should not be trusted.",
+      "kind": "weakness",
+      "actors": [
+       "operations",
+       "trade_policy"
+      ],
+      "cites": [
+       "instrument_readings.csv#brno-assembly-hours-4",
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "instruments.csv#tariff-rate"
+      ],
+      "euro_impact": "medium"
+     }
+    ],
+    "surprise": {
+     "event": "Juniper Reach Wastewater (US-SEP-2604, 780 h, ship 2027-01-15) moves to Tallgrass's 8-week quote because Brno is still below 400 h/week in mid-January.",
+     "plausible_because": "Brno has been below 400 h since 2026-11-09 with 10 fitters, the Tampere fallback is costed but not chosen, and Brindlemoor has already moved on the same delay risk.",
+     "cites": [
+      "assumptions.csv#brno-hours",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "decisions.csv#brno-assembly",
+      "brno_assembly_hours_weekly.csv#since-2026-09"
+     ]
+    },
+    "applied": [
+     {
+      "lever": "hr_effort_index",
+      "change": 8.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "events_log.csv#2026-10-22-26",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason"
+      ],
+      "actor_id": "harbor_ridge",
+      "why": "Harbor Ridge commits to price-defence calls and protected-account effort as stated; its commission base gives a clear incentive."
+     },
+     {
+      "lever": "us_win_rate_pct",
+      "change": -3.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "events_log.csv#2026-05-14-13",
+       "us_pipeline_deals.csv#summary"
+      ],
+      "actor_id": "us_competitor",
+      "why": "Tallgrass's 8-week quotes take price-lost and lead-time deals as stated, and Brno delay risk gives it cause."
+     },
+     {
+      "lever": "sea_volume_change_pct",
+      "change": -2.0,
+      "start_month": 3,
+      "confidence": "low",
+      "cites": [
+       "spearhead_market_comparison.csv#Price position against local competitors",
+       "events_log.csv#2026-11-16-34"
+      ],
+      "actor_id": "sea_competitor",
+      "why": "Service lock-in with utilities Vireon is leaving applies as stated, but overlaps with the sea_customers effect, so it may be double counted."
+     },
+     {
+      "lever": "us_service_renewal_rate_pct",
+      "change": -7.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+       "us_service_contract_renewals.csv#SC-US-066-2026-Q3"
+      ],
+      "actor_id": "us_customers",
+      "why": "Five SC-US contracts are already lapsing or on hold after discount requests, so the drop applies as stated."
+     },
+     {
+      "lever": "us_volume_change_pct",
+      "change": -3.0,
+      "start_month": 3,
+      "confidence": "low",
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603"
+      ],
+      "actor_id": "us_customers",
+      "why": "Brindlemoor's move to Tallgrass is already in motion, so the stated low-confidence effect applies as stated."
+     },
+     {
+      "lever": "sea_volume_change_pct",
+      "change": -8.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "decisions.csv#spearhead-southeast-asia",
+       "spearhead_budget.csv#Application engineering for local water utilities",
+       "events_log.csv#2026-02-01-11"
+      ],
+      "actor_id": "sea_customers",
+      "why": "Deferral from March 2027 with no named Vireon service provider applies as stated."
+     },
+     {
+      "lever": "sales_effort_sea_index",
+      "change": -10.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#Southeast Asia quotas"
+      ],
+      "actor_id": "sales_org",
+      "why": "Lever named -15, but the round's own stated SEA effort drop is about 10%, so the effect is reduced to -10."
+     },
+     {
+      "lever": "brno_us_hours_week",
+      "change": 24.0,
+      "start_month": 3,
+      "confidence": "medium",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "assumptions.csv#brno-hours",
+       "headcount_monthly.csv#Brno"
+      ],
+      "actor_id": "operations",
+      "why": "Lever named +35, but the gap to the 400 h target is 24 h from 376. Fitter attrition (10 vs 12) limits the rest, so the effect is capped at the gap."
+     }
+    ],
+    "assumptions": [
+     "Sales effort reduction of about 10% is taken from the round's own sales-org description, not a fact id.",
+     "Harbor Ridge price-defence effects on US volume are not quantified in facts.",
+     "Overtime and hiring can close the 24 h gap; this is assumed, not shown in facts.",
+     "The lever start month 3 is taken as given for all effects."
+    ],
+    "lever_mismatches": [],
+    "untouched_market_capped": [],
+    "double_count_dropped": []
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: keep the EUR 3.5M SEA / 2.5M US split and 3 price-protected US accounts; fix Brno hours first.",
+      "pros": "Keeps the split already in motion. Brno capacity, not budget, is the binding constraint, so the fix targets the actual bottleneck at no lever cost.",
+      "cons": "US separator margin stays exposed: 31% at 5% vs 18% at 15% duty, and 42.9% of US losses are on price.",
+      "lever_effects": [],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Shift EUR 1.0M from SEA to US defence (SEA 2.5M / US 3.5M) to fund price protection and renewals.",
+      "pros": "Directs money to the US base where 42.9% of lost deals are on price and renewals sit at 84.2%.",
+      "cons": "Money does not add Brno capacity; the 8-week Tallgrass quote remains. SEA customers are already deferring awards.",
+      "lever_effects": [
+       {
+        "lever": "sea_spend_eur_m",
+        "change": -1.0,
+        "start_month": 6,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "us_service_renewals_quarterly.csv"
+        ]
+       },
+       {
+        "lever": "us_spend_eur_m",
+        "change": 1.0,
+        "start_month": 6,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "us_service_renewals_quarterly.csv"
+        ]
+       }
+      ],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Shift EUR 1.0M back to SEA (SEA 4.5M / US 1.5M) and extend price protection to fewer US accounts.",
+      "pros": "Recovers SEA award momentum that is being deferred to regional pump makers with Ho Chi Minh City coverage.",
+      "cons": "Cuts US defence while Brindlemoor and Juniper Reach Wastewater already moved to Tallgrass's 8-week quote; 0% SEA rates are not guaranteed beyond the review.",
+      "lever_effects": [
+       {
+        "lever": "sea_spend_eur_m",
+        "change": 1.0,
+        "start_month": 6,
+        "confidence": "low",
+        "cites": [
+         "brno_assembly_hours_weekly.csv",
+         "us_tariffs_end_probability_daily.csv"
+        ]
+       },
+       {
+        "lever": "us_spend_eur_m",
+        "change": -1.0,
+        "start_month": 6,
+        "confidence": "low",
+        "cites": [
+         "brno_assembly_hours_weekly.csv",
+         "us_tariffs_end_probability_daily.csv"
+        ]
+       }
+      ],
+      "lever_effects_invalid": []
+     }
+    ],
+    "chosen": {
+     "option": 1,
+     "response": "Stay the course on the split; direct Aino Niemi's Brno recovery and keep the Tampere fallback costed.",
+     "why": "Brno is 376 h/week against 400 (last4 avg below threshold), so shifting budget does not restore US capacity. Tariff end is only 27%. Assumption: lever sizes are proposals, not modelled EUR. Brno recorded 410 vs data 376 is instrument drift.",
+     "change_course_if": "Brno is still below 400 h/week in mid-January, or the tariff review or the 2027 lost-on-price share moves materially; then shift budget toward US defence."
+    },
+    "cites": [
+     "brno_assembly_hours_weekly.csv",
+     "us_separator_orders_open.csv",
+     "us_lost_deals_price_share_monthly.csv",
+     "us_service_renewals_quarterly.csv",
+     "us_tariffs_end_probability_daily.csv",
+     "instrument_drift:brno-assembly-hours",
+     "instrument_drift:tariffs-end-probability"
+    ],
+    "lever_effects": [],
+    "lever_effects_from": "option 1"
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0
+     ],
+     "us_duty_process_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      40.0,
+      40.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0,
+      39.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0
+     ],
+     "us_service_renewal_rate_pct": [
+      79.2,
+      79.2,
+      79.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2
+     ],
+     "hr_effort_index": [
+      105.0,
+      105.0,
+      105.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0,
+      108.0
+     ],
+     "brno_us_hours_week": [
+      376.0,
+      376.0,
+      388.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0,
+      400.0
+     ],
+     "sea_spend_eur_m": [
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5
+     ],
+     "us_spend_eur_m": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
+     ],
+     "sea_volume_change_pct": [
+      -5.0,
+      -5.0,
+      -5.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0
+     ],
+     "sea_price_vs_local": [
+      100.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2
+     ],
+     "sales_effort_sea_index": [
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0
+     ]
+    },
+    "gross_margin_2y_eur": 381054654.45,
+    "delta_vs_previous_round_eur": -1290174.16,
+    "drivers": [
+     {
+      "actor_id": "harbor_ridge",
+      "lever": "hr_effort_index",
+      "eur": 467439.35
+     },
+     {
+      "actor_id": "us_competitor",
+      "lever": "us_win_rate_pct",
+      "eur": -419749.7
+     },
+     {
+      "actor_id": "sea_competitor",
+      "lever": "sea_volume_change_pct",
+      "eur": -323020.2
+     },
+     {
+      "actor_id": "us_customers",
+      "lever": "us_service_renewal_rate_pct",
+      "eur": -132837.28
+     },
+     {
+      "actor_id": "us_customers",
+      "lever": "us_volume_change_pct",
+      "eur": -512427.59
+     },
+     {
+      "actor_id": "sea_customers",
+      "lever": "sea_volume_change_pct",
+      "eur": -484530.3
+     },
+     {
+      "actor_id": "sales_org",
+      "lever": "sales_effort_sea_index",
+      "eur": 0.0
+     },
+     {
+      "actor_id": "operations",
+      "lever": "brno_us_hours_week",
+      "eur": 114951.56
+     }
+    ],
+    "vs_no_move_eur": -3505866.67,
+    "by_market_2y_eur": {
+     "Nordics": 133891994.0,
+     "Rest of Europe": 189264370.0,
+     "United States": 37421692.18,
+     "Southeast Asia": 20476598.27
+    },
+    "components_2y_eur": {
+     "other_markets": 323156364.0,
+     "us_pumps": 20206737.05,
+     "us_separators": 4777043.77,
+     "us_service": 15082740.71,
+     "hr_rebate": -144829.35,
+     "us_spend": -2500000.0,
+     "sea_equipment": 16226972.27,
+     "sea_service": 7749626.0,
+     "sea_spend": -3500000.0
+    },
+    "run_rate_month_23_eur": {
+     "Nordics": 5891207.0,
+     "Rest of Europe": 8504385.0,
+     "United States": 1667599.74,
+     "Southeast Asia": 1179483.33
+    },
+    "capped": []
+   }
+  },
+  {
+   "round": 3,
+   "reactions": [
+    {
+     "actor_id": "harbor_ridge",
+     "actor_name": "Harbor Ridge (US distributor)",
+     "side": "outside: partner",
+     "facts_given": [
+      "incentive_plan_2027.csv#Distributor rebate",
+      "harbor_ridge_monthly.csv#last6",
+      "company_profile.csv#United States",
+      "company_profile.csv#Harbor Ridge commercial model",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "events_log.csv#2026-10-22-26",
+      "spearhead_budget.csv#Distributor partnerships and service network",
+      "events_log.csv#2026-11-16-34"
+     ],
+     "reaction": "Harbor Ridge keeps price-defence calls and effort on the three price-protected separator accounts and joint price-lost pursuits from December, raising selling effort. We decline any Brindlemoor price cut unless Vireon funds it outside our commission base, and we ask Vireon to fund the 3% rebate from the US budget.",
+     "why": "Harbor Ridge earns 23% on list value, so protecting list-price deals protects our commission. US volume has fallen in recent months, and 40-45% of lost deals cite price, so effort on price-lost deals is where we can recover volume.",
+     "cites": [
+      "company_profile.csv#Harbor Ridge commercial model",
+      "harbor_ridge_monthly.csv#last6",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "events_log.csv#2026-10-22-26",
+      "incentive_plan_2027.csv#Distributor rebate"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "up",
+       "why": "Joint price-defence calls on price-lost deals with protected accounts should recover some closed deals."
+      },
+      {
+       "metric": "us_volume_change_pct",
+       "direction": "up",
+       "why": "Higher Harbor Ridge effort on US separator and renewal deals supports volume against the baseline."
+      }
+     ],
+     "early_signal": "Harbor Ridge monthly US volume growth turning positive, and fewer price-lost entries in the Harbor Ridge pipeline in Dec-Feb.",
+     "assumptions": [
+      "Harbor Ridge effort increase is funded within existing commission economics; no effort cost figure is given.",
+      "Brindlemoor's move to the Tallgrass 8-week quote stays in place regardless of Harbor Ridge's stance.",
+      "Vireon does not fund the rebate from the US budget in this window (outcome not given).",
+      "Win-rate effect from effort is an assumption; no quantified elasticity is in the facts."
+     ],
+     "lever_effects": [
+      {
+       "lever": "hr_effort_index",
+       "change": 12.0,
+       "start_month": 6,
+       "confidence": "medium",
+       "cites": [
+        "events_log.csv#2026-10-22-26",
+        "harbor_ridge_monthly.csv#last6"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_competitor",
+     "actor_name": "Tallgrass Pump Works and other US local makers",
+     "side": "outside: competitor",
+     "facts_given": [
+      "us_pipeline_deals.csv#summary",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2025-07-01-5",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "assumptions.csv#us-tariffs-stay-high",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-03-01-12",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "spearhead_budget.csv#Application engineering for local water utilities"
+     ],
+     "reaction": "Tallgrass keeps US list prices flat through Q1 2027 and pursues Vireon's three price-protected separator accounts and Harbor Ridge price-lost deals with 8-week second-plant quotes from January. Brindlemoor and Juniper Reach Wastewater stay on our quotes. We review list prices in April 2027 against Brno's delivery record.",
+     "why": "Price drives the largest share of Vireon's US losses, and Tallgrass already wins deals on lead time. Brno is below 400 h/week, which lengthens Vireon's delivery gap, so the lead-time advantage is likely to hold for the quarter.",
+     "cites": [
+      "us_pipeline_deals.csv#summary",
+      "spearhead_market_comparison.csv#Lost deals with price as the reason",
+      "events_log.csv#2026-05-14-13",
+      "events_log.csv#2026-03-01-12"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "down",
+       "why": "Tallgrass's 8-week quotes and held list prices take more of Vireon's separator deals that Vireon wants to win on price and lead time."
+      },
+      {
+       "metric": "us_volume_change_pct",
+       "direction": "down",
+       "why": "Juniper Reach Wastewater and Brindlemoor moving to Tallgrass quotes removes US separator volume from Vireon's baseline."
+      }
+     ],
+     "early_signal": "Watch Brno weekly hours against 400 h/week, Harbor Ridge win/loss notes on price-lost deals, and any Vireon US separator surcharge or price-protection change.",
+     "assumptions": [
+      "Tallgrass has spare capacity to serve the extra US separator quotes at 8-week lead time (not in the facts).",
+      "Brno hours and the Vireon response stay as stated in the round text (376 h/week, 10 fitters).",
+      "Tallgrass list-price decisions after Q1 2027 are not yet set.",
+      "Levers are read as Tallgrass effects on Vireon's US win rate; the change starts at month 6 as the round specifies."
+     ],
+     "lever_effects": [
+      {
+       "lever": "us_win_rate_pct",
+       "change": -4.0,
+       "start_month": 6,
+       "confidence": "low",
+       "cites": [
+        "us_pipeline_deals.csv#summary",
+        "events_log.csv#2026-05-14-13",
+        "spearhead_market_comparison.csv#Lost deals with price as the reason"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_competitor",
+     "actor_name": "Regional pump makers in Southeast Asia",
+     "side": "outside: competitor",
+     "facts_given": [
+      "events_log.csv#2026-02-01-11",
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "decisions.csv#spearhead-southeast-asia",
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "events_log.csv#2025-11-12-10",
+      "spearhead_market_comparison.csv#Price position against local competitors",
+      "events_log.csv#2026-11-16-34",
+      "dosing_pump_market_annual.csv#2024-0",
+      "incentive_plan_2027.csv#Southeast Asia new hires"
+     ],
+     "reaction": "Hold the 2% SEA list-price cut with no further cut. Ho Chi Minh City service team signs multi-year service agreements with target utilities and distributors through Dec 2026 to Feb 2027, and extends the same terms to Jakarta accounts. Pursue SEA tenders Vireon has deferred.",
+     "why": "Vireon is shifting SEA effort to the US and deferring SEA awards, so its SEA push weakens. Our price is already at par with local competitors, and multi-year service terms lock in accounts before Vireon can name a local provider.",
+     "cites": [
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#spearhead-southeast-asia",
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "spearhead_market_comparison.csv#Price position against local competitors"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Our multi-year service agreements and the Ho Chi Minh City team win the SEA awards Vireon is deferring."
+      },
+      {
+       "metric": "sales_effort_sea_index",
+       "direction": "down",
+       "why": "Vireon's regional reps are moving effort to US separator deals from month 3, leaving SEA coverage thinner."
+      }
+     ],
+     "early_signal": "Vireon names a Singapore or Jakarta contact or a local service provider with dated commitments; or SEA utilities issue awards to regional makers with HCMC coverage.",
+     "assumptions": [
+      "Our own SEA share and volumes are not in the facts; effects are directional only.",
+      "Vireon's SEA deferrals and effort cut persist through the horizon.",
+      "Our Ho Chi Minh City service team has capacity for Jakarta accounts.",
+      "Our SEA pricing holds at 2% cut with no competitive response from Vireon."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "us_customers",
+     "actor_name": "Vireon's US customers (water utilities, food processors)",
+     "side": "outside: customers",
+     "facts_given": [
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-037-2025-Q1",
+      "us_service_contract_renewals.csv#SC-US-051-2026-Q2",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+      "us_separator_orders_open.csv#US-SEP-2608",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "us_service_contract_renewals.csv#SC-US-010-2024-Q4"
+     ],
+     "reaction": "Hold the lapsed SC-US renewals (Rookmere, Fenmoor, Garnetholt, Kettlewick, Pellmoor) until Vireon offers a discount, and use the Tallgrass 8-week quote as leverage. Keep Brindlemoor and Juniper Reach Wastewater on Tallgrass quotes. Re-test Vireon's price offer at each renewal date.",
+     "why": "Vireon's split budget defends the US base but has not yet met our discount or price-protection demands. Tallgrass can deliver faster than Brno, which is still below 400 h/week.",
+     "cites": [
+      "us_service_contract_renewals.csv#SC-US-001-2026-Q4",
+      "us_service_contract_renewals.csv#SC-US-066-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-067-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-073-2026-Q3",
+      "us_service_contract_renewals.csv#SC-US-036-2026-Q1",
+      "us_separator_orders_open.csv#US-SEP-2603",
+      "world_update#round2-brno-376"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_service_renewal_rate_pct",
+       "direction": "down",
+       "why": "Five lapsed contracts are held until a discount is offered, and the existing -7 effect continues."
+      },
+      {
+       "metric": "us_volume_change_pct",
+       "direction": "down",
+       "why": "Separator orders go to Tallgrass if Brno stays below 400 h/week, as with Brindlemoor and Juniper Reach Wastewater."
+      }
+     ],
+     "early_signal": "Vireon's written discount or price-protection offer on the lapsed SC-US contracts, or Hazelwick US-SEP-2608 shifting to a Tallgrass quote before its 2027-02-26 ship date.",
+     "assumptions": [
+      "Vireon's discount or price-protection response to the five lapsed contracts is not in the facts and is assumed to remain open.",
+      "Hazelwick US-SEP-2608 (810 h planned at Brno) may move to Tallgrass if Brno is not at 400 h/week; this is not yet in the facts.",
+      "No new lever change is proposed because the hold and Tallgrass leverage are already reflected in the existing -7 renewal and -3 volume effects."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sea_customers",
+     "actor_name": "Water utilities and food processors in Southeast Asia",
+     "side": "outside: customers",
+     "facts_given": [
+      "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "spearhead_budget.csv#Application engineering for local water utilities",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-02-01-11",
+      "decisions.csv#spearhead-southeast-asia",
+      "assumptions.csv#sea-demand",
+      "events_log.csv#2026-11-16-34",
+      "spearhead_market_comparison.csv#Market growth for dosing pumps",
+      "company_profile.csv#Spearhead market budget 2027"
+     ],
+     "reaction": "Keep Vireon on our SEA shortlists but hold all new award volume. From March 2027, move the next SEA tender awards to regional pump makers that already have Ho Chi Minh City service coverage. Vireon regains awards only after it names a local service provider and dated Singapore/Jakarta contacts.",
+     "why": "Vireon is cutting SEA effort and dropping new SEA pursuits, and its Singapore/Jakarta team keeps only existing-customer coverage. We need a named service provider and dated contacts before we commit volume. Our SEA deferral is already in the lever I set.",
+     "cites": [
+      "events_log.csv#2026-02-01-11",
+      "company_profile.csv#Southeast Asia",
+      "events_log.csv#2026-11-16-34",
+      "incentive_plan_2027.csv#Southeast Asia quotas"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Award volume stays deferred and shifts to HCMC-covered rivals from March 2027; the -8 effect already set continues."
+      },
+      {
+       "metric": "sales_effort_sea_index",
+       "direction": "down",
+       "why": "Vireon's SEA push is weaker with no committed service provider, so fewer SEA pursuits get our attention."
+      }
+     ],
+     "early_signal": "Vireon names a SEA service provider and dated Singapore/Jakarta contacts in writing, or it signs HCMC-style multi-year service terms. Absence of either by February 2027 confirms the deferral.",
+     "assumptions": [
+      "The March 2027 award shift and the deferral conditions are as stated in Round 2 and are still in force.",
+      "The spearhead_budget.csv SEA sales-expansion figure (EUR 2.5M) conflicts with the EUR 1.2M in Vireon's proposal; I rely on neither for my decision.",
+      "Vireon does not announce a SEA price change or a service commitment within the next three months.",
+      "Regional pump makers with HCMC service coverage can supply the tender volume at the current price."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "trade_policy",
+     "actor_name": "Trade policy and regulators (US, EU, ASEAN)",
+     "side": "outside: legislation",
+     "facts_given": [
+      "spearhead_budget.csv#Marketing and regional trade fairs",
+      "decisions.csv#spearhead-southeast-asia",
+      "instruments.csv#tariff-rate",
+      "spearhead_market_comparison.csv#Tariff on pumps shipped from Europe",
+      "company_profile.csv#Spearhead market budget 2027",
+      "tariff_schedule.csv#Vietnam-7",
+      "tariff_schedule.csv#Singapore-6",
+      "instruments.csv#tariffs-end-probability",
+      "events_log.csv#2026-11-16-34",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "reaction": "No change to US duties in the next three months: hold 15% on EU process equipment and pumps, keep the Singapore and Vietnam 0% agreement rates in force, and review the US tariff rate at the next 31-day check.",
+     "why": "The tariff regime is stable through the next three months and no trigger is met. The rate stays above the 10% weakened threshold, and the spearhead tripwire (below 5%) is not close to being hit.",
+     "cites": [
+      "instruments.csv#tariff-rate",
+      "tariff_schedule.csv#Singapore-6",
+      "tariff_schedule.csv#Vietnam-7",
+      "decisions.csv#spearhead-southeast-asia",
+      "us_tariffs_end_probability_daily.csv#monthly"
+     ],
+     "effects_on_vireon": [],
+     "early_signal": "The 31-day US trade bulletin check and the public prediction-market probability for tariffs ending within 12 months, currently 27% (2026-11).",
+     "assumptions": [
+      "The 31-day check falls within or near the three-month window and shows no change, as the facts state.",
+      "Vireon's Singapore and Vietnam 0% rates remain valid under the agreements.",
+      "Regional pump makers' price moves and the Brindlemoor and Tallgrass quotes are not affected by my reaction."
+     ],
+     "lever_effects": [],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "sales_org",
+     "actor_name": "Vireon's sales organisation (sales director and regional teams)",
+     "side": "inside: sales",
+     "facts_given": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia new hires",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "incentive_plan_2027.csv#US entry bonus",
+      "events_log.csv#2026-11-16-34",
+      "incentive_plan_2027.csv#Distributor rebate",
+      "decisions.csv#spearhead-southeast-asia",
+      "company_profile.csv#Spearhead market budget 2027",
+      "incentive_plan_2027.csv#Executive long-term incentive"
+     ],
+     "reaction": "Regional sales teams move the remaining SEA effort to US separator and renewal deals from month 6. Singapore and Jakarta keep existing-customer coverage only. Reps work the three price-protected open separator accounts and joint Harbor Ridge price-defence calls on price-lost deals.",
+     "why": "Sales leadership bonus is 60% on US bookings through Harbor Ridge, and the 1.5x accelerator applies only to North America. SEA quotas are flat with no accelerator, so US effort pays and SEA effort does not.",
+     "cites": [
+      "incentive_plan_2027.csv#Sales leadership bonus",
+      "incentive_plan_2027.csv#New-market accelerator",
+      "incentive_plan_2027.csv#Southeast Asia quotas",
+      "incentive_plan_2027.csv#Southeast Asia new hires",
+      "decisions.csv#spearhead-southeast-asia"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "us_win_rate_pct",
+       "direction": "up",
+       "why": "More joint price-defence pursuits on price-lost deals with Harbor Ridge."
+      },
+      {
+       "metric": "sea_volume_change_pct",
+       "direction": "down",
+       "why": "Less selling effort in SEA while SEA customers already defer awards."
+      },
+      {
+       "metric": "group bookings mix",
+       "direction": "down",
+       "why": "SEA bookings fall while the 40% group-bookings weight stays unchanged."
+      }
+     ],
+     "early_signal": "Weekly SEA pipeline and award-volume deferrals against US separator win/loss on price-lost deals with Harbor Ridge, visible from month 6.",
+     "assumptions": [
+      "Selling effort converts to win rate at the rate implied by the proposed levers; no fact gives this.",
+      "Harbor Ridge effort (hr_effort_index) is not changed by sales org.",
+      "Brno hours and Tallgrass quotes are not changed by sales org response.",
+      "Sales org has enough reps to redeploy without new hires."
+     ],
+     "lever_effects": [
+      {
+       "lever": "sales_effort_sea_index",
+       "change": -20.0,
+       "start_month": 6,
+       "confidence": "medium",
+       "cites": [
+        "incentive_plan_2027.csv#Southeast Asia quotas",
+        "events_log.csv#2026-11-16-34"
+       ]
+      },
+      {
+       "lever": "us_win_rate_pct",
+       "change": 3.0,
+       "start_month": 6,
+       "confidence": "low",
+       "cites": [
+        "incentive_plan_2027.csv#Sales leadership bonus",
+        "incentive_plan_2027.csv#New-market accelerator"
+       ]
+      }
+     ],
+     "lever_effects_invalid": []
+    },
+    {
+     "actor_id": "operations",
+     "actor_name": "Vireon operations (Tampere engineering, Brno assembly, service)",
+     "side": "inside: operations",
+     "facts_given": [
+      "decisions.csv#brno-assembly",
+      "meetings.csv#brno-capacity",
+      "headcount_monthly.csv#US field service (remote)",
+      "headcount_monthly.csv#Brno",
+      "instrument_readings.csv#brno-assembly-hours-4",
+      "company_profile.csv#Spearhead market budget 2027",
+      "events_log.csv#2026-11-16-34",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "assumptions.csv#brno-hours"
+     ],
+     "reaction": "Aino Niemi decides by 2026-12-07 to restore Brno US assembly to at least 400 h/week by mid-January 2027: add overtime now, redeploy or hire fitters to replace the two November leavers, and keep the Tampere fallback for US-SEP-2604 (780 h) costed. Keep the EUR 3.5M / 2.5M split unchanged.",
+     "why": "Brno is at 376 h/week with 10 fitters, below the 400 h tripwire, and the 2604 order has already moved to Tallgrass's 8-week quote. Recovery protects the remaining US separator orders.",
+     "cites": [
+      "decisions.csv#brno-assembly",
+      "brno_assembly_hours_weekly.csv#since-2026-09",
+      "headcount_monthly.csv#Brno",
+      "us_separator_orders_open.csv#US-SEP-2604",
+      "assumptions.csv#brno-hours",
+      "meetings.csv#brno-capacity"
+     ],
+     "effects_on_vireon": [
+      {
+       "metric": "brno_us_hours_week",
+       "direction": "up",
+       "why": "Overtime and fitter redeployment or hiring aim to lift weekly hours from 376 to 400."
+      },
+      {
+       "metric": "us_separator_delivery_risk",
+       "direction": "down",
+       "why": "Brno at 400 h/week keeps open separator orders on the Brno schedule rather than moving them to Tallgrass."
+      }
+     ],
+     "early_signal": "Weekly Brno US assembly hours and fitter headcount in the 2026-12 and 2027-01 readings; any further 2604-type moves to Tallgrass quotes.",
+     "assumptions": [
+      "Overtime and redeployment can close the 24 h/week gap by mid-January; lead time for hires is not in the facts.",
+      "The Tampere fallback for US-SEP-2604 is feasible; its cost and hours are not in the facts beyond the 780 h figure.",
+      "Overtime cost is not in the facts and is not estimated here.",
+      "Tallgrass 8-week quote pressure on other open separator accounts continues."
+     ],
+     "lever_effects": [
+      {
+       "lever": "brno_us_hours_week",
+       "change": 24.0,
+       "start_month": 6,
+       "confidence": "low",
+       "cites": [
+        "brno_assembly_hours_weekly.csv#since-2026-09",
+        "assumptions.csv#brno-hours",
+        "instrument_readings.csv#brno-assembly-hours-4"
+       ],
+       "start_month_raised": 2
+      }
+     ],
+     "lever_effects_invalid": []
+    }
+   ],
+   "control": {
+    "world_update": "Split (SEA EUR 3.5M, US EUR 2.5M) shifts US selling effort from December. Brindlemoor and Juniper Reach Wastewater are on Tallgrass 8-week quotes. Brno runs at 376 h/week on 10 fitters, below 400. Harbor Ridge refuses a Brindlemoor cut. SEA awards are deferred.",
+    "chains": [
+     {
+      "steps": [
+       "sales_org",
+       "sea_customers",
+       "sea_competitor"
+      ],
+      "description": "Flat SEA quotas with no accelerator push reps to US deals from month 6. SEA customers hold awards and move them to HCMC-covered rivals, which sign multi-year service terms.",
+      "cites": [
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "events_log.csv#2026-02-01-11",
+       "events_log.csv#2026-11-16-34"
+      ]
+     },
+     {
+      "steps": [
+       "operations",
+       "us_competitor",
+       "us_customers"
+      ],
+      "description": "Brno below 400 h/week moves US-SEP-2603 and US-SEP-2604 to Tallgrass's 8-week quote. Customers use that quote as leverage to hold the lapsed SC-US renewals until a discount is offered.",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "us_separator_orders_open.csv#US-SEP-2604",
+       "us_service_contract_renewals.csv#SC-US-001-2026-Q4"
+      ]
+     },
+     {
+      "steps": [
+       "harbor_ridge",
+       "sales_org",
+       "us_customers"
+      ],
+      "description": "Harbor Ridge earns 23% on list value, so it backs list-price defence and joint price-lost pursuits. This pulls sales effort to US deals, but customers still demand discounts before renewing.",
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason",
+       "incentive_plan_2027.csv#Sales leadership bonus"
+      ]
+     }
+    ],
+    "findings": [
+     {
+      "finding": "Price protection on the protected separator accounts, without duty relief, locks in the margin loss: 31.0% at 5% duty falls to 18.0% at 15%, a EUR 620,000 gap on the 11 open separators. The EUR 2.5M defence budget does not address duty.",
+      "kind": "weakness",
+      "actors": [
+       "trade_policy",
+       "harbor_ridge",
+       "us_customers"
+      ],
+      "cites": [
+       "us_separator_orders_open.csv#US-SEP-2603",
+       "decisions.csv#spearhead-southeast-asia",
+       "world_update"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Brno capacity is drifting: hours fell from 440-480 to 376 as fitters dropped from 12 to 10. The brno-hours assumption still reads holding, and the decision record cites a stale 410 reading, so the tripwire is breached on paper but not acted on in the decision record.",
+      "kind": "weakness",
+      "actors": [
+       "operations"
+      ],
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "assumptions.csv#brno-hours",
+       "decisions.csv#brno-assembly"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "The US push and SEA deferral form a loop: SEA awards go to HCMC rivals while US margins narrow. Vireon loses both its SEA growth and its US price position at the same time.",
+      "kind": "interaction",
+      "actors": [
+       "sales_org",
+       "sea_customers",
+       "us_competitor"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "events_log.csv#2026-05-14-13"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Harbor Ridge asks that the 3% rebate be funded from the US budget, but the split leaves no rebate line. The cost of the rebate and price protection falls on the defence budget.",
+      "kind": "weakness",
+      "actors": [
+       "harbor_ridge",
+       "sales_org"
+      ],
+      "cites": [
+       "incentive_plan_2027.csv#Distributor rebate"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "The EUR 1.5M distributor and service line is the fastest route to the HCMC-style multi-year service terms that SEA customers are waiting for. Singapore and Vietnam 0% agreement rates keep the SEA price advantage.",
+      "kind": "opportunity",
+      "actors": [
+       "sea_customers",
+       "sea_competitor",
+       "trade_policy"
+      ],
+      "cites": [
+       "tariff_schedule.csv#Singapore-6",
+       "tariff_schedule.csv#Vietnam-7",
+       "events_log.csv#2026-02-01-11"
+      ],
+      "euro_impact": "high"
+     },
+     {
+      "finding": "Harbor Ridge's commission on list value means protecting list price aligns its incentives with Vireon's, so joint price-defence on lost deals is a credible lever.",
+      "kind": "opportunity",
+      "actors": [
+       "harbor_ridge"
+      ],
+      "cites": [
+       "company_profile.csv#Harbor Ridge commercial model",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason"
+      ],
+      "euro_impact": "medium"
+     },
+     {
+      "finding": "Budget records disagree: spearhead_budget.csv shows EUR 2.5M for sales expansion in Singapore, Jakarta and HCMC, while the move allocates EUR 1.2M to Singapore and Jakarta. The split needs reconciling before spend.",
+      "kind": "weakness",
+      "actors": [
+       "sales_org"
+      ],
+      "cites": [
+       "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City"
+      ],
+      "euro_impact": "low"
+     }
+    ],
+    "surprise": null,
+    "applied": [
+     {
+      "lever": "hr_effort_index",
+      "change": 12.0,
+      "start_month": 6,
+      "confidence": "medium",
+      "cites": [
+       "events_log.csv#2026-10-22-26",
+       "harbor_ridge_monthly.csv#last6"
+      ],
+      "actor_id": "harbor_ridge",
+      "why": "Happens as stated: commission on list value and price-lost pursuits give Harbor Ridge reason to raise effort, provided price protection holds."
+     },
+     {
+      "lever": "us_win_rate_pct",
+      "change": -2.0,
+      "start_month": 6,
+      "confidence": "low",
+      "cites": [
+       "us_pipeline_deals.csv#summary",
+       "events_log.csv#2026-05-14-13",
+       "spearhead_market_comparison.csv#Lost deals with price as the reason"
+      ],
+      "actor_id": "us_competitor",
+      "why": "Smaller than named: Tallgrass lead-time advantage holds only while Brno stays below 400 h/week; Brno recovery narrows it."
+     },
+     {
+      "lever": "sales_effort_sea_index",
+      "change": -20.0,
+      "start_month": 6,
+      "confidence": "medium",
+      "cites": [
+       "incentive_plan_2027.csv#Southeast Asia quotas",
+       "events_log.csv#2026-11-16-34"
+      ],
+      "actor_id": "sales_org",
+      "why": "Happens as stated: flat SEA quotas and no accelerator pull effort to US deals from month 6."
+     },
+     {
+      "lever": "us_win_rate_pct",
+      "change": 2.0,
+      "start_month": 6,
+      "confidence": "low",
+      "cites": [
+       "incentive_plan_2027.csv#Sales leadership bonus",
+       "incentive_plan_2027.csv#New-market accelerator"
+      ],
+      "actor_id": "sales_org",
+      "why": "Smaller than named: joint Harbor Ridge pursuits help, but Tallgrass 8-week quotes and the refused Brindlemoor cut offset part of the gain."
+     },
+     {
+      "lever": "brno_us_hours_week",
+      "change": 12.0,
+      "start_month": 6,
+      "confidence": "low",
+      "cites": [
+       "brno_assembly_hours_weekly.csv#since-2026-09",
+       "assumptions.csv#brno-hours",
+       "instrument_readings.csv#brno-assembly-hours-4"
+      ],
+      "actor_id": "operations",
+      "why": "Smaller than named: overtime helps now, but replacing the two November leavers lags, so 400 h/week is not reached in the window."
+     }
+    ],
+    "lever_mismatches": [],
+    "untouched_market_capped": [],
+    "double_count_dropped": []
+   },
+   "company": {
+    "options": [
+     {
+      "response": "Stay the course: keep the EUR 3.5M SEA / 2.5M US split, three price-protected separator accounts, and the Brno recovery plan.",
+      "pros": "No new lever moves. Keeps price protection and Harbor Ridge joint defence running while Brno recovery is tested.",
+      "cons": "Brno is below the 400 h/week tripwire and the instrument reading has drifted. Lost-on-price share stays high, and SEA awards keep deferring.",
+      "lever_effects": [],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Rebalance EUR 1.0M from SEA to US defence from month 9, since SEA awards are deferred and US price-lost deals are large.",
+      "pros": "Moves spend toward the US base where price-lost deals and renewals sit. Uses budget SEA is not converting.",
+      "cons": "Brno capacity limits US delivery, so extra US spend may not convert. Weakens the SEA pipeline. Harbor Ridge may still refuse price cuts.",
+      "lever_effects": [
+       {
+        "lever": "sea_spend_eur_m",
+        "change": -1.0,
+        "start_month": 9,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "brno_assembly_hours_weekly.csv"
+        ]
+       },
+       {
+        "lever": "us_spend_eur_m",
+        "change": 1.0,
+        "start_month": 9,
+        "confidence": "low",
+        "cites": [
+         "us_lost_deals_price_share_monthly.csv",
+         "brno_assembly_hours_weekly.csv"
+        ]
+       }
+      ],
+      "lever_effects_invalid": []
+     },
+     {
+      "response": "Add a 5% US separator surcharge from month 9 to recover the margin gap, keeping the EUR 3.5M / 2.5M split.",
+      "pros": "Recovers part of the 31% to 18% separator margin gap without new spend. Gives room to fund the 3% rebate.",
+      "cons": "Raises price pressure on accounts already requesting protection. Risks more Tallgrass 8-week quote moves and lost renewals.",
+      "lever_effects": [
+       {
+        "lever": "us_separator_surcharge_pct",
+        "change": 5.0,
+        "start_month": 9,
+        "confidence": "low",
+        "cites": [
+         "us_separator_orders_open.csv",
+         "us_service_renewals_quarterly.csv"
+        ]
+       }
+      ],
+      "lever_effects_invalid": []
+     }
+    ],
+    "chosen": {
+     "option": 1,
+     "response": "Stay the course on the split and direct the Brno recovery to 400 h/week, with no lever changes yet.",
+     "why": "Brno breach and instrument drift mean the margin data is unreliable until recovery is confirmed. Moving money or surcharging now adds risk to accounts already quoting Tallgrass. Assumes no lever effect is known for the 2026-12-07 decision.",
+     "change_course_if": "Brno is still below 400 h/week at the mid-January 2027 review, or the tariff end probability moves materially from 27% at the next 31-day check, then rebalance spend or revisit surcharge."
+    },
+    "cites": [
+     "brno_assembly_hours_weekly.csv",
+     "instrument_drift:brno-assembly-hours",
+     "us_separator_orders_open.csv",
+     "us_service_renewals_quarterly.csv",
+     "us_lost_deals_price_share_monthly.csv",
+     "us_tariffs_end_probability_daily.csv",
+     "instrument_drift:tariffs-end-probability"
+    ],
+    "lever_effects": [],
+    "lever_effects_from": "option 1"
+   },
+   "world": {
+    "levers": {
+     "us_separator_surcharge_pct": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "us_pump_surcharge_pct": [
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0,
+      12.0
+     ],
+     "us_price_protection_accounts": [
+      0.0,
+      0.0,
+      0.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0,
+      3.0
+     ],
+     "us_duty_process_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_duty_pumps_pct": [
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0,
+      15.0
+     ],
+     "us_win_rate_pct": [
+      42.0,
+      40.0,
+      40.0,
+      39.0,
+      39.0,
+      39.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0,
+      41.0
+     ],
+     "us_volume_change_pct": [
+      0.0,
+      0.0,
+      0.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0,
+      -3.0
+     ],
+     "us_service_renewal_rate_pct": [
+      79.2,
+      79.2,
+      79.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2,
+      77.2
+     ],
+     "hr_effort_index": [
+      105.0,
+      105.0,
+      105.0,
+      108.0,
+      108.0,
+      108.0,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1,
+      110.1
+     ],
+     "brno_us_hours_week": [
+      376.0,
+      376.0,
+      388.0,
+      400.0,
+      400.0,
+      400.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0,
+      388.0
+     ],
+     "sea_spend_eur_m": [
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5,
+      3.5
+     ],
+     "us_spend_eur_m": [
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5,
+      2.5
+     ],
+     "sea_volume_change_pct": [
+      -5.0,
+      -5.0,
+      -5.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0,
+      -10.0
+     ],
+     "sea_price_vs_local": [
+      100.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2,
+      102.2
+     ],
+     "sales_effort_sea_index": [
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      90.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0,
+      80.0
+     ]
+    },
+    "gross_margin_2y_eur": 381593466.65,
+    "delta_vs_previous_round_eur": 538812.2,
+    "drivers": [
+     {
+      "actor_id": "harbor_ridge",
+      "lever": "hr_effort_index",
+      "eur": 264459.66
+     },
+     {
+      "actor_id": "us_competitor",
+      "lever": "us_win_rate_pct",
+      "eur": 355519.03
+     },
+     {
+      "actor_id": "sales_org",
+      "lever": "sales_effort_sea_index",
+      "eur": -342598.78
+     },
+     {
+      "actor_id": "sales_org",
+      "lever": "us_win_rate_pct",
+      "eur": 355519.03
+     },
+     {
+      "actor_id": "operations",
+      "lever": "brno_us_hours_week",
+      "eur": -94086.73
+     }
+    ],
+    "vs_no_move_eur": -2967054.46,
+    "by_market_2y_eur": {
+     "Nordics": 133891994.0,
+     "Rest of Europe": 189264370.0,
+     "United States": 38303103.16,
+     "Southeast Asia": 20133999.49
+    },
+    "components_2y_eur": {
+     "other_markets": 323156364.0,
+     "us_pumps": 21293116.74,
+     "us_separators": 4668283.59,
+     "us_service": 15082740.71,
+     "hr_rebate": -241037.87,
+     "us_spend": -2500000.0,
+     "sea_equipment": 15884373.49,
+     "sea_service": 7749626.0,
+     "sea_spend": -3500000.0
+    },
+    "run_rate_month_23_eur": {
+     "Nordics": 5891207.0,
+     "Rest of Europe": 8504385.0,
+     "United States": 1725382.74,
+     "Southeast Asia": 1152511.66
+    },
+    "capped": [
+     {
+      "lever": "hr_effort_index",
+      "raw_min": 105.0,
+      "raw_max": 112.0,
+      "bound": [
+       89.9,
+       110.1
+      ],
+      "source": "as US volume (hr_effort_index scales US volume 1:1): harbor_ridge_monthly.csv, 10.1 points",
+      "months_capped": 18
+     }
+    ]
+   }
+  }
+ ],
+ "waterfall": [
+  {
+   "round": 0,
+   "actor_id": "vireon_move",
+   "lever": "sea_spend_eur_m",
+   "eur": 501650.32
+  },
+  {
+   "round": 0,
+   "actor_id": "vireon_move",
+   "lever": "us_spend_eur_m",
+   "eur": -1382653.97
+  },
+  {
+   "round": 1,
+   "actor_id": "harbor_ridge",
+   "lever": "hr_effort_index",
+   "eur": 948686.46
+  },
+  {
+   "round": 1,
+   "actor_id": "us_competitor",
+   "lever": "us_win_rate_pct",
+   "eur": -911100.17
+  },
+  {
+   "round": 1,
+   "actor_id": "sea_competitor",
+   "lever": "sea_price_vs_local",
+   "eur": -260275.91
+  },
+  {
+   "round": 1,
+   "actor_id": "us_customers",
+   "lever": "us_service_renewal_rate_pct",
+   "eur": -431289.85
+  },
+  {
+   "round": 1,
+   "actor_id": "sea_customers",
+   "lever": "sea_volume_change_pct",
+   "eur": -916269.32
+  },
+  {
+   "round": 1,
+   "actor_id": "sales_org",
+   "lever": "sales_effort_sea_index",
+   "eur": -374594.32
+  },
+  {
+   "round": 1,
+   "actor_id": "sales_org",
+   "lever": "us_win_rate_pct",
+   "eur": 489168.43
+  },
+  {
+   "round": 1,
+   "actor_id": "operations",
+   "lever": "brno_us_hours_week",
+   "eur": 120985.84
+  },
+  {
+   "round": 1,
+   "actor_id": "vireon",
+   "lever": "us_price_protection_accounts",
+   "eur": 0.0
+  },
+  {
+   "round": 2,
+   "actor_id": "harbor_ridge",
+   "lever": "hr_effort_index",
+   "eur": 467439.35,
+   "replaced": [
+    {
+     "lever": "hr_effort_index",
+     "replaced_level": 5.0,
+     "new_level": 8.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "actor_id": "us_competitor",
+   "lever": "us_win_rate_pct",
+   "eur": -419749.7,
+   "replaced": [
+    {
+     "lever": "us_win_rate_pct",
+     "replaced_level": -2.0,
+     "new_level": -3.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "actor_id": "sea_competitor",
+   "lever": "sea_volume_change_pct",
+   "eur": -323020.2
+  },
+  {
+   "round": 2,
+   "actor_id": "us_customers",
+   "lever": "us_service_renewal_rate_pct",
+   "eur": -132837.28,
+   "replaced": [
+    {
+     "lever": "us_service_renewal_rate_pct",
+     "replaced_level": -5.0,
+     "new_level": -7.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "actor_id": "us_customers",
+   "lever": "us_volume_change_pct",
+   "eur": -512427.59
+  },
+  {
+   "round": 2,
+   "actor_id": "sea_customers",
+   "lever": "sea_volume_change_pct",
+   "eur": -484530.3,
+   "replaced": [
+    {
+     "lever": "sea_volume_change_pct",
+     "replaced_level": -5.0,
+     "new_level": -8.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "actor_id": "sales_org",
+   "lever": "sales_effort_sea_index",
+   "eur": 0.0,
+   "replaced": [
+    {
+     "lever": "sales_effort_sea_index",
+     "replaced_level": -10.0,
+     "new_level": -10.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "actor_id": "operations",
+   "lever": "brno_us_hours_week",
+   "eur": 114951.56,
+   "replaced": [
+    {
+     "lever": "brno_us_hours_week",
+     "replaced_level": 12.0,
+     "new_level": 24.0,
+     "from_month": 3
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "actor_id": "harbor_ridge",
+   "lever": "hr_effort_index",
+   "eur": 264459.66,
+   "replaced": [
+    {
+     "lever": "hr_effort_index",
+     "replaced_level": 8.0,
+     "new_level": 12.0,
+     "from_month": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "actor_id": "us_competitor",
+   "lever": "us_win_rate_pct",
+   "eur": 355519.03,
+   "replaced": [
+    {
+     "lever": "us_win_rate_pct",
+     "replaced_level": -3.0,
+     "new_level": -2.0,
+     "from_month": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "actor_id": "sales_org",
+   "lever": "sales_effort_sea_index",
+   "eur": -342598.78,
+   "replaced": [
+    {
+     "lever": "sales_effort_sea_index",
+     "replaced_level": -10.0,
+     "new_level": -20.0,
+     "from_month": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "actor_id": "sales_org",
+   "lever": "us_win_rate_pct",
+   "eur": 355519.03,
+   "replaced": [
+    {
+     "lever": "us_win_rate_pct",
+     "replaced_level": 1.0,
+     "new_level": 2.0,
+     "from_month": 6
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "actor_id": "operations",
+   "lever": "brno_us_hours_week",
+   "eur": -94086.73,
+   "replaced": [
+    {
+     "lever": "brno_us_hours_week",
+     "replaced_level": 24.0,
+     "new_level": 12.0,
+     "from_month": 6
+    }
+   ]
+  }
+ ],
+ "world_summary": {
+  "no_move_gross_margin_2y_eur": 384560521.12,
+  "final_gross_margin_2y_eur": 381593466.65,
+  "total_change_eur": -2967054.46,
+  "waterfall_sum_eur": -2967054.44,
+  "lever_effects_valid": 31,
+  "lever_effects_invalid": 0,
+  "lever_effects_valid_pct": 100.0,
+  "control_lever_mismatches": 0,
+  "double_count_dropped": 0,
+  "untouched_market_capped": 0,
+  "levers_capped_at_end": [
+   {
+    "lever": "hr_effort_index",
+    "raw_min": 105.0,
+    "raw_max": 112.0,
+    "bound": [
+     89.9,
+     110.1
+    ],
+    "source": "as US volume (hr_effort_index scales US volume 1:1): harbor_ridge_monthly.csv, 10.1 points",
+    "months_capped": 18
+   }
+  ],
+  "final_run_rate_month_23_eur": {
+   "Nordics": 5891207.0,
+   "Rest of Europe": 8504385.0,
+   "United States": 1725382.735855883,
+   "Southeast Asia": 1152511.6577425478
+  },
+  "assumptions": {
+   "SEA_REV_PER_EUR": 3.0,
+   "US_REV_PER_EUR": 3.0,
+   "RAMP_MONTHS": 9.0,
+   "SPEND_MONTHS": 12.0,
+   "HR_EFFORT_ELASTICITY": 1.0,
+   "WIP_FINAL_ASSEMBLY": 0.9,
+   "WIP_IN_ASSEMBLY": 0.5,
+   "SEA_ELASTICITY_TRANSFER": 1.0
+  },
+  "ungrounded_engine_constants": {
+   "UNTOUCHED_CAP_SHARE": 0.5,
+   "ROUND_MONTHS": 3
+  },
+  "lever_bounds": {
+   "us_separator_surcharge_pct": [
+    0,
+    100,
+    "physical range"
+   ],
+   "us_pump_surcharge_pct": [
+    0,
+    100,
+    "physical range"
+   ],
+   "us_price_protection_accounts": [
+    0.0,
+    11.0,
+    "us_separator_orders_open.csv: 11 accounts with open orders"
+   ],
+   "us_duty_process_pct": [
+    0.0,
+    15.0,
+    "tariff_schedule.csv: highest US tariff so far, 15%"
+   ],
+   "us_duty_pumps_pct": [
+    0.0,
+    15.0,
+    "tariff_schedule.csv: highest US tariff so far, 15%"
+   ],
+   "us_win_rate_pct": [
+    28.032590051457973,
+    53.96740994854203,
+    "us_pipeline_deals.csv: largest 4-quarter change of the quarterly win rate, 13.0 pp"
+   ],
+   "us_volume_change_pct": [
+    -10.1,
+    10.1,
+    "harbor_ridge_monthly.csv#quarter_volume_growth_yoy_pct: largest |quarter yoy|, 10.1%"
+   ],
+   "us_service_renewal_rate_pct": [
+    73.67368421052632,
+    94.72631578947369,
+    "us_service_renewals_quarterly.csv: largest 4-quarter change, 10.5 pp"
+   ],
+   "hr_effort_index": [
+    89.9,
+    110.1,
+    "as US volume (hr_effort_index scales US volume 1:1): harbor_ridge_monthly.csv, 10.1 points"
+   ],
+   "brno_us_hours_week": [
+    0.0,
+    1110.0,
+    "brno_assembly_hours_weekly.csv: most total assembly hours in a week, 1110"
+   ],
+   "sea_spend_eur_m": [
+    0.0,
+    6.0,
+    "spearhead_budget.csv#Total, EUR 6M"
+   ],
+   "us_spend_eur_m": [
+    0.0,
+    6.0,
+    "spearhead_budget.csv#Total, EUR 6M"
+   ],
+   "sea_volume_change_pct": [
+    -13.248808962336135,
+    13.248808962336135,
+    "revenue_margin_monthly.csv: largest |yoy| of SEA equipment revenue (complete quarters), 13.2%"
+   ],
+   "sea_price_vs_local": [
+    89.60000000000001,
+    110.8,
+    "price_position_monthly.csv: largest 12-month move of price vs local in any market, 10.6 points"
+   ],
+   "sales_effort_sea_index": [
+    70.0,
+    130.0,
+    "ASSUMPTION SALES_EFFORT_BOUND (no data row)"
+   ]
+  }
+ },
+ "debrief": {
+  "findings": [
+   {
+    "id": "F1",
+    "finding": "Price protection with 15% duty locks in margin loss. US-SEP-2603 falls from about 31% to 18% margin, and the EUR 2.5M defence budget does not address duty. Ledger gap on the 11 open separators.",
+    "kind": "weakness",
+    "first_round": 3,
+    "actors": [
+     "trade_policy",
+     "harbor_ridge",
+     "us_customers"
+    ],
+    "cites": [
+     "us_separator_orders_open.csv#US-SEP-2603",
+     "LEDGER:us_separators_at_15pct",
+     "decisions.csv#spearhead-southeast-asia"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F2",
+    "finding": "Brno is below the 400 h/week threshold and falling with fitter count. Brindlemoor and Juniper Reach Wastewater (2604) are now on Tallgrass 8-week quotes, so US defence wins may ship late.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "operations",
+     "us_customers"
+    ],
+    "cites": [
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "us_separator_orders_open.csv#US-SEP-2604",
+     "headcount_monthly.csv#Brno",
+     "LEDGER:brno"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F3",
+    "finding": "Brno readings are stale in the record. The 410 reading (2026-10-19) says holding, but weekly data shows 376 and the tripwire fired. The brno-hours assumption still reads holding, so the breach is not acted on in the decision record.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "operations",
+     "trade_policy"
+    ],
+    "cites": [
+     "instrument_readings.csv#brno-assembly-hours-4",
+     "brno_assembly_hours_weekly.csv#since-2026-09",
+     "assumptions.csv#brno-hours",
+     "decisions.csv#brno-assembly",
+     "LEDGER:instrument_drift"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F4",
+    "finding": "Sales incentives pay on US bookings (60% weight), and SEA new hires earn no commission for six months. The stated SEA focus is unlikely to hold, so the EUR 3.5M SEA budget may go unspent.",
+    "kind": "weakness",
+    "first_round": 1,
+    "actors": [
+     "sales_org",
+     "sea_customers"
+    ],
+    "cites": [
+     "incentive_plan_2027.csv#Sales leadership bonus",
+     "incentive_plan_2027.csv#Southeast Asia new hires",
+     "incentive_plan_2027.csv#Southeast Asia quotas",
+     "decisions.csv#spearhead-southeast-asia"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F5",
+    "finding": "The EUR 1.5M distributor and service line is the fastest route to the multi-year service terms SEA customers want. Singapore and Vietnam 0% agreement rates keep Vireon at price parity there.",
+    "kind": "opportunity",
+    "first_round": 3,
+    "actors": [
+     "sea_customers",
+     "sea_competitor",
+     "trade_policy"
+    ],
+    "cites": [
+     "tariff_schedule.csv#Singapore-6",
+     "tariff_schedule.csv#Vietnam-7",
+     "events_log.csv#2026-02-01-11"
+    ],
+    "euro_impact": "high"
+   },
+   {
+    "id": "F6",
+    "finding": "Price is the top loss reason in the joint Harbor Ridge pipeline, and Tallgrass competes on lead time. Holding list price against 8-week quotes is a price-versus-lead-time contest on the same accounts.",
+    "kind": "interaction",
+    "first_round": 1,
+    "actors": [
+     "harbor_ridge",
+     "us_competitor",
+     "us_customers"
+    ],
+    "cites": [
+     "us_pipeline_deals.csv#summary",
+     "spearhead_market_comparison.csv#Lost deals with price as the reason",
+     "events_log.csv#2026-05-14-13"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F7",
+    "finding": "The 3% rebate is funded from the international budget in the plan, but Harbor Ridge wants the US budget to pay it. The split has no rebate line, and US volume growth has been negative in most recent months.",
+    "kind": "interaction",
+    "first_round": 1,
+    "actors": [
+     "harbor_ridge",
+     "sales_org"
+    ],
+    "cites": [
+     "incentive_plan_2027.csv#Distributor rebate",
+     "harbor_ridge_monthly.csv#last6"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F8",
+    "finding": "Price-defence calls with Harbor Ridge are the clearest near-term lever. Its commission on list value aligns it with protecting list price, but it declines a Brindlemoor cut unless Vireon funds it.",
+    "kind": "opportunity",
+    "first_round": 2,
+    "actors": [
+     "harbor_ridge",
+     "us_competitor"
+    ],
+    "cites": [
+     "company_profile.csv#Harbor Ridge commercial model",
+     "us_pipeline_deals.csv#summary",
+     "events_log.csv#2026-10-22-26"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F9",
+    "finding": "SEA application engineering is small and no local service provider is named. The rival already has an HCMC service centre, and the sales allocation in the move differs from the budget record, so SEA budget may not turn into awards.",
+    "kind": "weakness",
+    "first_round": 2,
+    "actors": [
+     "sea_customers",
+     "sea_competitor",
+     "sales_org"
+    ],
+    "cites": [
+     "spearhead_budget.csv#Application engineering for local water utilities",
+     "spearhead_budget.csv#Sales team expansion in Singapore, Jakarta and Ho Chi Minh City",
+     "events_log.csv#2026-02-01-11",
+     "company_profile.csv#Southeast Asia"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F10",
+    "finding": "Part of the EUR 2.5M US defence budget could fund Brno fitter hiring or overtime. That would protect the two large ship dates, but only if spent before mid-January.",
+    "kind": "opportunity",
+    "first_round": 1,
+    "actors": [
+     "operations"
+    ],
+    "cites": [
+     "assumptions.csv#brno-hours",
+     "headcount_monthly.csv#Brno"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F11",
+    "finding": "Tariff end probability is 27%. If tariffs end, the 15% duty gap and the 12% US surcharge shrink, the price-protection case weakens, and the SEA case regains weight.",
+    "kind": "opportunity",
+    "first_round": 1,
+    "actors": [
+     "trade_policy"
+    ],
+    "cites": [
+     "us_tariffs_end_probability_daily.csv#monthly",
+     "spearhead_market_comparison.csv#Price position against local competitors",
+     "LEDGER:tariffs_end_probability_pct"
+    ],
+    "euro_impact": "medium"
+   },
+   {
+    "id": "F12",
+    "finding": "A loop: US price pressure narrows margins while SEA awards go to HCMC rivals. Vireon loses both its SEA growth and its US price position at the same time.",
+    "kind": "interaction",
+    "first_round": 3,
+    "actors": [
+     "sales_org",
+     "sea_customers",
+     "us_competitor"
+    ],
+    "cites": [
+     "incentive_plan_2027.csv#Southeast Asia quotas",
+     "events_log.csv#2026-05-14-13"
+    ],
+    "euro_impact": "medium"
+   }
+  ],
+  "decision_points": [
+   {
+    "decide": "Restore Brno to at least 400 h/week or cost the Tampere fallback for US-SEP-2604 (780 h).",
+    "by": "2026-12-07",
+    "on_signal": "Brno weekly hours for US orders against 400 h/week, and fitter count after the two November leavers."
+   },
+   {
+    "decide": "Whether to fund the 3% rebate from the US budget or the international budget, and whether to fund any Brindlemoor price cut.",
+    "by": "2026-12-07",
+    "on_signal": "Harbor Ridge US volume growth in the latest months and the rebate line in the plan."
+   },
+   {
+    "decide": "Whether to keep the 3.5M/2.5M split or move the SEA distributor and service line ahead of sales expansion.",
+    "by": "Next 31-day tariff check",
+    "on_signal": "Whether SEA customers sign multi-year service terms and whether SEA new-hire commissions are changed."
+   },
+   {
+    "decide": "Whether to hold or cut duty-protected price on the open separator accounts, given the margin gap.",
+    "by": "Next 31-day tariff check",
+    "on_signal": "Effective US duty rate on EU separators and the status of the US price-protected accounts."
+   }
+  ],
+  "tripwires": [
+   {
+    "question": "Is Brno assembly for US separator orders at or above the 400 h/week threshold?",
+    "look_at": "brno_assembly_hours_weekly.csv weekly hours and headcount_monthly.csv Brno",
+    "holding": "At least 400 assembly hours a week for US orders by mid-January 2027",
+    "weakened": "Below 400 h/week but rising for consecutive weeks, with fitter hiring confirmed",
+    "not_holding": "Below 400 h/week in mid-January 2027 with fitter count still falling",
+    "revisit_when": "Mid-January 2027 or any week below 400 h after the 2026-12-07 decision"
+   },
+   {
+    "question": "What tariff does the US charge on EU process equipment?",
+    "look_at": "The US trade bulletin",
+    "holding": "Below 10 percent",
+    "weakened": "10 to 15 percent",
+    "not_holding": "15 percent or more",
+    "revisit_when": "Tariff reaches 10 percent"
+   }
+  ],
+  "strengthen": [
+   "Reconcile the spearhead_budget.csv SEA sales line with the move before any spend, and name the local service provider and dated Singapore/Jakarta contacts first.",
+   "Add an SEA-linked commission or accelerator for new hires, since the current plan pays SEA reps nothing for six months.",
+   "Fund the Brno fitter gap from the US EUR 2.5M line now, and correct the brno-hours assumption to reflect the 376 reading.",
+   "Set a rebate line with a named budget owner before Harbor Ridge is promised the 3%.",
+   "Assumption (not in facts): the EUR 1.5M service line can be contracted within the Dec 2026 to Feb 2027 window."
+  ],
+  "cites_normalized": []
+ }
+}

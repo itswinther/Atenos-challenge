@@ -63,6 +63,8 @@ step "typed run: citations resolve, >=90% traced" "$PY" -I eval/trace.py runs/en
 step "silo run replays offline"           env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku --view silo --run-id asym-silo-s1
 step "ensemble selftest"                   "$PY" -I eval/ensemble.py --selftest
 step "compare summary replays offline"    bash -c 'd="$(mktemp -d)"; env COUNTERPLAY_OFFLINE=1 "$0" -I eval/compare.py --n 3 --rounds 3 --out-json "$d/c.json"; r=$?; rm -rf "$d"; exit $r' "$PY"
+step "typed compare summary (5 moves x 8 seeds) replays offline" bash -c 'd="$(mktemp -d)"; env COUNTERPLAY_OFFLINE=1 "$0" -I eval/compare.py --typed --moves hold,sea-all-in,us-all-in,split,staged --n 8 --rounds 3 --no-score --no-cluster --out-json "$d/t.json"; r=$?; rm -rf "$d"; exit $r' "$PY"
+step "typed cmp runs: euros check (seed 2, all moves)" bash -c 'for m in hold sea-all-in us-all-in split staged; do "$0" -I sim/engine.py --check runs/cmp-$m-s2-typed/transcript.json || exit 1; done' "$PY"
 step "lane 5 tests (stub + engine levers)" "$PY" -I tests/test_policy.py
 step "policy reproducibility (stub, do nothing=0)" "$PY" -I tests/repro_check.py
 step "reward red-team on world v2.2"       "$PY" -I tests/test_redteam.py --world sim.world

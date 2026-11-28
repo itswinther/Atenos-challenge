@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 from sim import llm  # noqa: E402
 from sim.actors import ACTORS  # noqa: E402
 from sim.contract import RUN_PREFIX  # noqa: E402
-from sim.moves import MOVES  # noqa: E402
+from sim.moves import ALL_MOVES, MOVES  # noqa: E402
 
 PRE = RUN_PREFIX["ensemble"]
 CMP = RUN_PREFIX["compare"]
@@ -94,7 +94,7 @@ PARAPHRASES: dict[str, list[str]] = {
 
 def move_variant(move_id: str, para: int) -> dict:
     """para 0 = the move's own text (same prompts as engine runs of MOVES[move_id]); para k = PARAPHRASES[move_id][k-1]."""
-    base = MOVES[move_id]
+    base = ALL_MOVES[move_id]  # includes the reference move "hold" (sim/moves.py REFERENCE_MOVES)
     if para == 0:
         return dict(base, id=move_id)
     return dict(base, id=f"{move_id}-p{para}", text=PARAPHRASES[move_id][para - 1])
@@ -142,6 +142,8 @@ def play(move_id: str, para: int, seed: int, rounds: int, model_key: str = "haik
     return engine.run(move if para else move_id, rounds, seed, model_key, run_id=run_id, typed=True)
 
 
+MAX_USD: float | None = None  # stop starting new plays once global spend rose this much since START_USD (conservative:
+START_USD = 0.0               # other lanes' spend counts too); a skipped play is recorded in FAILED as "budget stop"
 FAILED: list[dict] = []  # plays that raised (e.g. an actor reply unparsable on all 3 cached tries); reported, never hidden
 
 
@@ -150,6 +152,10 @@ def run_plays(specs: list[tuple], workers: int = 4) -> list[dict]:
     A play that raises is left out and recorded in FAILED (move, para, seed, error) so the tables can say so."""
     def one(s):
         t0 = time.time()
+        if MAX_USD is not None and llm.spent_usd() - START_USD > MAX_USD:
+            FAILED.append({"move_id": s[0], "para": s[1], "seed": s[2], "error": f"budget stop: spend rose more than ${MAX_USD}"})
+            print(f"  play {s[0]} p{s[1]} s{s[2]} SKIPPED: budget stop", file=sys.stderr)
+            return None
         try:
             t = play(*s)
         except (ValueError, RuntimeError) as e:
@@ -307,7 +313,7 @@ def summarize(move_id: str, plays: list[dict], workers: int = 8) -> dict:
         fut_f = ex.submit(cluster_findings, plays)
         actors = list(ex.map(lambda i: cluster_actor(i, plays), ids))
         findings = fut_f.result()
-    return {"move_id": move_id, "move_title": MOVES[move_id]["title"], "plays": [t["run_id"] for t in plays],
+    return {"move_id": move_id, "move_title": ALL_MOVES[move_id]["title"], "plays": [t["run_id"] for t in plays],
             "labels": labels, "seed_plays": sorted(seed_labels), "paraphrase_plays": sorted(para_labels),
             "model": plays[0]["model"] if plays else None, "actors": actors, "findings": findings,
             "spread": spread(actors, findings, seed_labels, para_labels), "euros": euros(plays)}
