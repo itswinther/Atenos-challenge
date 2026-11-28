@@ -64,4 +64,20 @@ REFERENCE_MOVES = {
                   "decisions.csv#hold-us-prices", "decisions.csv#brno-assembly"],
     },
 }
-ALL_MOVES = {**MOVES, **REFERENCE_MOVES}
+
+# Probe moves: built to test one claim, kept out of MOVES so the recorded candidate set (and its offline checks) stays
+# as it is. "sea-all-in-defend" = the sea-all-in text and budget unchanged (EUR 6M SEA, EUR 0 US), plus the split's
+# US-defence sentence worded as actions with no budget. If it closes the gap to split, split's lead is the wording
+# (the concession to Harbor Ridge), not the allocation (evidence/critic-split-1725.md, point 4).
+PROBE_MOVES = {
+    "sea-all-in-defend": {
+        "title": "Southeast Asia as the 2027 spearhead market, plus a no-budget defence of the US base through Harbor Ridge",
+        "text": MOVES["sea-all-in"]["text"] + " With no spearhead budget, defend the existing US base through Harbor "
+                "Ridge: an answer to the four open separator customers who asked for price protection, joint selling with "
+                "Harbor Ridge on deals being lost on price, and keeping US lifecycle service contracts renewing at list "
+                "price.",
+        "cites": MOVES["sea-all-in"]["cites"] + ["events_log.csv#2026-10-22-26", "us_lost_deals_price_share_monthly.csv#last8",
+                                                 "us_service_renewals_quarterly.csv#all"],
+    },
+}
+ALL_MOVES = {**MOVES, **REFERENCE_MOVES, **PROBE_MOVES}

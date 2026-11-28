@@ -270,6 +270,106 @@ def typed_summary(plays: dict[str, list[dict]], seeds: list[int], min_share: flo
     return out
 
 
+SPEND_LEVERS = ("sea_spend_eur_m", "us_spend_eur_m")
+
+
+def _fixed_spend_levers(t: dict) -> dict:
+    """The run's final levers with the spend levers forced back to the move's own allocation (what the move text says,
+    before Vireon's company turns reallocated it in play). Deterministic; no LLM."""
+    from sim import world
+    own = world.apply_effects(world.baseline_levers(t.get("as_of")), t["world_start"].get("move_lever_effects", []))
+    lv = {k: list(v) for k, v in t["rounds"][-1]["world"]["levers"].items()}
+    for k in SPEND_LEVERS:
+        lv[k] = list(own[k])
+    return lv
+
+
+def _final(t: dict, lever: str) -> float:
+    return round(float(t["rounds"][-1]["world"]["levers"][lever][-1]), 2)
+
+
+def _driver_eur(t: dict, actor: str, lever: str) -> float:
+    return round(sum(float(w.get("eur", 0.0) or 0.0) for w in t.get("waterfall") or []
+                     if w.get("actor_id") == actor and w.get("lever") == lever), 2)
+
+
+def typed_extras(plays: dict[str, list[dict]], exclude_seeds: tuple = (1,)) -> dict:
+    """$0 rows from the recorded runs: fixed-spend results, results without some seeds, every pairwise move difference,
+    Harbor Ridge's final effort level and the sales org's US win-rate effect per seed."""
+    from sim import world
+    hold = {t["seed"]: t for t in plays.get(HOLD, [])}
+    by = {m: {t["seed"]: t for t in ts} for m, ts in plays.items()}
+    gm = lambda lv, t: world.simulate(lv, t.get("as_of"))["gross_margin_2y_eur"]  # noqa: E731
+    adaptive, fixed = {}, {}
+    for m, ts in by.items():
+        if m == HOLD:
+            continue
+        adaptive[m] = {s: gm(t["rounds"][-1]["world"]["levers"], t) - gm(hold[s]["rounds"][-1]["world"]["levers"], hold[s])
+                       for s, t in ts.items() if s in hold}
+        fixed[m] = {s: gm(_fixed_spend_levers(t), t) - gm(_fixed_spend_levers(hold[s]), hold[s])
+                    for s, t in ts.items() if s in hold}
+
+    def block(vals: dict[str, dict[int, float]], drop: tuple = ()) -> dict:
+        out = {"vs_hold": {}, "pairwise": {}}
+        for m, v in vals.items():
+            x = [round(v[s], 2) for s in sorted(v) if s not in drop]
+            out["vs_hold"][m] = _stats(x)
+        ms = list(vals)
+        for i, a in enumerate(ms):
+            for b in ms[i + 1:]:
+                common = sorted(s for s in set(vals[a]) & set(vals[b]) if s not in drop)
+                d = [round(vals[a][s] - vals[b][s], 2) for s in common]
+                out["pairwise"][f"{a} minus {b}"] = dict(_stats(d), seeds_won=[s for s, y in zip(common, d) if y > 0],
+                                                         seeds_lost=[s for s, y in zip(common, d) if y < 0])
+        return out
+    return {"exclude_seeds": list(exclude_seeds),
+            "adaptive": block(adaptive), "adaptive_without": block(adaptive, exclude_seeds),
+            "fixed_spend": block(fixed), "fixed_spend_without": block(fixed, exclude_seeds),
+            "final_spend_sea_us": {m: {str(s): [_final(t, k) for k in SPEND_LEVERS] for s, t in sorted(ts.items())}
+                                   for m, ts in by.items()},
+            "hr_effort_final": {m: {str(s): _final(t, "hr_effort_index") for s, t in sorted(ts.items())} for m, ts in by.items()},
+            "sales_org_us_win_rate_eur": {m: {str(s): _driver_eur(t, "sales_org", "us_win_rate_pct") for s, t in sorted(ts.items())}
+                                          for m, ts in by.items()},
+            "harbor_ridge_effort_eur": {m: {str(s): _driver_eur(t, "harbor_ridge", "hr_effort_index") for s, t in sorted(ts.items())}
+                                        for m, ts in by.items()},
+            "us_duty_pumps_final": {m: {str(s): _final(t, "us_duty_pumps_pct") for s, t in sorted(ts.items())} for m, ts in by.items()}}
+
+
+def extras_markdown(r: dict) -> list[str]:
+    ex = r["typed_extras"]
+    seeds = r["seeds"]
+    drop = ", ".join(f"s{s}" for s in ex["exclude_seeds"])
+
+    def b90(st):
+        return f"[{_m(st['boot90'][0])}, {_m(st['boot90'][1])}]" if st.get("boot90") else "n/a"
+    L = ["", "## Robustness rows ($0, re-simulated from the recorded final levers)", "",
+         "*Adaptive* = as played (Vireon's company turns may reallocate the budget). *Fixed spend* = the same final levers "
+         "with the spend levers forced back to the move's own allocation. *Without " + drop + "* drops those seeds.", "",
+         "| Move minus hold | Adaptive | Adaptive without " + drop + " | Fixed spend | Fixed spend without " + drop + " |",
+         "|---|---|---|---|---|"]
+    for m in ex["adaptive"]["vs_hold"]:
+        row = [ex[k]["vs_hold"][m] for k in ("adaptive", "adaptive_without", "fixed_spend", "fixed_spend_without")]
+        L.append(f"| {m} | " + " | ".join(f"{_m(x['mean'])} {b90(x)}, {x['n_positive']}/{x['n']} > 0" for x in row) + " |")
+    L += ["", "| Pair (same seed) | Adaptive | Adaptive without " + drop + " | Fixed spend | Fixed spend without " + drop + " |",
+          "|---|---|---|---|---|"]
+    for pk in ex["adaptive"]["pairwise"]:
+        row = [ex[k]["pairwise"][pk] for k in ("adaptive", "adaptive_without", "fixed_spend", "fixed_spend_without")]
+        L.append(f"| {pk} | " + " | ".join(f"{_m(x['mean'])} {b90(x)}, wins {len(x['seeds_won'])}/{x['n']}"
+                                         + (f" ({', '.join('s' + str(s) for s in x['seeds_won'])})" if 0 < len(x['seeds_won']) < x['n'] else "")
+                                         for x in row) + " |")
+    L += ["", "## Harbor Ridge and the sales org, per seed", "",
+          "Final `hr_effort_index` level (100 = today; data bound 89.9 to 110.1), the waterfall euros of Harbor Ridge's effort "
+          "line, the sales org's `us_win_rate_pct` line, and the final US pump duty.", "",
+          "| Move | Quantity | " + " | ".join(f"s{s}" for s in seeds) + " |", "|---|---|" + "---|" * len(seeds)]
+    for m in ex["hr_effort_final"]:
+        L.append(f"| {m} | HR effort level | " + " | ".join(f"{ex['hr_effort_final'][m].get(str(s), '')}" for s in seeds) + " |")
+        L.append(f"| {m} | HR effort EUR | " + " | ".join(_m(ex['harbor_ridge_effort_eur'][m][str(s)]) if str(s) in ex['harbor_ridge_effort_eur'][m] else "" for s in seeds) + " |")
+        L.append(f"| {m} | sales org US win-rate EUR | " + " | ".join(_m(ex['sales_org_us_win_rate_eur'][m][str(s)]) if str(s) in ex['sales_org_us_win_rate_eur'][m] else "" for s in seeds) + " |")
+        L.append(f"| {m} | final spend SEA / US (EUR M) | " + " | ".join(" / ".join(f"{v:g}" for v in ex['final_spend_sea_us'][m][str(s)]) if str(s) in ex['final_spend_sea_us'][m] else "" for s in seeds) + " |")
+        L.append(f"| {m} | US pump duty % | " + " | ".join(f"{ex['us_duty_pumps_final'][m].get(str(s), '')}" for s in seeds) + " |")
+    return L
+
+
 def _m(x: float | None) -> str:
     return "n/a" if x is None else f"{x / 1e6:+.2f}M"
 
@@ -330,6 +430,8 @@ def typed_markdown(r: dict) -> str:
         L.append(f"| {c['run_id']} | {c['traced_pct']}% of {c['numbers']} | {c['citations_missing']} | "
                  f"{'**yes**' if c['under_90'] else 'no'} | {'; '.join(c['engine_check_problems']) or 'ok'} |")
     L.append(f"\nRuns under 90% traced: {sum(1 for c in r['checks'] if c['under_90'])} of {len(r['checks'])}.")
+    if r.get("typed_extras"):
+        L += extras_markdown(r)
     if r.get("failed"):
         L += ["", "## Failed plays (left out)", ""] + [f"- {f['move_id']} seed {f['seed']}: {f['error'][:200]}" for f in r["failed"]]
     else:
@@ -346,6 +448,8 @@ def main() -> None:
     ap.add_argument("--model", default="haiku")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--no-score", action="store_true")
+    ap.add_argument("--extras", action="store_true", help="typed: add the $0 robustness rows (fixed spend, without seed 1, "
+                                                          "pairwise, Harbor Ridge levels)")
     ap.add_argument("--no-cluster", action="store_true", help="skip the LLM clustering of responses and the strengthen call")
     ap.add_argument("--max-usd", type=float, default=None, help="stop starting plays once global spend rose this much")
     ap.add_argument("--out-json", default=None)
@@ -386,6 +490,8 @@ def main() -> None:
     res["failed"] = list(ensemble.FAILED)
     if a.typed:
         res["typed"] = typed_summary(plays, seeds)
+        if a.extras:
+            res["typed_extras"] = typed_extras(plays)
         res["checks"] = [run_checks(t) for t in all_plays]
     res["strengthen"] = None if a.no_cluster else strengthen({m: res["moves"][m]["summary"] for m in moves}, plays)
     res["spent_usd_before"], res["spent_usd_after"] = round(before, 4), round(llm.spent_usd(), 4)

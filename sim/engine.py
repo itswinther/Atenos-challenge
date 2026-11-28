@@ -74,6 +74,8 @@ MOVE_LEVERS = {
                 "cites": ["spearhead_budget.csv#Total"]}],
     "hold": [],  # sim/moves.py REFERENCE_MOVES: the EUR 6M is not spent
 }
+# sim/moves.py PROBE_MOVES: same budget as sea-all-in (the US defence sentence carries no money)
+MOVE_LEVERS["sea-all-in-defend"] = [dict(e) for e in MOVE_LEVERS["sea-all-in"]]
 # Levers only Vireon's leadership moves (LEVERS "who" == "company"); an actor naming one is invalid.
 COMPANY_LEVERS = {k for k, v in LEVERS.items() if v[1] == "company"}
 ACTOR_LEVERS = set(LEVERS) - COMPANY_LEVERS
