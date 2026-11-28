@@ -38,6 +38,12 @@ step "scorer sanity: key 9/9, empty 0/9 (offline)" env COUNTERPLAY_OFFLINE=1 "$P
 step "recorded run replays offline"     env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/engine.py --move sea-all-in --rounds 3 --seed 1 --model haiku
 step "recorded run: every citation resolves, >=90% numbers traced" "$PY" -I eval/trace.py "$REC" --strict --min-traced=90
 step "answer key is valid JSON, 9 items"  "$PY" -I -c "import json; k=json.load(open('eval/answer_key.json',encoding='utf-8')); assert len(k['items'])==9, len(k['items'])"
+LIVE=runs/rit-live-sea-all-in-s1/transcript.json
+step "export date parsing self-test"       "$PY" -I sim/export.py --selftest
+step "html report self-test"               "$PY" -I sim/html_report.py --selftest
+step "live seat replays offline (picks 1,3,2)" env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/live.py --script 1,3,2
+step "live run export matches case columns" "$PY" -I sim/export.py "$LIVE" --check
+step "live run html report renders"        "$PY" -I sim/html_report.py "$LIVE" --check
 
 if [ "$steps" -eq 0 ]; then
   echo "FAIL  no checks configured yet: add at least one step line to verify.sh"

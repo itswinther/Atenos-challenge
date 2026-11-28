@@ -1,0 +1,28 @@
+{
+ "model": "anthropic/claude-haiku-5.5",
+ "tag": "control:r1",
+ "content": "{\"world_update\": \"Brno takes all US separator assembly from Sep 2026. Harbor Ridge pauses new Vireon quotes, US buyers hold orders, and Tallgrass's 8-week lead times compete. The 400-hour Brno assumption has no weekly data yet, and Brno headcount is 375, slightly down.\", \"chains\": [{\"steps\": [\"operations\", \"sales_org\", \"harbor_ridge\"], \"description\": \"Brno hours below 400 would trigger Tampere standby, pulling engineers from European orders. Meanwhile, Harbor Ridge's paused quotes keep US volume falling, which pushes sales to freeze hires.\", \"cites\": [\"assumptions.csv#brno-hours\", \"brno_assembly_hours_weekly.csv#since-2026-09\", \"headcount_monthly.csv#Brno\", \"harbor_ridge_monthly.csv#last6\"]}, {\"steps\": [\"harbor_ridge\", \"us_customers\", \"us_competitor\"], \"description\": \"Harbor Ridge's demand for firm ship dates and delay-cost terms, plus customers holding orders, leaves open deals exposed. Tallgrass's 8-week lead-time offer then wins the bids Vireon is waiting to close.\", \"cites\": [\"company_profile.csv#Harbor Ridge commercial model\", \"us_separator_orders_open.csv#US-SEP-2602\", \"events_log.csv#2026-05-14-13\"]}, {\"steps\": [\"us_customers\", \"sales_org\"], \"description\": \"Lapsed service contracts that asked for discounts push sales toward price concessions, which cut margin on new US deals.\", \"cites\": [\"us_service_contract_renewals.csv#SC-US-067-2026-Q3\", \"us_service_contract_renewals.csv#SC-US-073-2026-Q3\", \"us_service_contract_renewals.csv#SC-US-036-2026-Q1\"]}, {\"steps\": [\"sea_competitor\", \"sea_customers\"], \"description\": \"Our Singapore regional rival's HCMC service centre leads SE Asia shortlists to demand written service commitments from Vireon, while the rival's distributor push targets the same accounts.\", \"cites\": [\"events_log.csv#2026-02-01-11\", \"headcount_monthly.csv#Singapore\"]}], \"findings\": [{\"finding\": \"The Brno 400-hour assumption carries the decision but the weekly hours file is empty, and the tripwire instrument has no recorded reading.\", \"kind\": \"weakness\", \"actors\": [\"operations\", \"sales_org\"], \"cites\": [\"assumptions.csv#brno-hours\", \"brno_assembly_hours_weekly.csv#since-2026-09\", \"instruments.csv#brno-assembly-hours\"], \"euro_impact\": \"high\"}, {\"finding\": \"Brno headcount is flat with equal hires and leavers, so the workforce that delivers the 400 hours is not growing.\", \"kind\": \"weakness\", \"actors\": [\"operations\"], \"cites\": [\"headcount_monthly.csv#Brno\"], \"euro_impact\": \"medium\"}, {\"finding\": \"Tampere standby for US orders conflicts with the decision to keep Tampere for European orders, so a Brno shortfall would shift cost onto European delivery.\", \"kind\": \"interaction\", \"actors\": [\"operations\", \"us_customers\"], \"cites\": [\"decisions.csv#brno-assembly\", \"decisions.csv#brno-assembly\"], \"euro_impact\": \"medium\"}, {\"finding\": \"US lost deals on price have run at about 40-50% in every recent month, so a flat list price with no response to Tallgrass is unlikely to win back share.\", \"kind\": \"weakness\", \"actors\": [\"us_competitor\", \"sales_org\"], \"cites\": [\"us_lost_deals_price_share_monthly.csv#last8\", \"us_pipeline_deals.csv#summary\"], \"euro_impact\": \"medium\"}, {\"finding\": \"Service renewals are at 94.4% with zero discount-driven lapses this quarter, so service rather than price keeps the base; a written service commitment could protect it.\", \"kind\": \"opportunity\", \"actors\": [\"sea_customers\", \"us_customers\"], \"cites\": [\"us_service_contract_renewals.csv#SC-US-067-2026-Q3\", \"us_service_contract_renewals.csv#SC-US-073-2026-Q3\", \"us_pipeline_deals.csv#summary\"], \"euro_impact\": \"low\"}, {\"finding\": \"The tariff instrument shows a 25% end-probability value with no recorded reading or outcome, so the 10% repricing tripwire cannot be monitored as recorded.\", \"kind\": \"weakness\", \"actors\": [\"trade_policy\", \"sales_org\"], \"cites\": [\"instrument_readings.csv#tariff-rate-1\", \"instruments.csv#tariff-rate\"], \"euro_impact\": \"medium\"}, {\"finding\": \"Planned Brno hours on the three named orders total 2,270, about 5.7 weeks of the 400-hour line, so the first orders test the assumption early.\", \"kind\": \"opportunity\", \"actors\": [\"operations\"], \"cites\": [\"us_separator_orders_open.csv#US-SEP-2602\", \"us_separator_orders_open.csv#US-SEP-2603\", \"us_separator_orders_open.csv#US-SEP-2604\"], \"euro_impact\": \"medium\"}], \"surprise\": {\"event\": \"Brno reports September leavers exceeding hires, and weekly US assembly hours fall below the 300-hour not-holding line.\", \"plausible_because\": \"Brno headcount is 375 with 4-5 leavers a month against similar hires, and the hours file is empty, so the shortfall would appear unseen.\", \"cites\": [\"headcount_monthly.csv#Brno\", \"instruments.csv#brno-assembly-hours\", \"brno_assembly_hours_weekly.csv#since-2026-09\"]}}",
+ "usage": {
+  "prompt_tokens": 8910,
+  "completion_tokens": 3379,
+  "total_tokens": 12289,
+  "cost": 0.0025805,
+  "is_byok": false,
+  "prompt_tokens_details": {
+   "cached_tokens": 0,
+   "cache_write_tokens": 0,
+   "audio_tokens": 0,
+   "video_tokens": 0
+  },
+  "cost_details": {
+   "upstream_inference_cost": 0.0025805,
+   "upstream_inference_prompt_cost": 0.000891,
+   "upstream_inference_completions_cost": 0.0016895
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 1406,
+   "image_tokens": 0,
+   "audio_tokens": 0
+  }
+ }
+}
