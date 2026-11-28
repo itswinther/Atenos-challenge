@@ -159,7 +159,7 @@ def _num(x) -> float:
         return 0.0
 
 
-def norm_round(r: dict) -> dict:
+def norm_round(r: dict, seed: int = 1, prev_vs_hold: float | None = 0.0) -> dict:
     """Map the API's round dict to what the page shows (contract: web/contract.md); tolerant to a few key names."""
     reacts = []
     for x in r.get("reactions", []) or []:
@@ -181,7 +181,19 @@ def norm_round(r: dict) -> dict:
                "cites": [str(s) for s in (c.get("cites") or [])]} for c in (r.get("chains") or []) if isinstance(c, dict)]
     rwf = [{"actor_id": str(w.get("actor_id", "")), "lever": str(w.get("lever", "")), "lever_label": lever_label(w.get("lever")),
             "eur": _num(w.get("eur"))} for w in (r.get("round_waterfall") or [])]
+    # The doing-nothing baseline for this round (the hold run on the same seed), so that on the board
+    # sum(round_waterfall) - hold_round_eur = this round's change in euro_vs_hold. Without a hold run (stub API) it is
+    # implied by that arithmetic and flagged as such.
+    hb = hold_baseline(seed)
+    rsum = sum(w["eur"] for w in rwf)
+    if hb is not None and r.get("round") in hb["by_round"]:
+        hold_r, hold_src = hb["by_round"][r.get("round")], hb["run_id"]
+    elif eur is not None and prev_vs_hold is not None:
+        hold_r, hold_src = round(rsum - (float(eur) - prev_vs_hold), 2), "implied"
+    else:
+        hold_r, hold_src = None, None
     return {"round": r.get("round"), "reactions": reacts, "world_update": str(r.get("world_update", "")),
+            "hold_round_eur": hold_r, "hold_source": hold_src,
             "surprise": surprise,
             "surprise_detail": {"event": str(sd.get("event") or surprise), "plausible_because": str(sd.get("plausible_because", "")),
                                 "cites": [str(c) for c in (sd.get("cites") or [])]},
@@ -206,8 +218,12 @@ def hold_baseline(seed: int) -> dict | None:
         p = ROOT / "runs" / name / "transcript.json"
         if p.exists():
             h = json.loads(p.read_text(encoding="utf-8"))
+            by_round: dict[int, float] = {}
+            for w in h.get("waterfall") or []:
+                r = max(1, int(w.get("round") or 0))          # round-0 rows count with round 1, as on the board
+                by_round[r] = by_round.get(r, 0.0) + float(w.get("eur") or 0)
             return {"total": float(h["world_summary"]["total_change_eur"]), "rows": agg_rows(h.get("waterfall") or []),
-                    "run_id": name}
+                    "run_id": name, "by_round": {k: round(v, 2) for k, v in by_round.items()}}
     return None
 
 
@@ -225,11 +241,15 @@ def norm_outcome(o: dict, seed: int = 1) -> dict:
     # result vs hold = (move's change vs the no-move world) - (hold's change vs the no-move world)
     reconciles = hb is not None and vh is not None and abs(move_sum - hb["total"] - vh) < 5.0
     finds = (o.get("debrief") or {}).get("findings") or []
+    # The response picked after the last round lands in the company's rows of that round; it has no board column, so
+    # the outcome carries it (the board's Vireon Total and the outcome line show it).
+    last = max([int(w["round"] or 0) for w in wf] or [0])
+    final_resp = round(sum(w["eur"] for w in wf if w["actor_id"] == "vireon" and int(w["round"] or 0) == last and last > 0), 2)
     return {"rows": rows, "move_sum_eur": round(move_sum, 2),
             "total_vs_no_move_eur": None if tot is None else float(tot),
             "hold_baseline_eur": None if hb is None else round(hb["total"], 2),
             "hold_rows": [] if hb is None else hb["rows"], "hold_source": None if hb is None else hb["run_id"],
-            "reconciles": bool(reconciles), "vs_hold_eur": vh,
+            "reconciles": bool(reconciles), "vs_hold_eur": vh, "final_response_eur": final_resp,
             "per_round": [float(x) for x in (o.get("per_round_vs_hold_eur") or [])],
             "findings": [{"finding": str(f.get("finding", "")), "kind": str(f.get("kind", "")),
                           "euro_impact": str(f.get("euro_impact", ""))} for f in finds[:6]]}
@@ -316,7 +336,8 @@ def run_round(gid: str, pick, text) -> None:
             if out is not None:
                 g["outcome"], g["finished"] = out, True
             else:
-                nr = norm_round(res)
+                prev = g["rounds"][-1]["euro_vs_hold"] if g["rounds"] else 0.0
+                nr = norm_round(res, g["seed"], prev)
                 nr["surprise_info"] = surprise_info(res) if nr["surprise"] else {"cites": [], "why": ""}
                 g["rounds"].append(nr)
     except Exception as e:  # noqa: BLE001

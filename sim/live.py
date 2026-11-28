@@ -318,9 +318,12 @@ def play_round(state: dict, pick: int | None = None, free_text: str | None = Non
     sp = ctl.get("surprise") or {}
     wt = ctx.get("wt")
     # This round's euro rows as the engine has them now: the actors' rows of round `rnd` (the move's round-0 rows come
-    # with round 1). The company's own row for this round only exists after the pick, so it is not here.
+    # with round 1). The company's own row for this round only exists after the pick, so it is not here; the company's
+    # rows of round rnd-1 (the response picked after the previous round, shown in this round's column) are, so the
+    # column's rows sum to this round's change in euros_vs_hold_eur once the hold run's round is taken off.
     round_wf = [{"actor_id": w["actor_id"], "lever": w["lever"], "eur": w["eur"]} for w in (wt.waterfall if wt else [])
-                if w.get("round") == rnd or (rnd == 1 and w.get("round") == 0)]
+                if (w.get("round") == rnd and w.get("actor_id") != engine.COMPANY_ID) or (rnd == 1 and w.get("round") == 0)
+                or (rnd > 1 and w.get("round") == rnd - 1 and w.get("actor_id") == engine.COMPANY_ID)]
     opts = company.get("options", [])
     mp = next((i + 1 for i, o in enumerate(opts) if o.get("response") == company.get("chosen", {}).get("response")), None)
     return {"round": rnd, "done": False, "reactions": reactions, "world_update": ctl.get("world_update", ""),

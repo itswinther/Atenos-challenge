@@ -64,10 +64,15 @@ Each item of `rounds[]` keeps its existing fields and gains the ones marked NEW:
 ```
 The NEW fields are `why`, `early_signal`, `lever_effects`, `surprise_detail`, `chains` and `round_waterfall`.
 
+Added Sun 02:30 (critic run 1, finding 2: the board's columns must add up):
+- `hold_round_eur` (float or null): this round's change in the doing-nothing (hold) run on the same seed. Each round's arithmetic is `sum(round_waterfall[].eur) - hold_round_eur = euro_vs_hold(this round) - euro_vs_hold(previous round)`. That is exact for the recorded game: R1 −0.85m − (−3.73m) = +2.88m, R2 +1.16m, R3 +0.94m.
+- `hold_source`: the hold run id, or `"implied"` when no hold run exists (stub API) and the value closes the arithmetic.
+- `round_waterfall` of round N > 1 now also holds the company (`vireon`) rows of round N−1. These come from the response picked after round N−1, which is shown in round N's Vireon cell.
+
 - `reactions[].cites`: the full list, no longer cut to 6.
 - `round_waterfall`: this round's rows only. That means rows with `round == N` from the engine waterfall, actor reactions only. The Vireon move rows of round 0 and company rows are included with their own `actor_id`: `vireon_move` or `vireon`.
 - `lever_label`: from one server-side map, which is the single source of lever names. The UI never keeps its own map.
-- The outcome (`outcome`, after round 3) is unchanged: `rows, move_sum_eur, hold_baseline_eur, hold_rows, reconciles, vs_hold_eur, per_round, findings`. It gains a `lever_label` on each row.
+- The outcome (`outcome`, after round 3) is unchanged: `rows, move_sum_eur, hold_baseline_eur, hold_rows, reconciles, vs_hold_eur, per_round, findings`. It gains a `lever_label` on each row. It also gains `final_response_eur`: the euros of the response picked after the last round, which has no board column. The UI shows the final response's effect as `vs_hold_eur` − the last round's `euro_vs_hold`, so the line always closes. `final_response_eur` is the row sum, for the Vireon Total cell.
 
 ## Static and pages
 - `GET /`: `web/index.html`.
