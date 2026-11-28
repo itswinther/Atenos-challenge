@@ -181,6 +181,7 @@ def show_outcome(t: dict) -> None:
       First call (round 0) takes no pick and plays round 1. Every later call needs exactly one of pick (1-3, the
       response to the round just shown) or free_text (<= 300 chars), then plays the next round. After the 3rd round's
       pick the play finishes (view["done"] True, view["outcome"] filled; one closing synthesis LLM call).
+  (also per round: "surprise_detail" {event,plausible_because,cites}, "round_waterfall" [{actor_id,lever,eur}] of the round)
   view: {"round","done","reactions":[{actor_id,actor_name,side,reaction,why,cites:[file#row],
          lever_effects:[{lever,change,start_month,confidence,cites}],early_signal}],"world_update","chains","surprise",
          "euros_vs_hold_eur" (after the reactions; None if no hold run for the seed),"options":[short strings],
@@ -314,10 +315,19 @@ def play_round(state: dict, pick: int | None = None, free_text: str | None = Non
         eur_now = round(world.simulate(ctx["wt"].levers, None)["gross_margin_2y_eur"]
                         - world.simulate(h, None)["gross_margin_2y_eur"], 2)
     ctl = ctx.get("control", {})
+    sp = ctl.get("surprise") or {}
+    wt = ctx.get("wt")
+    # This round's euro rows as the engine has them now: the actors' rows of round `rnd` (the move's round-0 rows come
+    # with round 1). The company's own row for this round only exists after the pick, so it is not here.
+    round_wf = [{"actor_id": w["actor_id"], "lever": w["lever"], "eur": w["eur"]} for w in (wt.waterfall if wt else [])
+                if w.get("round") == rnd or (rnd == 1 and w.get("round") == 0)]
     opts = company.get("options", [])
     mp = next((i + 1 for i, o in enumerate(opts) if o.get("response") == company.get("chosen", {}).get("response")), None)
     return {"round": rnd, "done": False, "reactions": reactions, "world_update": ctl.get("world_update", ""),
-            "chains": ctl.get("chains", []), "surprise": (ctl.get("surprise") or {}).get("event", ""),
+            "chains": ctl.get("chains", []), "surprise": sp.get("event", ""),
+            "surprise_detail": {"event": sp.get("event", ""), "plausible_because": sp.get("plausible_because", ""),
+                                "cites": sp.get("cites", [])} if sp else None,
+            "round_waterfall": round_wf,
             "euros_vs_hold_eur": eur_now,
             "options": [str(o.get("response", ""))[:160] for o in opts],
             "options_full": [{"response": o.get("response", ""), "pros": o.get("pros", ""), "cons": o.get("cons", "")}

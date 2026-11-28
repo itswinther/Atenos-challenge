@@ -1,7 +1,8 @@
 """Counterplay live demo server (stdlib only). Judges play a move round by round in the browser.
 
 Routes: GET / (page), GET /health, POST /chat (Maritime contract), POST /api/game, POST /api/game/<id>/round,
-GET /api/game/<id>, GET /api/config.
+GET /api/game/<id>, GET /api/config, GET /api/decide (runs/brief/decide.json), GET /playbook and /brief,
+GET /static/app.js|app.css and /static/fonts/*.woff2|.txt (whitelist).
 Env: PORT (8080), OPENROUTER_API_KEY (used by sim/llm.py only, never logged), COUNTERPLAY_DEMO_CAP_USD (2.00),
 COUNTERPLAY_OFFLINE=1 (replay only), COUNTERPLAY_FAKE=1 (stub API, self-test), WEB_MAX_CONCURRENT (2),
 WEB_GAMES_PER_IP_HOUR (3), DATA_DIR (/data; finished games are written there if it is writable).
@@ -40,6 +41,10 @@ DATA_DIR = Path(os.environ.get("DATA_DIR", "/data"))
 REPLAY = {"move": os.environ.get("REPLAY_MOVE", "split"), "seed": int(os.environ.get("REPLAY_SEED", "1")),
           "picks": [int(x) for x in os.environ.get("REPLAY_PICKS", "2,1,1").split(",")]}
 MAX_GAMES_KEPT = 300
+BRIEF_DIR = Path(os.environ.get("BRIEF_DIR") or ROOT / "runs" / "brief")  # BRIEF_DIR: selftest only
+STATIC_TOP_FILES = {"app.js", "app.css"}
+STATIC_TOP = {".js": "application/javascript", ".css": "text/css"}
+STATIC_FONT_EXT = {".woff2": "font/woff2", ".txt": "text/plain"}
 
 
 class SpendMeter:
@@ -130,21 +135,58 @@ def client_ip(h: BaseHTTPRequestHandler) -> str:
     return (hops[-1] if hops else h.client_address[0]) or "?"
 
 
+# The single source of lever names (the UI keeps no map of its own). Covers every lever key in runs/*/transcript.json.
+LEVER_LABELS = {
+    "hr_effort_index": "Harbor Ridge selling effort", "us_win_rate_pct": "US win rate on deals",
+    "us_service_renewal_rate_pct": "US service renewals", "us_volume_change_pct": "US volume",
+    "sea_volume_change_pct": "Southeast Asia volume", "sales_effort_sea_index": "Southeast Asia sales effort",
+    "us_price_protection_accounts": "US accounts given price protection", "brno_us_hours_week": "Brno hours on US orders",
+    "sea_price_vs_local": "Southeast Asia price versus local makers", "sea_spend_eur_m": "Spend in Southeast Asia",
+    "us_spend_eur_m": "Spend in the US", "us_separator_surcharge_pct": "US separator surcharge",
+    "us_pump_surcharge_pct": "US pump surcharge", "us_duty_process_pct": "US duty on separators",
+    "us_duty_pumps_pct": "US duty on pumps"}
+
+
+def lever_label(k) -> str:
+    k = str(k or "")
+    return LEVER_LABELS.get(k) or k.replace("_", " ")
+
+
+def _num(x) -> float:
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def norm_round(r: dict) -> dict:
-    """Map the API's round dict to what the page shows; tolerant to a few key names."""
+    """Map the API's round dict to what the page shows (contract: web/contract.md); tolerant to a few key names."""
     reacts = []
     for x in r.get("reactions", []) or []:
         cites = x.get("cites") or x.get("citations") or []
         if isinstance(cites, str):
             cites = [cites]
+        les = [{"lever": str(e.get("lever", "")), "lever_label": lever_label(e.get("lever")), "change": _num(e.get("change"))}
+               for e in (x.get("lever_effects") or []) if isinstance(e, dict)]
         reacts.append({"actor_id": str(x.get("actor_id", "")), "actor_name": str(x.get("actor_name") or x.get("actor_id", "")),
                        "side": str(x.get("side", "")), "reaction": str(x.get("reaction", "")),
-                       "cites": [str(c) for c in cites][:6]})
+                       "cites": [str(c) for c in cites], "why": str(x.get("why") or ""),
+                       "early_signal": str(x.get("early_signal") or ""), "lever_effects": les})
     opts = [{"response": str(o.get("response", "")), "pros": str(o.get("pros", "")), "cons": str(o.get("cons", ""))}
             for o in (r.get("options_full") or [])]
     eur = r.get("euros_vs_hold_eur")
+    sd = r.get("surprise_detail") or {}
+    surprise = str(r.get("surprise", ""))
+    chains = [{"steps": [str(s) for s in (c.get("steps") or [])], "description": str(c.get("description", "")),
+               "cites": [str(s) for s in (c.get("cites") or [])]} for c in (r.get("chains") or []) if isinstance(c, dict)]
+    rwf = [{"actor_id": str(w.get("actor_id", "")), "lever": str(w.get("lever", "")), "lever_label": lever_label(w.get("lever")),
+            "eur": _num(w.get("eur"))} for w in (r.get("round_waterfall") or [])]
     return {"round": r.get("round"), "reactions": reacts, "world_update": str(r.get("world_update", "")),
-            "surprise": str(r.get("surprise", "")), "euro_vs_hold": None if eur is None else float(eur), "options": opts}
+            "surprise": surprise,
+            "surprise_detail": {"event": str(sd.get("event") or surprise), "plausible_because": str(sd.get("plausible_because", "")),
+                                "cites": [str(c) for c in (sd.get("cites") or [])]},
+            "chains": chains, "round_waterfall": rwf,
+            "euro_vs_hold": None if eur is None else float(eur), "options": opts}
 
 
 def agg_rows(wf: list[dict]) -> list[dict]:
@@ -153,7 +195,7 @@ def agg_rows(wf: list[dict]) -> list[dict]:
     for w in wf:
         k = (str(w.get("actor_id", "")), str(w.get("lever", "")))
         acc[k] = acc.get(k, 0.0) + float(w.get("eur") or 0)
-    return [{"actor_id": k[0], "lever": k[1], "eur": round(v, 2)} for k, v in acc.items()]
+    return [{"actor_id": k[0], "lever": k[1], "lever_label": lever_label(k[1]), "eur": round(v, 2)} for k, v in acc.items()]
 
 
 def hold_baseline(seed: int) -> dict | None:
@@ -389,6 +431,22 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def static(self, rel: str):
+        """Whitelist: web/app.js, web/app.css, and web/fonts/*.woff2|.txt. Nothing else, no '..', no other separators."""
+        if rel.startswith("fonts/"):
+            name, base, exts = rel[len("fonts/"):], HERE / "fonts", STATIC_FONT_EXT
+        else:
+            name, base, exts = rel, HERE, STATIC_TOP
+        if not re.fullmatch(r"[A-Za-z0-9._-]+", name) or ".." in name:
+            return self.send(404, {"error": "not found"})
+        ext = name[name.rfind("."):] if "." in name else ""
+        if (base is HERE and name not in STATIC_TOP_FILES) or ext not in exts:
+            return self.send(404, {"error": "not found"})
+        f = base / name
+        if not f.is_file():
+            return self.send(404, {"error": "not found"})
+        return self.send(200, raw=f.read_bytes(), ctype=exts[ext])
+
     def body(self) -> dict | None:
         """The JSON body, or None if it is missing a sane length (then the connection closes, so an unread body can
         never be parsed as the next request on this keep-alive connection)."""
@@ -412,9 +470,14 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"ok": True})
         if p == "/":
             return self.send(200, raw=(HERE / "index.html").read_bytes(), ctype="text/html")
-        if p == "/brief":  # the leadership one-pager (static, built offline by sim/brief.py)
-            f = HERE.parent / "runs" / "brief" / "index.html"
-            return self.send(200, raw=f.read_bytes(), ctype="text/html") if f.exists() else self.send(404, {"error": "no brief"})
+        if p in ("/brief", "/playbook"):  # the leadership one-pager (static, built offline by sim/brief.py)
+            f = BRIEF_DIR / "index.html"
+            return self.send(200, raw=f.read_bytes(), ctype="text/html") if f.exists() else self.send(404, {"error": "Playbook not built"})
+        if p == "/api/decide":
+            f = BRIEF_DIR / "decide.json"
+            return self.send(200, raw=f.read_bytes()) if f.exists() else self.send(404, {"error": "decide.json not built"})
+        if p.startswith("/static/"):
+            return self.static(p[len("/static/"):])
         if p == "/api/config":
             return self.send(200, config())
         m = re.fullmatch(r"/api/game/([0-9a-f]{12})", p)
