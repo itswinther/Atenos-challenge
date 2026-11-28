@@ -42,6 +42,9 @@ LIVE=runs/rit-live-sea-all-in-s1/transcript.json
 step "export date parsing self-test"       "$PY" -I sim/export.py --selftest
 step "html report self-test"               "$PY" -I sim/html_report.py --selftest
 step "live seat replays offline (picks 1,3,2)" env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/live.py --script 1,3,2
+step "typed live seat replays offline (split, picks 2,1,1)" env COUNTERPLAY_OFFLINE=1 "$PY" -I sim/live.py --typed --move split --seed 1 --script 2,1,1 --run-id live-typed-split-s1
+step "leadership brief builds offline from runs/" "$PY" -I sim/brief.py
+step "leadership brief: every number traces to a file in runs/" "$PY" -I sim/brief.py --check
 step "live run export matches case columns" "$PY" -I sim/export.py "$LIVE" --check
 step "live run html report renders"        "$PY" -I sim/html_report.py "$LIVE" --check
 step "backtest masks cover all 31 CSVs"    "$PY" -I eval/backtest.py --masks

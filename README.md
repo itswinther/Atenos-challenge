@@ -54,7 +54,7 @@ Each is replayed with every data row after the decision date hidden. A leak prob
 ## Honest limits
 
 - How large each reaction is gets chosen by the model, within bounds from the data. It is not fitted to outcomes.
-- Revenue per euro of spearhead spend (3.0) is an assumption. The order split > staged > proposal > us-all-in holds across 1 to 5.
+- Revenue per euro of spearhead spend (3.0) is an assumption. Across 1 to 5, split stays first among the moves and the order split > staged > proposal > us-all-in holds. Split beats doing nothing from 2 up; at 1 it is level with it (−0.00M), and the proposal beats doing nothing only at 4 and 5 (`runs/cmp-summary/summary-n8-r3-typed-framing.md`).
 - About 10 other constants have no data row. Each is marked as an assumption in `sim/world.py` (`ASSUMPTIONS`).
 - Seed 1 drew a US duty cut. The results hold without it: split − hold is +1.99M (+0.51 to +3.09).
 - 9 of the 48 typed runs have fewer than 90% of their numbers traced to a data row.
