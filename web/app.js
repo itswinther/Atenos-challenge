@@ -162,7 +162,7 @@ function renderDecide() {
   if (S.dstate === "loading") { add(box, el("h1", null, "Loading the comparison…")); return; }
   if (!d) {
     add(box, el("h1", null, "Comparison unavailable"));
-    const p = el("p", "head2"); const a = el("a", null, "Open the playbook"); a.href = "/playbook"; add(p, a); add(box, p); return;
+    const p = el("p", "head2"); const a = el("a", "btn", "Open the playbook"); a.href = "/playbook"; add(p, a); add(box, p); return;
   }
   const h = d.headline, n = h.n;
   const h1 = el("h1");
