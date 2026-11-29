@@ -8,7 +8,7 @@ Euros are plain numbers in EUR (floats, not millions). The UI formats them as `+
 ```json
 {"moves": [{"id": "split", "title": "Split the 2027 spearhead budget: EUR 3.5M Southeast Asia, EUR 2.5M defending the US"}],
  "live": true, "offline": false, "api": "real", "cap_usd": 2.0, "spent_usd": 0.0, "max_text": 300,
- "per_ip_hour": 3, "total_rounds": 3, "replay": {"move": "split", "seed": 1, "picks": [2, 1, 1]},
+ "per_ip_hour": 20, "total_rounds": 3, "replay": {"move": "split", "seed": 1, "picks": [2, 1, 1]},
  "running": 0, "queued": 0}
 ```
 The exact `moves` items are whatever the server already returns (id + title at least). The UI reads them as given.

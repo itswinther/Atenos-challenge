@@ -5,7 +5,7 @@ GET /api/game/<id>, GET /api/config, GET /api/decide (runs/brief/decide.json), G
 GET /static/app.js|app.css and /static/fonts/*.woff2|.txt (whitelist).
 Env: PORT (8080), OPENROUTER_API_KEY (used by sim/llm.py only, never logged), COUNTERPLAY_DEMO_CAP_USD (2.00),
 COUNTERPLAY_OFFLINE=1 (replay only), COUNTERPLAY_FAKE=1 (stub API, self-test), WEB_MAX_CONCURRENT (2),
-WEB_GAMES_PER_IP_HOUR (3), DATA_DIR (/data; finished games are written there if it is writable).
+WEB_GAMES_PER_IP_HOUR (20), DATA_DIR (/data; finished games are written there if it is writable).
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ MOVE_IDS = {m["id"] for m in MOVES}
 TOTAL_ROUNDS = 3
 MAX_TEXT = 300
 MAX_CONCURRENT = int(os.environ.get("WEB_MAX_CONCURRENT", "2"))
-PER_IP_HOUR = int(os.environ.get("WEB_GAMES_PER_IP_HOUR", "3"))
+PER_IP_HOUR = int(os.environ.get("WEB_GAMES_PER_IP_HOUR", "20"))
 CAP_USD = float(os.environ.get("COUNTERPLAY_DEMO_CAP_USD", "2.00"))
 RESERVE_USD = 0.05  # assumed spend of one running round, held back against the cap
 SPEND_FILE = ROOT / "runs" / "spend.jsonl"
