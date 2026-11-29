@@ -305,7 +305,7 @@ function vireonCell(c, round) {
   return d;
 }
 function surpriseOf(r) { return r ? ((r.surprise_detail && r.surprise_detail.event) || r.surprise || "") : ""; }
-function bannerText(ev) { const seg = String(ev).split(",")[0].trim(); return seg.length > 90 ? cut(seg, 90) : seg; }
+function bannerText(ev) { const seg = String(ev).trim(); return seg.length > 130 ? cut(seg, 130) : seg; } // T5: the whole event (two lines), not only the clause before the first comma
 function biggestMover(r) {
   let best = null;
   ACTORS.forEach(a => { const rows = rowsFor(r, a); if (!rows.length) return; const sm = sumRows(rows); if (!best || Math.abs(sm) > Math.abs(best.sum)) best = {a, sum: sm}; });
