@@ -225,6 +225,11 @@ function phase() {
 /* ---------- picker ---------- */
 function renderPicker(area) {
   const box = el("div", "picker");
+  if (S.decide && S.decide.headline) { // T1: with the Decide panel closed (<=1500px) the best move still shows, one quiet line
+    const h = S.decide.headline, bl = el("p", "bestline");
+    add(bl, el("b", null, "Best move: "), lowerFirst(h.best_title) + " ", srcAttr(eur(h.best_mean_eur), "headline.best_mean_eur"), " vs doing nothing, ahead in " + h.best_n_positive + " of " + h.n + " · the proposal ", srcAttr(eur(h.proposal_mean_eur), "headline.proposal_mean_eur"), ", " + h.proposal_n_positive + " of " + h.n);
+    add(box, bl);
+  }
   add(box, el("h2", null, "Which move do you want to test?"));
   const moves = (S.cfg && S.cfg.moves) || [], dm = S.decide ? S.decide.moves : [], W = 360, ax = dm.length ? niceAxis(dm, W) : null, rh = ax ? listRowH(dm, ax, W) : 32;
   const list = el("div", "plist");
