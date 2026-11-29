@@ -413,7 +413,7 @@ function renderMobileBoard(area) {
   const row = (nm, c2, node, onclick, sel) => { const m = el("div", "mr" + (sel ? " sel" : "")); add(m, el("div", "nm", nm), node); if (onclick) m.onclick = onclick; return m; };
   for (let c = 1; c <= TOTAL; c++) {
     const r = R[c - 1], card = el("section", "rcard");
-    const h = el("h3");
+    const h = el("h3"); card.dataset.round = c;
     if (inProgress(c)) {
       const q = g.status === "queued" && g.queue_position > 0;
       h.textContent = "Round " + c + " · " + (q ? ordinal(g.queue_position) + " in line" : "playing · " + mmss((Date.now() - S.t0) / 1000));
@@ -687,6 +687,25 @@ function renderActionBar() {
     add(row, msg); bar.appendChild(row);
   } else if (p === "choose") renderChooser(bar);
   else if (p === "outcome") renderOutcomeBar(bar);
+  if (mqP.matches) phoneBar(bar, p);
+}
+/* phone (<=700px): only the primary button (and the one-line instruction) stays pinned; everything else flows with the page */
+function phoneBar(bar, p) {
+  if (p === "busy") { const b = bar.querySelector(".busy"); if (b) b.classList.add("stickyab"); return; }
+  if (p === "choose") { const h = bar.querySelector(".chead"); if (h) h.classList.add("stickyab"); return; }
+  const go = $("primary"); if (!go) return;
+  const w = el("div", "stickyab"); w.appendChild(go); bar.appendChild(w);
+}
+/* phone: show the latest round played, not round 1 */
+function scrollLatest() {
+  if (!mqP.matches || !S.game) return;
+  const n = Math.min(Math.max(S.game.rounds.length, 1), TOTAL);
+  const go = () => {
+    const card = document.querySelector('#boardarea .rcard[data-round="' + n + '"]'); if (!card) return;
+    const top = $("top").offsetHeight + $("rail").offsetHeight + 4;
+    scrollTo({top: Math.max(0, card.getBoundingClientRect().top + scrollY - top), behavior: "auto"});
+  };
+  requestAnimationFrame(() => requestAnimationFrame(go));
 }
 function renderChooser(bar) { if (mqC.matches) return renderChooserC(bar); return renderChooserW(bar); }
 function chooseHead(last, N, rep) {
@@ -696,7 +715,9 @@ function chooseHead(last, N, rep) {
            : "Last move: choose Vireon’s final response; " + label + " prices it and shows the result")
     : "Your move: choose how Vireon responds, then press " + label;
   const h = rep ? "press 1–4 · replay plays the recorded responses" : "press 1–4";
-  return {label, t, h: last && rep ? "" : h};
+  // phone (<=700px): the instruction must fit one line in the sticky bar
+  const pt = mqP.matches ? (last ? (rep ? "Replay plays the recorded final response" : "Choose Vireon’s final response") : "Choose how Vireon responds") : t;
+  return {label, t: pt, h: mqP.matches || (last && rep) ? "" : h};
 }
 function renderChooserW(bar) {
   const g = S.game, N = g.rounds_done, last = N >= TOTAL, opts = (g.options || []).slice(0, 3), rep = g.mode === "replay", rp = recordedPick();
@@ -854,10 +875,10 @@ function ingest(g) {
   if (g.error && g.status === "idle") { S.err = {kind: "round", msg: g.error}; S.busy = false; }
 }
 function startReveal(c) {
-  clearInterval(S.revT); S.reveal = {round: c, k: 0};
+  clearInterval(S.revT); S.reveal = {round: c, k: 0}; setTimeout(scrollLatest, 0);
   S.revT = setInterval(() => {
     S.reveal.k++;
-    if (S.reveal.k >= 9) { clearInterval(S.revT); S.revT = null; S.reveal = null; render(); return; }
+    if (S.reveal.k >= 9) { clearInterval(S.revT); S.revT = null; S.reveal = null; render(); scrollLatest(); return; }
     renderBoardArea(); drawChains();
   }, 120);
 }
@@ -935,6 +956,8 @@ $("dtab").onclick = () => setDecide(!document.body.classList.contains("dopen"));
 addEventListener("hashchange", applyHash);
 document.addEventListener("click", e => { if (!mqDock.matches && document.body.classList.contains("dopen") && !e.target.closest("#dwrap, #dtab")) setDecide(false); });
 mqDock.addEventListener("change", () => setDecide(mqDock.matches));
+const mqP = matchMedia("(max-width:700px)");
+mqP.addEventListener("change", () => { S.abSig = ""; if (S.cfg) render(); });
 const mqC = matchMedia("(max-width:1500px) and (min-width:801px)");
 mqC.addEventListener("change", () => { S.abSig = ""; if (S.cfg) render(); });
 const mq = matchMedia("(max-width:800px)");
