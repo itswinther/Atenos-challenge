@@ -956,7 +956,7 @@ $("dtab").onclick = () => setDecide(!document.body.classList.contains("dopen"));
 addEventListener("hashchange", applyHash);
 document.addEventListener("click", e => { if (!mqDock.matches && document.body.classList.contains("dopen") && !e.target.closest("#dwrap, #dtab")) setDecide(false); });
 mqDock.addEventListener("change", () => setDecide(mqDock.matches));
-const mqP = matchMedia("(max-width:700px)");
+const mqP = matchMedia("(max-width:800px)");
 mqP.addEventListener("change", () => { S.abSig = ""; if (S.cfg) render(); });
 const mqC = matchMedia("(max-width:1500px) and (min-width:801px)");
 mqC.addEventListener("change", () => { S.abSig = ""; if (S.cfg) render(); });
