@@ -558,8 +558,8 @@ def build() -> str:
     h.append(f"<p class='lead'>{html.escape(D['plan_sentence'])} At month {month}, if US service renewals are below {pct}%, "
              f"move the unspent budget to Southeast Asia.</p>")
     h.append("<div class='figs'>")
-    h.append(f"<div class='fig'><div class='num'>{N(S, sp + ['gm_stats', 'mean'])}</div><p class='cap'>vs doing nothing: mean of "
-             f"{N(S, sp + ['gm_stats', 'n'], 'i')} simulated plays of the opening move, ahead in "
+    h.append(f"<div class='fig'><div class='num'>{N(S, sp + ['gm_stats', 'mean'])}</div><p class='cap'>vs doing nothing: the average of "
+             f"{N(S, sp + ['gm_stats', 'n'], 'i')} recorded plays of the split (the opening move) against doing nothing, ahead in "
              f"{N(S, sp + ['gm_stats', 'n_positive'], 'i')} of {N(S, sp + ['gm_stats', 'n'], 'i')}</p></div>")
     h.append(f"<div class='fig'><div class='num'>{N(S, vsp_ + ['mean'])}</div><p class='cap'>vs the proposal (all-in on Southeast Asia): "
              f"same plays, ahead in {N(S, vsp_ + ['n_positive'], 'i')} of {N(S, vsp_ + ['n'], 'i')}</p></div>")
@@ -574,11 +574,14 @@ def build() -> str:
     hold_h = (N(H4, ["summary", "policy", "vs_hold_mean_eur"]) if "vs_hold_mean_eur" in load(H4)["summary"]["policy"]
               else "not reported")
     h.append(f"<tr><td>Full plan on a held-out future the model never saw<br><span class='note'>against the plain split, likely "
-             f"range: {interval(vs_split_rel, ['heldout', 'ci90_eur'])}</span></td><td class='r'>{hold_h}</td>"
+             f"range: {interval(vs_split_rel, ['heldout', 'ci90_eur'], 'm2')}</span></td><td class='r'>{hold_h}</td>"
              f"<td class='r'>{N(H4, ['summary', 'policy', 'vs_proposal_mean_eur'])}</td>"
              f"<td class='r'>{N(vs_split_rel, ['heldout', 'policy_minus_split_mean_eur'])}</td></tr></table>")
     h.append("<p class='cap'>Euros come from the deterministic ledger, paired by seed. The rows are different tests of the same plan, "
-             "so read them side by side, not added.</p></section>")
+             "so read them side by side, not added.</p>")
+    h.append("<p class='cap'>Why the other figures differ: the rule-model run, the held-out test and a single recorded game each measure "
+             "something different (different worlds, a different future, one play instead of an average), so they are not added to the "
+             "headline average or to each other.</p></section>")
 
     # 2. Trigger and decision points
     h.append("<section id='trigger'><h2>Trigger and decision points</h2>")
