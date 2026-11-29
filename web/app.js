@@ -241,7 +241,7 @@ function renderPicker(area) {
     const nm = el("div", "nm", m.title);
     const d1 = moveDecide(m.id);
     const proposal = S.decide && S.decide.headline.proposal_move === m.id;
-    if (!can) add(nm, el("div", "sub", "Live play only"));
+    if (!can) add(nm, el("div", "sub livesub", "Live play only"));
     else if (proposal && !isReplayOnly()) add(nm, el("div", "sub", "The proposal on the table"));
     else if (isReplayOnly() && can) add(nm, el("div", "sub", "The recorded game"));
     add(r, inp, nm);
@@ -255,6 +255,7 @@ function renderPicker(area) {
   });
   add(box, list);
   if (ax) { const lg = legendNode((dm[0] || {}).n || 8); lg.className += " pl"; add(box, lg); }
+  if (moves.some(m => !canPick(m.id))) add(box, el("p", "livenote2", "Greyed moves are live play only: replay uses the recorded response."));
   add(box, el("p", "how", "What happens: 8 actors outside and inside Vireon react to the move, you choose Vireon’s response, three rounds, about a minute each when live."));
   area.appendChild(box);
 }
