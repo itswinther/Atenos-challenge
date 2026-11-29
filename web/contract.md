@@ -4,7 +4,7 @@ The orchestrator owns this file. Builders code against it and never change it on
 
 Euros are plain numbers in EUR (floats, not millions). The UI formats them as `+€2.9m`, `−€0.9m` or `≈ €0` (|x| < 50 000). The minus is U+2212.
 
-## GET /api/config (existing, unchanged)
+## GET /api/config (existing; `cap_reached` added Sun 03:30: true once the demo cap forced the server offline)
 ```json
 {"moves": [{"id": "split", "title": "Split the 2027 spearhead budget: EUR 3.5M Southeast Asia, EUR 2.5M defending the US"}],
  "live": true, "offline": false, "api": "real", "cap_usd": 2.0, "spent_usd": 0.0, "max_text": 300,

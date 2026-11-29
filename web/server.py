@@ -87,11 +87,16 @@ def offline() -> bool:
     return os.environ.get("COUNTERPLAY_OFFLINE") == "1"
 
 
+CAP_HIT = False  # set once the demo cap forced offline, so the page can say "spend cap reached", not "offline"
+
+
 def live_enabled() -> bool:
+    global CAP_HIT
     if offline():
         return False
     if METER.read() + RESERVE_USD * len(RUNNING) >= CAP_USD:
         os.environ["COUNTERPLAY_OFFLINE"] = "1"  # from now on sim/llm.py can only replay its cache
+        CAP_HIT = True
         return False
     return True
 
@@ -430,7 +435,8 @@ def start_round(gid: str, body: dict) -> tuple[int, dict]:
 
 def config() -> dict:
     spent = METER.read()
-    return {"moves": MOVES, "live": live_enabled(), "offline": offline(), "api": API_KIND, "cap_usd": CAP_USD,
+    live = live_enabled()
+    return {"moves": MOVES, "live": live, "offline": offline(), "cap_reached": CAP_HIT, "api": API_KIND, "cap_usd": CAP_USD,
             "spent_usd": round(spent, 4), "max_text": MAX_TEXT, "per_ip_hour": PER_IP_HOUR, "total_rounds": TOTAL_ROUNDS,
             "replay": REPLAY, "running": len(RUNNING), "queued": len(QUEUE)}
 
