@@ -41,8 +41,8 @@ All numbers are 24-month gross margin net of spend, as the move minus doing noth
 Each is replayed with every data row after the decision date hidden. A leak probe and an audit both find 0 leaks. Proven Play foresaw **7 and 7 of 10** of the responses that really happened (2 seeds). A single-prompt baseline with the leadership team's own view foresaw **5 and 5**; the same baseline given all the data foresaw 5 and 6. A stricter judge gives 7 and 6 against 5 and 3. Lead time is 86 to 96 days.
 
 **Losses disclosed:**
-- On the planted weaknesses in `eval/answer_key.json` (frozen before the first run), the single-prompt baseline matched or beat the simulation (16/27 vs 19/27, 3 seeds). Here one prompt sees every fact, so it needs no rounds to find them. We dropped the recall claim and moved the claims to euros, the backtest and the held-out test.
-- An asymmetry claim (each actor sees only its own data) also lost to the leadership-view baseline (19/27 vs 23/27), so it is dropped.
+- On the planted weaknesses in `eval/answer_key.json` (frozen before the first run), the single-prompt baseline matched or beat the simulation (baseline 19/27 vs simulation 16/27, 3 seeds). Here one prompt sees every fact, so it needs no rounds to find them. We dropped the recall claim and moved the claims to euros, the backtest and the held-out test.
+- An asymmetry claim (each actor sees only its own data) also lost to the leadership-view baseline (simulation 19/27 vs baseline 23/27), so it is dropped.
 
 ## How it works (what is AI)
 
