@@ -160,8 +160,8 @@ def render(t: dict) -> str:
         meta.append("responses picked by the leadership team (live seat)")
     H = ["<!doctype html><html lang='en'><head><meta charset='utf-8'>",
          "<meta name='viewport' content='width=device-width, initial-scale=1'>",
-         f"<title>Counterplay debrief: {e(mv.get('title', t.get('move_id', '')))}</title><style>{CSS}</style></head><body><main>",
-         "<div class='eyebrow'>Counterplay · strategic response simulation · debrief</div>",
+         f"<title>Proven Play debrief: {e(mv.get('title', t.get('move_id', '')))}</title><style>{CSS}</style></head><body><main>",
+         "<div class='eyebrow'>Proven Play · strategic response simulation · debrief</div>",
          f"<h1>{e(mv.get('title', t.get('move_id', '')))}</h1>", f"<div class='meta'>{' · '.join(meta)}</div>",
          f"<div class='move'><b>The move.</b> {e(mv.get('text', ''))}<div class='cites'>{cites(mv.get('cites'))}</div></div>"]
     stats = [(len(d.get("findings", [])), "findings"), (len(d.get("decision_points", [])), "decision points"),

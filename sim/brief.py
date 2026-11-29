@@ -546,9 +546,9 @@ def build() -> str:
     pct = N(prel, rule, "re:US renewal rate < (\\d+)%")
     h = []
     h.append(f"<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' "
-             f"content='width=device-width,initial-scale=1'><title>Counterplay Playbook</title>"
+             f"content='width=device-width,initial-scale=1'><title>Proven Play Playbook</title>"
              f"<style>{CSS}</style></head><body>{HATCH}")
-    h.append("<div class='bar'><span class='mark'>Counterplay</span><span class='nav'><a href='/'>Back to the game</a></span></div><main>")
+    h.append("<div class='bar'><span class='mark'>Proven Play</span><span class='nav'><a href='/'>Back to the game</a></span></div><main>")
     h.append("<h1>Playbook: Vireon's next spearhead market</h1>"
              "<p class='sub'>What the leadership team leaves with: the plan, the trigger, what to watch, what could go wrong. "
              "Euros are two-year gross margin against doing nothing.</p>")

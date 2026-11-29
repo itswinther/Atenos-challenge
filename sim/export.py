@@ -153,7 +153,7 @@ def build(t: dict) -> dict[str, list[dict]]:
         match = case_instr.get(data_file) if data_file else case_instrument_like(q + " " + w.get("holding", ""))
         data_file = data_file or (match or {}).get("data_file", "")
         owner = owner_for(" ".join(str(w.get(k, "")) for k in ("question", "look_at", "holding")))
-        basis = f"Counterplay run {run_id}, tripwire {i}: {q}"
+        basis = f"Proven Play run {run_id}, tripwire {i}: {q}"
         if match:
             basis += f" Same signal as case instrument {match['instrument_id']} (assumption {match['assumption_id']})."
         assumptions.append({"assumption_id": aid, "decision_id": decision_id, "statement": w.get("holding", ""),

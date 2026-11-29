@@ -1,4 +1,4 @@
-# UI ↔ logic contract (Counterplay web demo)
+# UI ↔ logic contract (Proven Play web demo)
 
 The orchestrator owns this file. Builders code against it and never change it on their own; they report problems to the orchestrator. Brief: `docs/parallax/brief.md`, section 10.
 

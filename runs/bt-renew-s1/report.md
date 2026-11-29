@@ -1,4 +1,4 @@
-# Counterplay debrief: Renew US lifecycle service contracts at list price
+# Proven Play debrief: Renew US lifecycle service contracts at list price
 
 Run `bt-renew-s1`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 1.
 

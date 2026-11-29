@@ -1,4 +1,4 @@
-"""Counterplay live demo server (stdlib only). Judges play a move round by round in the browser.
+"""Proven Play live demo server (stdlib only). Judges play a move round by round in the browser.
 
 Routes: GET / (page), GET /health, POST /chat (Maritime contract), POST /api/game, POST /api/game/<id>/round,
 GET /api/game/<id>, GET /api/config, GET /api/decide (runs/brief/decide.json), GET /playbook and /brief,
@@ -443,7 +443,7 @@ def config() -> dict:
 
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server_version = "Counterplay"
+    server_version = "Proven Play"
 
     def log_message(self, fmt, *a):  # no query strings, no bodies
         log_first_request(self)
@@ -522,7 +522,7 @@ class H(BaseHTTPRequestHandler):
             self.send_header("Connection", "close")
             return self.end_headers()
         if p == "/chat":
-            return self.send(200, {"reply": "Counterplay is a web demo: open this agent's URL in a browser and play a move "
+            return self.send(200, {"reply": "Proven Play is a web demo: open this agent's URL in a browser and play a move "
                                             "round by round. Every reaction cites its data row and every euro is computed "
                                             "by a deterministic ledger."})
         if p == "/api/game":

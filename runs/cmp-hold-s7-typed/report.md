@@ -1,4 +1,4 @@
-# Counterplay debrief: Hold: no spearhead market in 2027, the EUR 6M spearhead budget not spent
+# Proven Play debrief: Hold: no spearhead market in 2027, the EUR 6M spearhead budget not spent
 
 Run `cmp-hold-s7-typed`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 7.
 

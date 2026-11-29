@@ -1,5 +1,5 @@
 "use strict";
-/* Counterplay UI. Spec: docs/parallax/brief.md. Server contract: web/contract.md.
+/* Proven Play UI. Spec: docs/parallax/brief.md. Server contract: web/contract.md.
    No libraries, no external requests. ?fixture=1 runs against FIXTURE (recorded split game) without the server. */
 (() => {
 const Q = new URLSearchParams(location.search);

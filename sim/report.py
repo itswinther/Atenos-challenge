@@ -78,7 +78,7 @@ def _euros(t: dict) -> list[str]:
 
 def write_report(t: dict, path: Path) -> None:
     d = t["debrief"]
-    L = [f"# Counterplay debrief: {t['move']['title']}", "",
+    L = [f"# Proven Play debrief: {t['move']['title']}", "",
          f"Run `{t['run_id']}`: {len(t['rounds'])} rounds, actor model `{t['model']}`, control model `{t['control_model']}`, seed {t['seed']}.", "",
          "## Findings (ranked by euro impact)", ""]
     for f in d.get("findings", []):

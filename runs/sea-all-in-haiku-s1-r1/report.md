@@ -1,4 +1,4 @@
-# Counterplay debrief: Southeast Asia as the 2027 spearhead market (the sales director's proposal)
+# Proven Play debrief: Southeast Asia as the 2027 spearhead market (the sales director's proposal)
 
 Run `sea-all-in-haiku-s1-r1`: 1 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 1.
 

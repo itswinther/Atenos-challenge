@@ -1,4 +1,4 @@
-# How a leadership team uses Counterplay
+# How a leadership team uses Proven Play
 
 The brief says: "Nobody yet knows how, or how a leadership team would use it." This is our answer for Vireon's own
 team and calendar. The team is the six people in `people.csv`; the meeting is their existing 60-minute

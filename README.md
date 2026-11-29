@@ -1,10 +1,10 @@
-# Counterplay: see the response before you move
+# Proven Play: see the response before you move
 
 Entry for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon (2026-11-28 to 29), team Argmax (solo).
 
 **Problem.** A leadership team of 5 to 8 has a few weeks, partial information and one or two meetings to commit to a strategic move. Their usual tools (a board pack, a market model, one strong prompt) give a snapshot. None of them plays out the back-and-forth: our move, their reaction, our response, the next surprise.
 
-**What Counterplay does.** It plays a proposed move against everyone who will answer it, outside and inside the company: competitors, the US distributor Harbor Ridge, customers, Vireon's own sales organisation, the Brno plant and others. It plays several rounds, prices every reaction in euros with a deterministic model, and compares the alternatives. It then searches for the plan that makes the most money, and tests that plan on a future the system never saw.
+**What Proven Play does.** It plays a proposed move against everyone who will answer it, outside and inside the company: competitors, the US distributor Harbor Ridge, customers, Vireon's own sales organisation, the Brno plant and others. It plays several rounds, prices every reaction in euros with a deterministic model, and compares the alternatives. It then searches for the plan that makes the most money, and tests that plan on a future the system never saw.
 
 **Test case:** Vireon (fictional), from Atenos's case material in `data/vireon/` (31 CSVs). The sales director proposes putting the EUR 6M 2027 spearhead budget into Southeast Asia (`sea-all-in`).
 
@@ -36,7 +36,7 @@ All numbers are 24-month gross margin net of spend, as the move minus doing noth
 - holding US list prices (2026-07-15);
 - Brno assembly (2026-09-01).
 
-Each is replayed with every data row after the decision date hidden. A leak probe and an audit both find 0 leaks. Counterplay foresaw **7 and 7 of 10** of the responses that really happened (2 seeds). A single-prompt baseline with the leadership team's own view foresaw **5 and 5**; the same baseline given all the data foresaw 5 and 6. A stricter judge gives 7 and 6 against 5 and 3. Lead time is 86 to 96 days.
+Each is replayed with every data row after the decision date hidden. A leak probe and an audit both find 0 leaks. Proven Play foresaw **7 and 7 of 10** of the responses that really happened (2 seeds). A single-prompt baseline with the leadership team's own view foresaw **5 and 5**; the same baseline given all the data foresaw 5 and 6. A stricter judge gives 7 and 6 against 5 and 3. Lead time is 86 to 96 days.
 
 **Losses disclosed:**
 - On the planted weaknesses in `eval/answer_key.json` (frozen before the first run), the single-prompt baseline matched or beat the simulation (16/27 vs 19/27, 3 seeds). Here one prompt sees every fact, so it needs no rounds to find them. We dropped the recall claim and moved the claims to euros, the backtest and the held-out test.

@@ -1,4 +1,4 @@
-# Counterplay debrief: Assemble US separator orders in Brno
+# Proven Play debrief: Assemble US separator orders in Brno
 
 Run `bt-brno-s2`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 2.
 

@@ -1,4 +1,4 @@
-# Counterplay debrief: The US as the 2027 spearhead market
+# Proven Play debrief: The US as the 2027 spearhead market
 
 Run `cmp-us-all-in-s2-typed`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 2.
 

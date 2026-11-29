@@ -370,7 +370,7 @@ def main() -> None:
     run_id = a.run_id or f"{RUN_PREFIX['ritual']}live-{a.move}-s{a.seed}"
     seat = Seat(script)
     before = llm.spent_usd()
-    rule(f"Counterplay live seat: {MOVES[a.move]['title']}")
+    rule(f"Proven Play live seat: {MOVES[a.move]['title']}")
     print(wrap(MOVES[a.move]["text"], "  "))
     show_ledger()
     orig = engine.control_turn

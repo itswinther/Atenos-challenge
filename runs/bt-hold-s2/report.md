@@ -1,4 +1,4 @@
-# Counterplay debrief: Hold US list prices through the tariff
+# Proven Play debrief: Hold US list prices through the tariff
 
 Run `bt-hold-s2`: 3 rounds, actor model `anthropic/claude-haiku-5.5`, control model `anthropic/claude-haiku-5.5`, seed 2.
 
