@@ -1,6 +1,7 @@
 # Proven Play: see the response before you move
 
 Entry for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon (2026-11-28 to 29), team Argmax (solo).
+
 **Live demo:** https://5ebaadb9-e0fe-4243-b493-c5ed0f301483.mtm.sh/ (play a move round by round; the recorded game replays without a key). The leadership playbook is at https://5ebaadb9-e0fe-4243-b493-c5ed0f301483.mtm.sh/playbook.
 
 **Problem.** A leadership team of 5 to 8 has a few weeks, partial information and one or two meetings to commit to a strategic move. Their usual tools (a board pack, a market model, one strong prompt) give a snapshot. None of them plays out the back-and-forth: our move, their reaction, our response, the next surprise.
